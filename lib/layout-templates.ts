@@ -149,7 +149,7 @@ export const LAYOUT_TEMPLATES: LayoutTemplate[] = [
     key: 'reviews', name: 'รีวิวลูกค้า', icon: '⭐', kind: 'page', desc: 'ตัวเลขความพอใจ · รีวิว · แกลเลอรีรูปรีวิว · ปุ่มชวนซื้อ',
     build: () => [
       B('heading', { title: 'รีวิวจากลูกค้าจริง', size: 'l' }),
-      B('numbers', { items: [{ icon: '⭐', q: '4.9/5', a: 'คะแนนเฉลี่ย' }, { icon: '👥', q: '1,000+', a: 'ลูกค้า' }, { icon: '🔁', q: '80%', a: 'กลับมาซื้อซ้ำ' }] }),
+      B('numbers', { items: [{ icon: '⭐', src: 'rating', a: 'คะแนนเฉลี่ย' }, { icon: '👥', src: 'members', a: 'สมาชิก' }, { icon: '🔁', src: 'repeat', a: 'กลับมาซื้อซ้ำ' }] }),
       B('realreviews', { title: '', limit: 12, minStars: 1 }),
       B('gallery', { cols: 3 }),
       B('cta', { title: 'พร้อมเป็นลูกค้าคนต่อไปไหม?', text: '', label: 'เลือกซื้อเลย', link: '/#cat', tone: 'accent' }),

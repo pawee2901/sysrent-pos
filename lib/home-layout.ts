@@ -9,7 +9,19 @@ export type BlockType =
   | 'coupon' | 'countdown' | 'video' | 'divider' | 'space'
   | 'heading' | 'slider' | 'cta' | 'features' | 'steps' | 'reviews' | 'pricelist' | 'numbers' | 'marquee' | 'logos' | 'social' | 'spotlight' | 'quote' | 'linkcards' | 'badges' | 'realreviews' | 'richmenu' | 'catrows' | 'content';
 /** รายการย่อยในกล่อง (รูปในแกลเลอรี · คำถามในถาม-ตอบ) */
-export type BlockItem = { image?: string; link?: string; q?: string; a?: string; icon?: string; stars?: number; kind?: SocialKind };
+export type NumSrc = 'members' | 'orders' | 'sold' | 'rating' | 'reviews' | 'ready' | 'repeat';
+export type BlockItem = { image?: string; link?: string; q?: string; a?: string; icon?: string; stars?: number; kind?: SocialKind; src?: NumSrc | 'manual' };
+/** กล่องตัวเลขเด่น: ตัวเลขที่ดึงจากระบบ [ค่า, ชื่อในตัวเลือก, คำอธิบายตั้งต้น] */
+export const NUM_SRC: [NumSrc, string, string][] = [
+  ['members', 'จำนวนสมาชิก', 'สมาชิก'], ['orders', 'ออเดอร์ที่จ่ายแล้ว', 'ออเดอร์'], ['sold', 'ชิ้นที่ขายไปแล้ว', 'ขายไปแล้ว'],
+  ['rating', 'คะแนนรีวิวเฉลี่ย', 'คะแนนรีวิว'], ['reviews', 'จำนวนรีวิว', 'รีวิว'], ['ready', 'สินค้าพร้อมส่ง', 'พร้อมส่ง'], ['repeat', '% ลูกค้าที่กลับมาซื้อซ้ำ', 'กลับมาซื้อซ้ำ'],
+];
+/** ตัวเลขนี้ดึงจากระบบไหม · ค่าตัวอย่างเดิม (1,000+ / 5,000+ / 4.9 / 80%) ถือว่าดึงตัวเลขจริงแทน */
+export function numSrc(x: BlockItem): NumSrc | null {
+  if (x.src) return x.src === 'manual' ? null : x.src;
+  const s = `${x.q}|${x.a}`;
+  return s === '1,000+|ลูกค้า' ? 'members' : s === '5,000+|ออเดอร์' ? 'orders' : s === '4.9|คะแนนรีวิว' || s === '4.9/5|คะแนนเฉลี่ย' ? 'rating' : s === '80%|กลับมาซื้อซ้ำ' ? 'repeat' : null;
+}
 export type SocialKind = 'line' | 'facebook' | 'instagram' | 'tiktok' | 'youtube' | 'x' | 'discord' | 'telegram' | 'web';
 export const SOCIAL: Record<SocialKind, { label: string; color: string; short: string }> = {
   line: { label: 'LINE', color: '#06c755', short: 'L' }, facebook: { label: 'Facebook', color: '#1877f2', short: 'f' }, instagram: { label: 'Instagram', color: '#e1306c', short: 'IG' },
@@ -164,7 +176,7 @@ export const ITEM_SPEC: Partial<Record<BlockType, { fields: ItemField[]; q?: str
   steps: { fields: ['q', 'a'], q: 'ขั้นตอน', a: 'รายละเอียด', add: { q: 'ขั้นตอนใหม่', a: '' }, noun: 'ขั้นตอน' },
   reviews: { fields: ['q', 'stars', 'a', 'image'], q: 'ชื่อลูกค้า', a: 'ข้อความรีวิว', add: { q: 'ลูกค้า', a: 'ดีมากครับ', stars: 5 }, noun: 'รีวิว' },
   pricelist: { fields: ['q', 'a', 'link'], q: 'รายการ', a: 'ราคา', add: { q: 'รายการใหม่', a: '฿99' }, noun: 'แถว' },
-  numbers: { fields: ['icon', 'q', 'a'], q: 'ตัวเลข', a: 'คำอธิบาย', add: { icon: '⭐', q: '100+', a: 'คำอธิบาย' }, noun: 'ตัวเลข' },
+  numbers: { fields: ['icon', 'q', 'a'], q: 'ตัวเลข', a: 'คำอธิบาย', add: { icon: '📦', src: 'sold', a: 'ขายไปแล้ว' }, noun: 'ตัวเลข' },
   social: { fields: ['kind', 'link'], add: { kind: 'tiktok', link: '' }, noun: 'ช่องทาง' },
   linkcards: { fields: ['image', 'q', 'a', 'link'], q: 'หัวข้อ', a: 'คำอธิบาย', add: { q: 'หัวข้อ', a: '', link: '' }, noun: 'การ์ด' },
   badges: { fields: ['icon', 'q'], q: 'ข้อความ', add: { icon: '✅', q: 'ข้อความ' }, noun: 'ป้าย' },
@@ -211,7 +223,7 @@ export function newBlock(type: BlockType): Block {
     case 'steps': return { ...base, title: 'วิธีสั่งซื้อ', items: [{ q: 'เลือกสินค้า', a: '' }, { q: 'ชำระเงิน', a: '' }, { q: 'รับของ', a: '' }] };
     case 'reviews': return { ...base, title: 'รีวิวจากลูกค้า', items: [{ q: 'คุณเอ', a: 'ส่งไวมาก ใช้ได้จริง', stars: 5 }, { q: 'คุณบี', a: 'แอดมินตอบไว ประทับใจ', stars: 5 }, { q: 'คุณซี', a: 'ราคาดี จะกลับมาซื้ออีก', stars: 5 }] };
     case 'pricelist': return { ...base, title: 'ราคา', items: [{ q: 'Netflix 1 เดือน', a: '฿99' }, { q: 'YouTube Premium 1 เดือน', a: '฿59' }] };
-    case 'numbers': return { ...base, items: [{ icon: '👥', q: '1,000+', a: 'ลูกค้า' }, { icon: '📦', q: '5,000+', a: 'ออเดอร์' }, { icon: '⭐', q: '4.9', a: 'คะแนนรีวิว' }] };
+    case 'numbers': return { ...base, items: [{ icon: '👥', src: 'members', a: 'สมาชิก' }, { icon: '📦', src: 'orders', a: 'ออเดอร์' }, { icon: '⭐', src: 'rating', a: 'คะแนนรีวิว' }] };
     case 'marquee': return { ...base, text: 'โปรแรง ลดทุกแอป · ส่งไวภายใน 1 นาที · รับประกันตลอดอายุ', tone: 'dark' };
     case 'logos': return { ...base, items: [] };
     case 'social': return { ...base, title: 'ติดตามเรา', items: [{ kind: 'tiktok', link: '' }, { kind: 'instagram', link: '' }] };

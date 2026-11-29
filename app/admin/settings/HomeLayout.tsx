@@ -11,7 +11,7 @@ import { AppLogo } from '@/components/AppLogo';
 import { LineIcon } from '@/components/LineIcon';
 import { splitLeft, untilMs } from '@/components/HomeBits';
 import { LAYOUT_TEMPLATES, type LayoutTemplate } from '@/lib/layout-templates';
-import { blockStyle, hasStyle, type BlockStyle, BLOCK_INFO, BUILTIN, DEFAULT_LAYOUT, HALF_OK, ITEMS_MAX, ITEM_SPEC, LAYOUT_MAX, PAGES_MAX, PAGE_SLUG, PALETTE, SOCIAL, newBlock, newBlockId, youtubeId, type Block, type BlockItem, type BlockType, type SocialKind, RICH_GRIDS, RICH_KEYS, richStyle, SYS_PAGES, contentBlock, type SysPage } from '@/lib/home-layout';
+import { blockStyle, hasStyle, type BlockStyle, BLOCK_INFO, BUILTIN, DEFAULT_LAYOUT, HALF_OK, ITEMS_MAX, ITEM_SPEC, NUM_SRC, numSrc, LAYOUT_MAX, PAGES_MAX, PAGE_SLUG, PALETTE, SOCIAL, newBlock, newBlockId, youtubeId, type Block, type BlockItem, type BlockType, type SocialKind, RICH_GRIDS, RICH_KEYS, richStyle, SYS_PAGES, contentBlock, type SysPage } from '@/lib/home-layout';
 import { to } from '@/lib/routes';
 
 type P = { id: string; name: string; category: string; image: string; template: string; from: number | null; sold: number };
@@ -151,7 +151,7 @@ function Preview({ b, d }: { b: Block; d: LayoutInit }) {
     case 'slider': { const pics = (b.items ?? []).filter((x) => x.image); return pics.length ? <div className="cv-slider"><img src={pics[0].image} alt="" className="cv-img round" /><div>{pics.map((_, i) => <i key={i} className={i ? '' : 'on'} />)}</div></div> : <Ph>เพิ่มรูปสไลด์ทางขวา</Ph>; }
     case 'cta': return <div className={`cv-cta ${b.tone ?? 'accent'}`} style={b.image ? { backgroundImage: `linear-gradient(90deg, rgba(0,0,0,.7), rgba(0,0,0,.2)), url("${b.image}")` } : undefined}><div>{b.title && <b>{b.title}</b>}{b.text && <p>{b.text}</p>}</div>{b.label && <span className="cv-btn light">{b.label}</span>}</div>;
     case 'features': case 'numbers': case 'badges': {
-      const list = (b.items ?? []).filter((x) => x.q);
+      const list = (b.items ?? []).map((x) => (b.type === 'numbers' && numSrc(x) ? { ...x, q: 'ตัวเลขจริง' } : x)).filter((x) => x.q);
       if (!list.length) return <Ph>เพิ่มรายการทางขวา</Ph>;
       return <>{head(b.title)}<div className={`cv-${b.type}`} style={{ ['--c' as string]: b.cols ?? Math.min(4, list.length) } as React.CSSProperties}>{list.map((x, i) => <div key={i}>{x.icon && <span className="cv-lic"><LineIcon icon={x.icon} size={b.type === 'badges' ? 14 : 18} /></span>}<b>{x.q}</b>{x.a && <small>{x.a}</small>}</div>)}</div></>;
     }
@@ -455,7 +455,11 @@ export function HomeLayout({ init }: { init: LayoutInit }) {
               {x.image && <button type="button" className="btn ghost sm" onClick={() => setItem(b, i, { image: '' })}>เอาออก</button>}</div>}
             {(hasF('icon') || hasF('q')) && <div className="lb-row lb-iq">
               {hasF('icon') && <input className="input lb-icon" value={x.icon ?? ''} maxLength={12} placeholder="😀" aria-label="ไอคอน (อีโมจิ)" onChange={(e) => setItem(b, i, { icon: e.target.value })} />}
-              {hasF('q') && <input className="input" value={x.q ?? ''} maxLength={200} placeholder={spec.q} aria-label={spec.q} onChange={(e) => setItem(b, i, { q: e.target.value })} />}</div>}
+              {b.type === 'numbers' && <select className="input" aria-label="ที่มาของตัวเลข" value={numSrc(x) ?? 'manual'} onChange={(e) => {
+                const v = e.target.value as NonNullable<BlockItem['src']>, def = NUM_SRC.find(([k]) => k === v);
+                setItem(b, i, v === 'manual' ? { src: 'manual', q: numSrc(x) ? '' : x.q } : { src: v, a: x.a && !NUM_SRC.some(([, , c]) => c === x.a) ? x.a : def?.[2] ?? '' });
+              }}>{NUM_SRC.map(([k, l]) => <option key={k} value={k}>{l} (ดึงจากระบบ)</option>)}<option value="manual">พิมพ์ตัวเลขเอง</option></select>}
+              {hasF('q') && !(b.type === 'numbers' && numSrc(x)) && <input className="input" value={x.q ?? ''} maxLength={200} placeholder={spec.q} aria-label={spec.q} onChange={(e) => setItem(b, i, { q: e.target.value })} />}</div>}
             {hasF('stars') && <Seg value={x.stars ?? 5} set={(v) => setItem(b, i, { stars: v })} opts={[[1, '1★'], [2, '2★'], [3, '3★'], [4, '4★'], [5, '5★']]} />}
             {hasF('a') && (b.type === 'pricelist' || b.type === 'numbers'
               ? <input className="input" value={x.a ?? ''} maxLength={200} placeholder={spec.a} aria-label={spec.a} onChange={(e) => setItem(b, i, { a: e.target.value })} />
