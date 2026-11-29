@@ -118,8 +118,8 @@ export function RenewalsClient({ rows, groups, contacts, pending, settings, fams
 
       {(!line || !hasPromptpay) && (
         <div className="rn-alerts">
-          {!line && <div className="rn-alert"><b>⚠️ ยังไม่ได้เชื่อม LINE OA ของร้าน</b><span>ระบบเตือนและรับเงินในแชทไม่ได้จนกว่าจะเชื่อม ดูกล่อง &quot;เชื่อม LINE OA ของร้าน&quot;</span></div>}
-          {!hasPromptpay && <div className="rn-alert"><b>⚠️ ร้านยังไม่ได้ตั้งพร้อมเพย์</b><span>ตั้งที่ ตั้งค่าร้าน → รับเงิน ก่อน ลูกค้าถึงจะจ่ายในแชทได้</span></div>}
+          {!line && <div className="rn-alert"><b>ยังไม่ได้เชื่อม LINE OA ของร้าน</b><span>ระบบเตือนและรับเงินในแชทไม่ได้จนกว่าจะเชื่อม ดูกล่อง &quot;เชื่อม LINE OA ของร้าน&quot;</span></div>}
+          {!hasPromptpay && <div className="rn-alert"><b>ร้านยังไม่ได้ตั้งพร้อมเพย์</b><span>ตั้งที่ ตั้งค่าร้าน → รับเงิน ก่อน ลูกค้าถึงจะจ่ายในแชทได้</span></div>}
         </div>
       )}
       {code && (
@@ -140,7 +140,7 @@ export function RenewalsClient({ rows, groups, contacts, pending, settings, fams
         <div className="rn-col">
           {pending.length > 0 && (
             <section className="card">
-              <div className="card-head"><h2>🧾 สลิปรอตรวจ ({pending.length})</h2></div>
+              <div className="card-head"><h2>สลิปรอตรวจ ({pending.length})</h2></div>
               <p className="rn-sub">{autoSlip ? 'สลิปที่ตรวจอัตโนมัติไม่ผ่าน หรือโควตาตรวจสลิปหมด' : 'ระบบไม่มีบริการตรวจสลิปอัตโนมัติ'} — ตรวจยอดเงินเข้าบัญชีร้านเอง แล้วกดยืนยัน</p>
               {pending.map((p) => (
                 <div key={p.id} className="rn-row rn-row-inline">
@@ -154,7 +154,7 @@ export function RenewalsClient({ rows, groups, contacts, pending, settings, fams
           <section className="card">
             <div className="card-head">
               <h2>รายชื่อ <span className="muted">({active.length})</span></h2>
-              <input className="input rn-search" placeholder="🔍 ค้นเมล / ชื่อ LINE / รหัส" value={q} onChange={(e) => setQ(e.target.value)} />
+              <input className="input rn-search" placeholder="ค้นเมล / ชื่อ LINE / รหัส" value={q} onChange={(e) => setQ(e.target.value)} />
             </div>
             {rows.length > 0 && <div className="rn-views" role="tablist">{views.filter(([v, , n]) => v === 'all' || n > 0 || view === v).map(([v, l, n]) => (
               <button key={v} type="button" role="tab" aria-selected={view === v} className={view === v ? 'on' : ''} onClick={() => setView(v)}>{l} <b>{n}</b></button>))}</div>}
@@ -181,12 +181,12 @@ export function RenewalsClient({ rows, groups, contacts, pending, settings, fams
                   </dl>
                   {!r.lineName && <div className="rn-codebox"><span>รหัสผูกแชท <b style={{ userSelect: 'all' }}>{r.code}</b></span><button type="button" className="btn sm soft" onClick={() => copy(codeMsg(r.code))}>คัดลอกข้อความ</button></div>}
                   {(r.renewed > 0 || (r.reminded && r.active) || r.note) && <div className="rn-meta">
-                    {(r.renewed > 0 || (r.reminded && r.active)) && <span>{[r.renewed > 0 ? `🔁 ต่อผ่านระบบ ${r.renewed} ครั้ง` : '', r.reminded && r.active ? '🔔 เตือนรอบนี้แล้ว' : ''].filter(Boolean).join(' · ')}</span>}
-                    {r.note && <span>📝 {r.note}</span>}
+                    {(r.renewed > 0 || (r.reminded && r.active)) && <span>{[r.renewed > 0 ? `ต่อผ่านระบบ ${r.renewed} ครั้ง` : '', r.reminded && r.active ? 'เตือนรอบนี้แล้ว' : ''].filter(Boolean).join(' · ')}</span>}
+                    {r.note && <span>{r.note}</span>}
                   </div>}
                   <div className="rn-acts">
-                    <button type="button" className="btn sm" onClick={() => openEdit(r)}>✏️ แก้ไข</button>
-                    {r.active && <button type="button" className="btn sm ghost" disabled={!r.lineUserId || !line} onClick={() => call({ action: 'remind', id: r.id })}>🔔 เตือนทาง LINE</button>}
+                    <button type="button" className="btn sm" onClick={() => openEdit(r)}>แก้ไข</button>
+                    {r.active && <button type="button" className="btn sm ghost" disabled={!r.lineUserId || !line} onClick={() => call({ action: 'remind', id: r.id })}>เตือนทาง LINE</button>}
                     {r.active && !r.removed && <button type="button" className="btn sm ghost" onClick={() => call({ action: 'removed', id: r.id, removed: true }, `ลบเมล ${r.customerEmail} ออกจาก fam แล้ว? ถ้าลูกค้ามาต่อทีหลังจะคิด +${settings.removedFee} บาท และระบบจะแจ้งให้เพิ่มเมลกลับ`)}>ลบเมลแล้ว</button>}
                     {r.active && r.removed && <button type="button" className="btn sm ghost" onClick={() => call({ action: 'removed', id: r.id, removed: false })}>ยังอยู่ใน fam</button>}
                     {r.active
@@ -221,7 +221,7 @@ export function RenewalsClient({ rows, groups, contacts, pending, settings, fams
       <div className={`drawer-bg${f ? ' open' : ''}`} onClick={() => setF(null)} />
       <aside className={`drawer rn-drawer${f ? ' open' : ''}`} aria-hidden={!f}>
         {f && <>
-          <div className="drawer-head"><b style={{ flex: 1, fontSize: 17 }}>{f.id ? '✏️ แก้ไขลูกค้าต่อเมล' : '➕ เพิ่มลูกค้าต่อเมล'}</b><button type="button" className="icon-btn" onClick={() => setF(null)} aria-label="ปิด">✕</button></div>
+          <div className="drawer-head"><b style={{ flex: 1, fontSize: 17 }}>{f.id ? 'แก้ไขลูกค้าต่อเมล' : 'เพิ่มลูกค้าต่อเมล'}</b><button type="button" className="icon-btn" onClick={() => setF(null)} aria-label="ปิด">✕</button></div>
           <div className="drawer-body">
             {/* 1 ลูกค้า · 2 แพ็กเกจ + วันหมด · 3 แชท LINE · 4 เมลร้าน — ช่องที่ต้องกรอกมีดอกจัน */}
             <section className="rn-step">
@@ -289,13 +289,13 @@ function SettingsCard({ settings, call }: { settings: Settings; call: (b: object
       <div className="card-head"><h2>ตั้งค่าการต่อ</h2></div>
       <div className="rn-body">
         <div className="rn-fields">
-          {box('🔔 เตือนก่อนหมด', 'ส่ง LINE ล่วงหน้า', 'remind', 'วัน')}
-          {box('⏳ ต่อราคาปกติได้อีก', 'นับจากวันหมด', 'grace', 'วัน')}
-          {box('💸 ต่อช้า บวกเพิ่ม', 'หลังเลยช่วงราคาปกติ', 'late', 'บาท')}
-          {box('🗑️ ลบเมลแล้ว บวกเพิ่ม', 'ต้องใส่เมลให้ใหม่', 'removed', 'บาท')}
-          {box('👥 1 เมลร้าน (fam) ใส่ได้', 'จำนวนลูกค้าต่อ 1 เมล', 'fam', 'คน', true)}
+          {box('เตือนก่อนหมด', 'ส่ง LINE ล่วงหน้า', 'remind', 'วัน')}
+          {box('ต่อราคาปกติได้อีก', 'นับจากวันหมด', 'grace', 'วัน')}
+          {box('ต่อช้า บวกเพิ่ม', 'หลังเลยช่วงราคาปกติ', 'late', 'บาท')}
+          {box('ลบเมลแล้ว บวกเพิ่ม', 'ต้องใส่เมลให้ใหม่', 'removed', 'บาท')}
+          {box('1 เมลร้าน (fam) ใส่ได้', 'จำนวนลูกค้าต่อ 1 เมล', 'fam', 'คน', true)}
         </div>
-        <p className="rn-note">💡 ตัวอย่าง: หมดอายุวันที่ 17 · ต่อราคาปกติได้ถึงวันที่ {17 + n(s.grace)} · หลังจากนั้น +{n(s.late)} บาท · กด &quot;ลบเมลแล้ว&quot; +{n(s.removed)} บาท (ขึ้นในการ์ดเตือนลูกค้าด้วย)</p>
+        <p className="rn-note">ตัวอย่าง: หมดอายุวันที่ 17 · ต่อราคาปกติได้ถึงวันที่ {17 + n(s.grace)} · หลังจากนั้น +{n(s.late)} บาท · กด &quot;ลบเมลแล้ว&quot; +{n(s.removed)} บาท (ขึ้นในการ์ดเตือนลูกค้าด้วย)</p>
         <div className="rn-acts rn-save"><button type="button" className="btn primary" onClick={() => call({ action: 'settings', remind_days: Math.max(1, Math.round(n(s.remind))), grace_days: Math.round(n(s.grace)), late_fee: n(s.late), removed_fee: n(s.removed), fam_size: Math.max(1, Math.round(n(s.fam))) })}>บันทึกการตั้งค่า</button></div>
       </div>
     </section>

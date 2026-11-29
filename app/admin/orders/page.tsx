@@ -39,11 +39,11 @@ export default async function AdminOrders({ searchParams }: { searchParams: Prom
   return (
     <>
       <div className="page-head"><div><h1>ออเดอร์</h1><p>กดแถวเพื่อดูรายละเอียด · ส่งของ (สินค้าสั่งทำ) · คืนเงิน</p></div>
-        <div className="acts">{can(shop.plan, 'export') ? <a href="/api/admin/export?type=orders" className="btn">⬇ ส่งออก Excel</a> : <a href="https://sysrent.shop" target="_blank" rel="noopener noreferrer" className="btn">🔒 Excel (Max)</a>}</div></div>
+        <div className="acts">{can(shop.plan, 'export') ? <a href="/api/admin/export?type=orders" className="btn">⬇ ส่งออก Excel</a> : <a href="https://sysrent.shop" target="_blank" rel="noopener noreferrer" className="btn">Excel (Max)</a>}</div></div>
       <section className="card">
         <form className="toolbar" action={to('/admin/orders')}>
           {s && <input type="hidden" name="s" value={s} />}
-          <input className="input" name="q" defaultValue={q} placeholder="🔍 เลขออเดอร์ / ชื่อผู้ใช้" />
+          <input className="input" name="q" defaultValue={q} placeholder="เลขออเดอร์ / ชื่อผู้ใช้" />
           <div className="chip-tabs">{TABS.map(([k, l], i) => <Link key={k} href={to('/admin/orders') + (k ? `?s=${k}` : '')} className={s === k ? 'on' : ''}>{l}<b>{counts[i].count ?? 0}</b></Link>)}</div>
         </form>
         <OrdersTable rows={rows} mailOn={can(shop.plan, 'mail')} />

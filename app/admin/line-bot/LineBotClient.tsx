@@ -106,7 +106,7 @@ export function LineBotClient({ config, sell: sellInit, line, webhook, shop, sam
             <div className="card-head" style={{ borderTop: '1px solid var(--line)' }}><div><h2>การ์ดสินค้า</h2><small className="muted">ตอนลูกค้ากดดูสินค้าในแชท</small></div></div>
             <div className="rn-body">
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-                {([['large', '▦ รูปใหญ่', 'เห็นรูปสินค้าชัด'], ['compact', '☰ กะทัดรัด', 'รูปเล็กข้างชื่อ เลื่อนดูได้ไว']] as const).map(([k, l, h]) => (
+                {([['large', '▦ รูปใหญ่', 'เห็นรูปสินค้าชัด'], ['compact', 'กะทัดรัด', 'รูปเล็กข้างชื่อ เลื่อนดูได้ไว']] as const).map(([k, l, h]) => (
                   <button key={k} type="button" className="card" onClick={() => set({ card: { ...cfg.card, style: k } })} style={{ textAlign: 'left', padding: '12px 14px', cursor: 'pointer', borderColor: cfg.card.style === k ? 'var(--text)' : undefined, borderWidth: cfg.card.style === k ? 2 : undefined }}>
                     <b>{l}</b><br /><small className="muted">{h}</small>
                   </button>

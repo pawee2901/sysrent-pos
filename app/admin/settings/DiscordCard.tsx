@@ -43,7 +43,7 @@ export function DiscordCard({ init }: { init: DiscordInit }) {
     <section className="card">
       <div className="card-head"><h2>แจ้งเตือนผ่าน Discord</h2><span className={`pill ${set ? 'ok' : 'plain'}`}>{set ? 'เชื่อมแล้ว' : 'ยังไม่เชื่อม'}</span></div>
       <div className="form">
-        {!init.ready && <p style={{ color: 'var(--warn)', margin: 0 }}>⚠️ ต้องรัน SQL <code>0009_discord_notify.sql</code> ใน Supabase ก่อน</p>}
+        {!init.ready && <p style={{ color: 'var(--warn)', margin: 0 }}>ต้องรัน SQL <code>0009_discord_notify.sql</code> ใน Supabase ก่อน</p>}
         <label className="field"><span>{set ? `ลิงก์ Webhook (ใช้อยู่ …${hint}) — วางลิงก์ใหม่ถ้าต้องการเปลี่ยน` : 'ลิงก์ Webhook ของห้อง Discord'}</span>
           <input className="input" value={url} maxLength={300} placeholder="https://discord.com/api/webhooks/..." onChange={(e) => setUrl(e.target.value)} style={{ fontFamily: 'monospace', fontSize: 13 }} /></label>
 

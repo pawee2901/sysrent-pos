@@ -34,8 +34,8 @@ export function AgentsClient({ rows, enabled, ready }: { rows: AgentRow[]; enabl
   return (
     <>
       <div className="page-head"><div><h1>ตัวแทน</h1><p>{rows.length ? `${active} คนใช้งานอยู่ · ยอดซื้อรวม ${baht(rows.reduce((s, r) => s + r.spent, 0))}` : 'ตัวแทนซื้อสินค้าในราคาส่ง แล้วไปขายต่อเอง'}</p></div></div>
-      {!enabled && <div className="card card-pad" style={{ marginBottom: 16 }}><b>🔒 ระบบตัวแทนเป็นฟีเจอร์ของแพ็กเกจ ฿310</b><p className="muted" style={{ margin: '6px 0 0' }}>อัปเกรดแพ็กเกจที่ sysrent.shop เพื่อตั้งราคาส่งให้ตัวแทน</p></div>}
-      {!ready && <div className="card card-pad" style={{ marginBottom: 16 }}><b>⚠️ ต้องรัน SQL 0016_agents.sql ก่อน</b></div>}
+      {!enabled && <div className="card card-pad" style={{ marginBottom: 16 }}><b>ระบบตัวแทนเป็นฟีเจอร์ของแพ็กเกจ ฿310</b><p className="muted" style={{ margin: '6px 0 0' }}>อัปเกรดแพ็กเกจที่ sysrent.shop เพื่อตั้งราคาส่งให้ตัวแทน</p></div>}
+      {!ready && <div className="card card-pad" style={{ marginBottom: 16 }}><b>ต้องรัน SQL 0016_agents.sql ก่อน</b></div>}
 
       <section className="card" style={{ marginBottom: 16 }}>
         <div className="card-head"><h2>เพิ่มตัวแทน</h2></div>
@@ -46,7 +46,7 @@ export function AgentsClient({ rows, enabled, ready }: { rows: AgentRow[]; enabl
           </div>
           <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
             <button type="submit" className="btn primary" disabled={busy || !enabled || !ready || !user.trim()}>+ ตั้งเป็นตัวแทน</button>
-            <small className="faint">หรือเปลี่ยนยศในหน้า <Link href={to('/admin/customers')} style={{ color: 'var(--accent)', fontWeight: 600 }}>ลูกค้า</Link> · ตั้งราคาส่งที่ <Link href={to('/admin/products')} style={{ color: 'var(--accent)', fontWeight: 600 }}>สินค้า</Link> → แพ็กเกจ → ช่อง &quot;🤝 ราคาตัวแทน&quot;</small>
+            <small className="faint">หรือเปลี่ยนยศในหน้า <Link href={to('/admin/customers')} style={{ color: 'var(--accent)', fontWeight: 600 }}>ลูกค้า</Link> · ตั้งราคาส่งที่ <Link href={to('/admin/products')} style={{ color: 'var(--accent)', fontWeight: 600 }}>สินค้า</Link> → แพ็กเกจ → ช่อง &quot;ราคาตัวแทน&quot;</small>
           </div>
         </form>
       </section>

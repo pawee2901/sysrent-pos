@@ -40,7 +40,7 @@ export function PromoCards({ init }: { init: { ready: boolean; cards: Promo[] } 
     <section className="card">
       <div className="card-head"><h2>กล่องรูปใต้รูปหน้าแรก</h2><span className={`pill ${cards.length ? 'ok' : 'plain'}`}>{cards.length ? `${cards.length} กล่อง` : 'ไม่แสดง'}</span></div>
       <div className="form">
-        {!init.ready && <p style={{ color: 'var(--warn)', margin: 0 }}>⚠️ ต้องรัน SQL <code>0031_shop_promo_cards.sql</code> ใน Supabase ก่อน</p>}
+        {!init.ready && <p style={{ color: 'var(--warn)', margin: 0 }}>ต้องรัน SQL <code>0031_shop_promo_cards.sql</code> ใน Supabase ก่อน</p>}
         <p className="muted" style={{ margin: 0, fontSize: 14 }}>ใส่หรือไม่ใส่ก็ได้ · เช่น สมัครตัวแทน · โปรเด็ด · ประวัติการสั่งซื้อ · แจ้งปัญหา · แนะนำรูปแนวนอน 2:1 (เช่น 800×400) ขนาดเท่ากันทุกกล่อง</p>
         {cards.length > 0 && (
           <div className="promo-ed">

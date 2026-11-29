@@ -74,14 +74,14 @@ export function OrdersTable({ rows, mailOn }: { rows: AdminOrder[]; mailOn: bool
                     const is = ITEM_STATUS[i.status] ?? ITEM_STATUS.pending;
                     return (
                       <div key={i.id} className={css.item}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}><b>{i.name} ×{i.qty}</b><span className={`pill ${is.tone}`}>{i.status === 'queued' && i.fulfillment === 'stock' ? '📦 พรีออเดอร์ · รอเติมสต็อก' : is.label}</span></div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}><b>{i.name} ×{i.qty}</b><span className={`pill ${is.tone}`}>{i.status === 'queued' && i.fulfillment === 'stock' ? 'พรีออเดอร์ · รอเติมสต็อก' : is.label}</span></div>
                         {i.status === 'queued' && i.fulfillment === 'stock' && <small className="muted">เติมสต็อกแพ็กเกจนี้ที่หน้าสต็อก ระบบจะส่งให้ลูกค้าเองตามคิว · หรือส่งเอง / คืนเงินด้านล่าง</small>}
-                        {i.customer_info && <div className="delivered" style={{ background: 'var(--accent-soft)' }}>📝 ลูกค้ากรอก: {i.customer_info}</div>}
+                        {i.customer_info && <div className="delivered" style={{ background: 'var(--accent-soft)' }}>ลูกค้ากรอก: {i.customer_info}</div>}
                         {i.delivered && (i.status === 'delivered' && i.fulfillment !== 'slot'
                           ? <EditDelivered key={i.id} value={i.delivered} onSave={(c) => editItem(i.id, c)} />
                           : <div className="delivered">{i.delivered}</div>)}
                         {i.status === 'queued' && <DeliverBox key={i.id} busy={busy} refund={refundOf(o, i)} mailOn={mailOn} onDeliver={(c, mail) => act(i.id, 'deliver', c, mail)} onRefund={(why) => act(i.id, 'refund', why)} />}
-                        {mailOn && i.fulfillment === 'manual' && i.status === 'delivered' && <button type="button" className="btn sm" style={{ justifySelf: 'start' }} disabled={busy} onClick={() => resendMail(i.id)}>📧 แจ้งลูกค้าทางอีเมล</button>}
+                        {mailOn && i.fulfillment === 'manual' && i.status === 'delivered' && <button type="button" className="btn sm" style={{ justifySelf: 'start' }} disabled={busy} onClick={() => resendMail(i.id)}>แจ้งลูกค้าทางอีเมล</button>}
                       </div>
                     );
                   })}
@@ -103,7 +103,7 @@ function EditDelivered({ value, onSave }: { value: string; onSave: (c: string) =
   if (v === null) return (
     <div className={css.sent}>
       <div className="delivered">{value}</div>
-      <button type="button" className="btn sm" onClick={() => setV(value)}>✏️ แก้ไขข้อมูลที่ส่ง</button>
+      <button type="button" className="btn sm" onClick={() => setV(value)}>แก้ไขข้อมูลที่ส่ง</button>
     </div>
   );
   return (

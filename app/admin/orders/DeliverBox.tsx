@@ -24,8 +24,8 @@ export function DeliverBox({ busy, refund, mailOn, onDeliver, onRefund }: { busy
   return (
     <div className="deliver">
       <div className="deliver-tabs">
-        <button type="button" className={mode === 'fields' ? 'on' : ''} onClick={() => setMode('fields')}>📋 แยกช่อง</button>
-        <button type="button" className={mode === 'text' ? 'on' : ''} onClick={() => setMode('text')}>📄 ข้อความยาว</button>
+        <button type="button" className={mode === 'fields' ? 'on' : ''} onClick={() => setMode('fields')}>แยกช่อง</button>
+        <button type="button" className={mode === 'text' ? 'on' : ''} onClick={() => setMode('text')}>ข้อความยาว</button>
       </div>
       {mode === 'fields' ? (
         <div className="deliver-fields">
@@ -41,10 +41,10 @@ export function DeliverBox({ busy, refund, mailOn, onDeliver, onRefund }: { busy
       ) : (
         <textarea className="input" rows={5} maxLength={4000} value={text} onChange={(e) => setText(e.target.value)} placeholder={'เช่น เชิญอีเมลเข้าครอบครัวแล้ว\nลิงก์เข้าร่วม: https://...'} />
       )}
-      {content && <div className="deliver-preview"><small className="faint">👀 ลูกค้าจะเห็นแบบนี้ในหน้าประวัติการซื้อ</small><Delivered content={content} /></div>}
+      {content && <div className="deliver-preview"><small className="faint">ลูกค้าจะเห็นแบบนี้ในหน้าประวัติการซื้อ</small><Delivered content={content} /></div>}
       {mailOn
-        ? <label className="deliver-mail"><input type="checkbox" checked={mail} onChange={(e) => setMail(e.target.checked)} /><span><b>📧 แจ้งลูกค้าทางอีเมล</b><small className="faint">ส่งให้เมื่อกดทำเสร็จแล้ว · ลูกค้าต้องใส่อีเมลในบัญชีไว้</small></span></label>
-        : <small className="faint">🔒 แจ้งลูกค้าทางอีเมลใช้ได้กับแพ็กเกจ Pro ขึ้นไป</small>}
+        ? <label className="deliver-mail"><input type="checkbox" checked={mail} onChange={(e) => setMail(e.target.checked)} /><span><b>แจ้งลูกค้าทางอีเมล</b><small className="faint">ส่งให้เมื่อกดทำเสร็จแล้ว · ลูกค้าต้องใส่อีเมลในบัญชีไว้</small></span></label>
+        : <small className="faint">แจ้งลูกค้าทางอีเมลใช้ได้กับแพ็กเกจ Pro ขึ้นไป</small>}
       <div className="deliver-acts">
         <button type="button" className="btn danger" disabled={busy} onClick={refundNow}>คืนเงิน {baht(refund)}</button>
         <button type="button" className="btn primary" disabled={busy || !content} onClick={() => onDeliver(content, mailOn && mail)}>{busy ? 'กำลังส่ง…' : 'ทำเสร็จแล้ว ส่งให้ลูกค้า'}</button>

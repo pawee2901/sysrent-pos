@@ -1,4 +1,5 @@
 'use client';
+import { LineIcon } from '@/components/LineIcon';
 import { ImgHint } from '@/components/ImgHint';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -115,13 +116,13 @@ export function ProductsClient({ catImages = {}, catImgReady = false, products, 
         <div className="acts"><button type="button" className="btn primary" onClick={() => { setF(blank()); setUsage(''); setUsageImgs([]); setGallery([]); setOtpApp(''); setMsg(''); }}>+ เพิ่มสินค้า</button></div></div>
       <div className="kpis">
         <div className="card kpi"><span className="lbl">เปิดขาย</span><span className="val num">{live.length}</span><span className="delta mute">จาก {products.length} สินค้า</span></div>
-        <div className="card kpi"><span className="lbl">ของหมด</span><span className="val num">{live.filter((p) => !p.inStock).length}</span><span className="delta mute">{live.filter((p) => !p.inStock).map((p) => p.name).slice(0, 2).join(', ') || 'ไม่มี 👍'}</span></div>
+        <div className="card kpi"><span className="lbl">ของหมด</span><span className="val num">{live.filter((p) => !p.inStock).length}</span><span className="delta mute">{live.filter((p) => !p.inStock).map((p) => p.name).slice(0, 2).join(', ') || 'ไม่มี'}</span></div>
         <div className="card kpi"><span className="lbl">ขายแล้วทั้งหมด</span><span className="val num">{products.reduce((s, p) => s + p.sold, 0).toLocaleString('th-TH')}</span><span className="delta mute">ชิ้น</span></div>
         <div className="card kpi"><span className="lbl">ขายดีสุด</span><span className="val" style={{ fontSize: 20 }}>{[...products].sort((a, b) => b.sold - a.sold)[0]?.name ?? '—'}</span><span className="delta mute">{[...products].sort((a, b) => b.sold - a.sold)[0]?.sold ?? 0} ชิ้น</span></div>
       </div>
       <CategoriesCard categories={categories} counts={counts} images={catImages} imgReady={catImgReady} />
       <section className="card">
-        <div className="toolbar"><input className="input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="🔍 ค้นหาสินค้า" /></div>
+        <div className="toolbar"><input className="input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="ค้นหาสินค้า" /></div>
         {!products.length ? <div className="card-pad"><p className="muted" style={{ margin: 0 }}>ยังไม่มีสินค้า — กด &quot;+ เพิ่มสินค้า&quot; เพื่อเริ่มต้น</p></div> : (
           <table className="tbl ptbl">
             <thead><tr><th>สินค้า</th><th>วิธีส่งของ</th><th className="r">ราคา</th><th>สต็อก</th><th className="r">ขายแล้ว</th><th>เปิดขาย</th><th className="r">จัดการ</th></tr></thead>
@@ -134,7 +135,7 @@ export function ProductsClient({ catImages = {}, catImgReady = false, products, 
                 <td className="r num m-hide">{p.sold.toLocaleString('th-TH')}</td>
                 <td className="m-tog"><button type="button" className={`toggle${p.active ? ' on' : ''}`} aria-label="เปิด/ปิดขาย" onClick={(e) => { e.stopPropagation(); simple({ action: 'toggle', id: p.id, active: !p.active }); }} /></td>
                 <td className="m-acts" onClick={(e) => e.stopPropagation()}><div className="row-acts">
-                  {p.fulfillment === 'stock' && <button type="button" className="btn soft sm" onClick={() => setStock({ pid: p.id })}>📦 สต็อก</button>}
+                  {p.fulfillment === 'stock' && <button type="button" className="btn soft sm" onClick={() => setStock({ pid: p.id })}>สต็อก</button>}
                   <button type="button" className="btn sm" onClick={() => openProduct(p)}>แก้ไข</button>
                 </div></td>
               </tr>
@@ -165,7 +166,7 @@ export function ProductsClient({ catImages = {}, catImgReady = false, products, 
                       <small className="muted">{!live ? 'ยังไม่แสดงในหน้าร้าน เตรียมให้ครบแล้วกดเปิดขาย' : stocked ? 'ลูกค้าเห็นและสั่งซื้อได้' : 'ลูกค้าเห็นแต่ซื้อไม่ได้ เติมสต็อกหรือเปิดพรีออเดอร์'}</small></div>
                     <button type="button" className={`btn sm ${live ? 'ghost' : 'primary'}`} disabled={busy || (!live && !priced)} title={!live && !priced ? 'ใส่ราคาแพ็กเกจแล้วกดบันทึกก่อน' : undefined}
                       onClick={async () => { const r = await api('/api/admin/products', { action: 'toggle', id: editing.id, active: !live }); if (!r.ok) { notify(r.error, 'error'); return; } setF({ ...f, active: !live }); notify(live ? 'ปิดขายแล้ว' : 'เปิดขายแล้ว ✓'); router.refresh(); }}>
-                      {live ? 'ปิดขาย' : '🏪 เปิดขาย'}</button>
+                      {live ? 'ปิดขาย' : 'เปิดขาย'}</button>
                   </div>
                   <ul className={dcss.checks}>{checks.map(([ok, l, soft], k) => <li key={k} className={ok ? dcss.ok : ''}><span aria-hidden>{ok ? '✓' : '○'}</span>{l}{!ok && soft && <small className="faint"> (แนะนำ)</small>}</li>)}</ul>
                 </section>
@@ -185,8 +186,8 @@ export function ProductsClient({ catImages = {}, catImgReady = false, products, 
             <div className="field"><span>รูปสินค้าเพิ่มเติม (ลูกค้าเห็นในหน้าสินค้า · ใส่กี่รูปก็ได้)</span>
               {galleryReady
                 ? <><ImgHint kind="productGallery" /><ImageList urls={gallery} onChange={setGallery} max={MAX_IMAGES} disabled={busy} upload={uploadMany} addLabel="เพิ่มรูป" /></>
-                : <small className="faint" style={{ fontSize: 12 }}>⚠️ ต้องรัน SQL 0029_product_images.sql ก่อน ถึงจะใส่รูปสินค้าได้หลายรูป</small>}
-              {galleryReady && <small className="faint" style={{ fontSize: 12 }}>รูปบนสุด (โลโก้) ใช้ในการ์ดสินค้า · รูปเพิ่มเติมแสดงต่อท้ายในหน้าสินค้า · กด ‹ เพื่อเลื่อนลำดับ · 🗜️ ระบบย่อรูปให้อัตโนมัติก่อนอัป</small>}</div>
+                : <small className="faint" style={{ fontSize: 12 }}>ต้องรัน SQL 0029_product_images.sql ก่อน ถึงจะใส่รูปสินค้าได้หลายรูป</small>}
+              {galleryReady && <small className="faint" style={{ fontSize: 12 }}>รูปบนสุด (โลโก้) ใช้ในการ์ดสินค้า · รูปเพิ่มเติมแสดงต่อท้ายในหน้าสินค้า · กด ‹ เพื่อเลื่อนลำดับ · ระบบย่อรูปให้อัตโนมัติก่อนอัป</small>}</div>
             <label className="field"><span>ชื่อสินค้า</span><input className="input" value={f.name} maxLength={80} onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
               <label className="field"><span>หมวด</span>
@@ -204,9 +205,9 @@ export function ProductsClient({ catImages = {}, catImgReady = false, products, 
             <label className="field"><span>ระดับไอเทม (แสดงในธีมเกมมิ่งนีออน)</span>
               <select className="input" value={f.tier} onChange={(e) => setF({ ...f, tier: e.target.value })}>
                 <option value="">อัตโนมัติ (ชิ้นแรก LEGENDARY · 2–3 EPIC · ที่เหลือ RARE)</option>
-                <option value="legendary">⭐ LEGENDARY (ขอบทอง)</option>
-                <option value="epic">💜 EPIC (ขอบชมพู)</option>
-                <option value="rare">💎 RARE (ขอบฟ้า)</option>
+                <option value="legendary">LEGENDARY (ขอบทอง)</option>
+                <option value="epic">EPIC (ขอบชมพู)</option>
+                <option value="rare">RARE (ขอบฟ้า)</option>
                 <option value="none">ไม่แสดงระดับ</option>
               </select></label>
             <label className="field"><span>วิธีส่งของ</span>
@@ -218,7 +219,7 @@ export function ProductsClient({ catImages = {}, catImgReady = false, products, 
               </select>
 </label>
             {f.fulfillment === 'stock' && (
-              <div className="field preorder-box"><label className="preorder-on"><input type="checkbox" checked={f.preorder} onChange={(e) => setF({ ...f, preorder: e.target.checked })} /><span><b>📦 เปิดพรีออเดอร์เมื่อของหมด</b><small>ลูกค้าจองและจ่ายได้ตอนสต็อกเป็น 0 · เติมสต็อกเมื่อไหร่ ระบบส่งให้คนที่จองก่อนอัตโนมัติ</small></span></label>
+              <div className="field preorder-box"><label className="preorder-on"><input type="checkbox" checked={f.preorder} onChange={(e) => setF({ ...f, preorder: e.target.checked })} /><span><b>เปิดพรีออเดอร์เมื่อของหมด</b><small>ลูกค้าจองและจ่ายได้ตอนสต็อกเป็น 0 · เติมสต็อกเมื่อไหร่ ระบบส่งให้คนที่จองก่อนอัตโนมัติ</small></span></label>
                 {f.preorder && <div className="two">
                   <input className="input" value={f.preorderNote} maxLength={80} placeholder="บอกลูกค้า เช่น ได้ของภายใน 1-2 วัน" aria-label="ข้อความพรีออเดอร์" onChange={(e) => setF({ ...f, preorderNote: e.target.value })} />
                   <input className="input" inputMode="numeric" value={f.preorderLimit} placeholder="รับจองสูงสุด (ว่าง = ไม่จำกัด)" aria-label="รับจองสูงสุด" onChange={(e) => setF({ ...f, preorderLimit: e.target.value.replace(/\D/g, '').slice(0, 5) })} />
@@ -240,16 +241,16 @@ export function ProductsClient({ catImages = {}, catImgReady = false, products, 
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr auto', gap: 8, alignItems: 'end' }}>
                     <label className="field"><span>ใช้ได้กี่วัน</span><input className="input" value={o.duration_days} placeholder="เช่น 30" inputMode="numeric" onChange={(e) => setOpt(i, { duration_days: e.target.value.replace(/\D/g, '') })} /></label>
                     <label className="field"><span>ต้นทุน ฿ (ร้านเห็นคนเดียว)</span><input className="input" value={o.cost} placeholder="ไม่บังคับ" inputMode="decimal" onChange={(e) => setOpt(i, { cost: e.target.value.replace(/[^\d.]/g, '') })} /></label>
-                    <button type="button" className="btn ghost sm" onClick={() => setF({ ...f, options: f.options.filter((_, j) => j !== i) })} aria-label="ลบแพ็กเกจ">🗑</button>
+                    <button type="button" className="btn ghost sm" onClick={() => setF({ ...f, options: f.options.filter((_, j) => j !== i) })} aria-label="ลบแพ็กเกจ"><LineIcon icon="🗑" size={16} /></button>
                   </div>
                   {agentsOn && (
-                    <label className="field agent-price"><span>🤝 ราคาตัวแทน ฿ <small className="faint">(ไม่ใส่ = ตัวแทนซื้อราคาปกติ)</small></span>
+                    <label className="field agent-price"><span>ราคาตัวแทน ฿ <small className="faint">(ไม่ใส่ = ตัวแทนซื้อราคาปกติ)</small></span>
                       <input className="input" value={o.agent_price} placeholder={o.price ? `ต่ำกว่า ${o.price}` : 'ไม่บังคับ'} inputMode="decimal" onChange={(e) => setOpt(i, { agent_price: e.target.value.replace(/[^\d.]/g, '') })} />
                       {o.agent_price && o.price && Number(o.agent_price) >= Number(o.price) && <small style={{ color: 'var(--warn)' }}>ราคาตัวแทนต้องต่ำกว่าราคาขาย ไม่งั้นจะไม่ถูกใช้</small>}
                     </label>
                   )}
                   {editing && o.id && f.fulfillment === 'stock' && (
-                    <button type="button" className="btn soft sm" onClick={() => setStock({ pid: editing.id, oid: o.id })}>📦 สต็อก · เหลือ {editing.options.find((x) => x.id === o.id)?.stock ?? 0} ชิ้น <span className="faint">· เติม / ดู ›</span></button>
+                    <button type="button" className="btn soft sm" onClick={() => setStock({ pid: editing.id, oid: o.id })}>สต็อก · เหลือ {editing.options.find((x) => x.id === o.id)?.stock ?? 0} ชิ้น <span className="faint">· เติม / ดู ›</span></button>
                   )}
                 </div>
               ))}
@@ -266,11 +267,11 @@ export function ProductsClient({ catImages = {}, catImgReady = false, products, 
             <label className="field"><span>วิธีการใช้งาน (ลูกค้าเห็นหลังซื้อ คู่กับรหัส / ลิงก์ที่ได้)</span>
               <textarea className="input" rows={6} value={usage} maxLength={3000} disabled={!usageReady} onChange={(e) => setUsage(e.target.value)}
                 placeholder={'เช่น\n1. นำลิงก์ไปเปิดผ่าน Google Chrome / Safari\n2. ล็อกอินด้วยเมลของลูกค้า แล้วกด "เข้าร่วมทีม"\n3. ไม่แจ้งเมล = ไม่รับเคลมทุกกรณี'} />
-              <small className="faint" style={{ fontSize: 12 }}>{usageReady ? 'ใส่ครั้งเดียว ใช้กับทุกชิ้นของสินค้านี้ · ไม่ต้องพิมพ์ซ้ำในสต็อกทุกชิ้น' : '⚠️ ต้องรัน SQL 0011_product_usage.sql ก่อน'}</small></label>
+              <small className="faint" style={{ fontSize: 12 }}>{usageReady ? 'ใส่ครั้งเดียว ใช้กับทุกชิ้นของสินค้านี้ · ไม่ต้องพิมพ์ซ้ำในสต็อกทุกชิ้น' : 'ต้องรัน SQL 0011_product_usage.sql ก่อน'}</small></label>
             <div className="field"><span>รูปวิธีการใช้งาน (ลูกค้าดูและดาวน์โหลดได้หลังซื้อ{galleryReady ? ' · ใส่กี่รูปก็ได้' : ''})</span>
               <ImgHint kind="usage" />
               <ImageList urls={usageImgs} onChange={setUsageImgs} max={galleryReady ? MAX_IMAGES : 1} disabled={busy || !imgReady} upload={uploadMany} addLabel="รูปวิธีใช้" />
-              <small className="faint" style={{ fontSize: 12 }}>{!imgReady ? '⚠️ ต้องรัน SQL 0012_usage_image.sql ก่อน' : galleryReady ? 'เช่น รูปขั้นตอนการเข้าใช้ทีละขั้น / ภาพแคปหน้าจอ · ลูกค้าเห็นเรียงตามลำดับนี้' : '⚠️ ตอนนี้ใส่ได้ 1 รูป · รัน SQL 0029_product_images.sql เพื่อใส่ได้หลายรูป'}</small></div>
+              <small className="faint" style={{ fontSize: 12 }}>{!imgReady ? 'ต้องรัน SQL 0012_usage_image.sql ก่อน' : galleryReady ? 'เช่น รูปขั้นตอนการเข้าใช้ทีละขั้น / ภาพแคปหน้าจอ · ลูกค้าเห็นเรียงตามลำดับนี้' : 'ตอนนี้ใส่ได้ 1 รูป · รัน SQL 0029_product_images.sql เพื่อใส่ได้หลายรูป'}</small></div>
             </div>
           </div>
           <div className="drawer-foot">

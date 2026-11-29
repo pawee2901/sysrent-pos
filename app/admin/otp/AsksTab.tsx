@@ -17,12 +17,12 @@ export function AsksTab({ asks, ack, ready, busy, call }: { asks: OtpAsk[]; ack:
   const open = asks.filter((a) => a.status === 'open'), done = asks.filter((a) => a.status !== 'open');
   const list = show === 'open' ? open : done;
 
-  if (!ready) return <div className="card card-pad" style={{ color: 'var(--warn)' }}>⚠️ ต้องรัน SQL <code>0051_otp_order_limit.sql</code> และ <code>0052_otp_ack_asks.sql</code> ใน Supabase ก่อน</div>;
+  if (!ready) return <div className="card card-pad" style={{ color: 'var(--warn)' }}>ต้องรัน SQL <code>0051_otp_order_limit.sql</code> และ <code>0052_otp_ack_asks.sql</code> ใน Supabase ก่อน</div>;
   return (
     <>
       <section className="card card-pad" style={{ display: 'grid', gap: 10, marginBottom: 14 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <div style={{ flex: 1, display: 'grid' }}><b>⚠️ ป๊อปอัปก่อนขอ OTP</b>
+          <div style={{ flex: 1, display: 'grid' }}><b>ป๊อปอัปก่อนขอ OTP</b>
             <small className="muted">ขึ้นเมื่อออเดอร์ / รหัสตัวแทนจำกัดจำนวนครั้ง · ลูกค้าต้องติ๊ก &quot;เข้าใจแล้ว&quot; ก่อนค้นหา · ปิด = ยังจำกัดจำนวนครั้งเหมือนเดิม แต่ไม่ขึ้นป๊อปอัป</small></div>
           <button type="button" className={`toggle${on ? ' on' : ''}`} aria-label="แสดงป๊อปอัปให้ลูกค้า" onClick={() => setOn(!on)} />
         </div>
@@ -36,20 +36,20 @@ export function AsksTab({ asks, ack, ready, busy, call }: { asks: OtpAsk[]; ack:
       </section>
 
       <section className="card">
-        <div className="card-head"><h2>📝 คำขอ OTP เพิ่ม</h2>
+        <div className="card-head"><h2>คำขอ OTP เพิ่ม</h2>
           <nav className="set-tabs" style={{ margin: '0 0 0 auto', borderBottom: 0 }}>
             <button type="button" className={show === 'open' ? 'on' : ''} onClick={() => setShow('open')}>รออนุมัติ <span className={`pill ${open.length ? 'warn' : 'plain'}`}>{open.length}</span></button>
             <button type="button" className={show === 'done' ? 'on' : ''} onClick={() => setShow('done')}>จัดการแล้ว</button>
           </nav></div>
-        {!list.length ? <p className="muted card-pad" style={{ margin: 0 }}>{show === 'open' ? 'ไม่มีคำขอรออนุมัติ 👍' : 'ยังไม่มี'} · ลูกค้าที่ขอ OTP ครบแล้วจะกด &quot;ขอรหัส OTP เพิ่ม&quot; ได้</p> : list.map((a) => (
+        {!list.length ? <p className="muted card-pad" style={{ margin: 0 }}>{show === 'open' ? 'ไม่มีคำขอรออนุมัติ' : 'ยังไม่มี'} · ลูกค้าที่ขอ OTP ครบแล้วจะกด &quot;ขอรหัส OTP เพิ่ม&quot; ได้</p> : list.map((a) => (
           <div key={a.id} style={{ padding: '14px 18px', borderTop: '1px solid var(--line)', display: 'grid', gap: 8 }}>
             <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
               <b>{a.item || 'ออเดอร์'}</b>{a.code && <span className="muted">#{a.code}</span>}
               <span className="muted">· {a.user ? `@${a.user}` : 'หน้ารับ OTP'}</span>
               <span className="muted" style={{ marginLeft: 'auto', fontSize: 12.5 }}>{a.when}</span>
             </div>
-            <small className="muted" style={{ overflowWrap: 'anywhere' }}>📧 {a.account} · ใช้ไป {a.used}{a.limit ? ` / ${a.limit}` : ''} ครั้ง</small>
-            <div style={{ padding: '10px 12px', borderRadius: 12, background: 'var(--surface-2)', fontSize: 14, whiteSpace: 'pre-wrap' }}>💬 {a.note}</div>
+            <small className="muted" style={{ overflowWrap: 'anywhere' }}>{a.account} · ใช้ไป {a.used}{a.limit ? ` / ${a.limit}` : ''} ครั้ง</small>
+            <div style={{ padding: '10px 12px', borderRadius: 12, background: 'var(--surface-2)', fontSize: 14, whiteSpace: 'pre-wrap' }}>{a.note}</div>
             {a.status === 'open' ? (
               <div style={{ display: 'grid', gap: 8 }}>
                 <input className="input" maxLength={500} value={reply[a.id] ?? ''} placeholder="ตอบลูกค้า (ไม่บังคับ)" onChange={(e) => setReply({ ...reply, [a.id]: e.target.value })} />

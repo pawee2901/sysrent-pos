@@ -34,10 +34,10 @@ export function StockClient({ products, forms, otp, limits }: { products: P[]; f
       <div className="page-head"><div><h1>สต็อก</h1><p>ของที่ระบบส่งให้ลูกค้าอัตโนมัติ · กดแพ็กเกจเพื่อเติม / ดูของในสต็อก</p></div></div>
       <div className="kpis">
         <div className="card kpi"><span className="lbl">พร้อมส่งทั้งหมด</span><span className="val num">{total.toLocaleString('th-TH')}</span><span className="delta mute">ชิ้น</span></div>
-        <div className="card kpi"><span className="lbl">แพ็กเกจที่ของหมด</span><span className="val num">{empty}</span><span className={`delta${empty ? ' down' : ' mute'}`}>{empty ? 'ลูกค้าซื้อไม่ได้' : 'ครบทุกแพ็กเกจ 👍'}</span></div>
+        <div className="card kpi"><span className="lbl">แพ็กเกจที่ของหมด</span><span className="val num">{empty}</span><span className={`delta${empty ? ' down' : ' mute'}`}>{empty ? 'ลูกค้าซื้อไม่ได้' : 'ครบทุกแพ็กเกจ'}</span></div>
       </div>
       <div className={css.sTools}>
-        <input className="input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="🔍 ค้นหาสินค้า / แพ็กเกจ" />
+        <input className="input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="ค้นหาสินค้า / แพ็กเกจ" />
         <div className={css.mini}>
           <button type="button" className={only === 'all' ? css.on : ''} onClick={() => setOnly('all')}>ทั้งหมด</button>
           <button type="button" className={only === 'low' ? css.on : ''} onClick={() => setOnly('low')}>ใกล้หมด / หมด</button>

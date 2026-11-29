@@ -1,4 +1,5 @@
 'use client';
+import { LineIcon } from '@/components/LineIcon';
 import { useState } from 'react';
 import { ask } from '@/components/dialog';
 import { ACCESS_KINDS, ACCESS_LABEL, PERIODS, PERIOD_LABEL, type AccessKind, type OtpAccess, type Period } from '@/lib/otp-agent';
@@ -25,15 +26,15 @@ export function AgentTab({ agent, openPage, busy, call }: { agent: AgentInit; op
     }
   }
 
-  if (!agent.ready) return <div className="card card-pad" style={{ color: 'var(--warn)' }}>⚠️ ต้องรัน SQL <code>0048_otp_public_page.sql</code> และ <code>0049_otp_agent.sql</code> ใน Supabase ก่อน</div>;
+  if (!agent.ready) return <div className="card card-pad" style={{ color: 'var(--warn)' }}>ต้องรัน SQL <code>0048_otp_public_page.sql</code> และ <code>0049_otp_agent.sql</code> ใน Supabase ก่อน</div>;
   return (
     <>
       <section className="card" style={{ marginBottom: 14 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '16px 18px' }}>
-          <span style={{ flex: 'none', width: 42, height: 42, borderRadius: 12, display: 'grid', placeItems: 'center', background: 'var(--accent-soft)', fontSize: 20 }}>🤝</span>
+          <span style={{ flex: 'none', width: 42, height: 42, borderRadius: 12, display: 'grid', placeItems: 'center', background: 'var(--accent-soft)', fontSize: 20 }}><LineIcon icon="🤝" size={16} /></span>
           <div style={{ flex: 1, minWidth: 0, display: 'grid' }}><b>ระบบตัวแทน</b>
             <small className="muted">{agent.on ? 'เปิดอยู่ · ที่หน้ารับ OTP ต้องกรอกอีเมล + รหัสที่ร้านให้ ถึงจะได้รหัส' : 'ปิดอยู่ · หน้ารับ OTP ค้นได้ด้วยอีเมลอย่างเดียว (เฉพาะอีเมลในสินค้าที่ยังไม่หมดอายุ)'}</small>
-            {!openPage && <small style={{ color: 'var(--warn)' }}>ต้องเลือก &quot;💬 หน้ารับ OTP&quot; ในการ์ด ลูกค้าค้นหา OTP ที่ไหน ด้านบนก่อน ลูกค้าถึงจะใช้ได้</small>}</div>
+            {!openPage && <small style={{ color: 'var(--warn)' }}>ต้องเลือก &quot;หน้ารับ OTP&quot; ในการ์ด ลูกค้าค้นหา OTP ที่ไหน ด้านบนก่อน ลูกค้าถึงจะใช้ได้</small>}</div>
           <button type="button" className={`toggle${agent.on ? ' on' : ''}`} aria-label="เปิด / ปิดระบบตัวแทน" disabled={busy}
             onClick={() => call({ action: 'agent_mode', on: !agent.on }, agent.on ? 'ปิดระบบตัวแทนแล้ว' : 'เปิดระบบตัวแทนแล้ว')} />
         </div>
@@ -53,7 +54,7 @@ export function AgentTab({ agent, openPage, busy, call }: { agent: AgentInit; op
               <div style={{ display: 'flex', gap: 6 }}>
                 <input className="input" required value={f.secret} maxLength={f.kind === 'pin' ? 4 : 120} inputMode={f.kind === 'pin' ? 'numeric' : undefined}
                   placeholder={f.kind === 'pin' ? '4 หลัก' : f.kind === 'email' ? 'อีเมลของตัวแทน' : 'ชื่อยูสของตัวแทน'} onChange={(e) => setF({ ...f, secret: f.kind === 'pin' ? e.target.value.replace(/\D/g, '').slice(0, 4) : e.target.value })} />
-                {f.kind === 'pin' && <button type="button" className="btn sm" title="สุ่มรหัสใหม่" onClick={() => setF({ ...f, secret: randPin() })}>🎲</button>}
+                {f.kind === 'pin' && <button type="button" className="btn sm" title="สุ่มรหัสใหม่" onClick={() => setF({ ...f, secret: randPin() })}><LineIcon icon="🎲" size={16} /></button>}
               </div></label>
             <div className="field"><span>รับรหัสได้ (0 = ไม่จำกัด)</span>
               <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
@@ -69,10 +70,10 @@ export function AgentTab({ agent, openPage, busy, call }: { agent: AgentInit; op
 
       <section className="card">
         <div className="card-head"><h2>รหัสทั้งหมด</h2><span className="pill plain">{agent.list.length}</span>
-          {agent.list.length > 5 && <input className="input" style={{ maxWidth: 220, marginLeft: 'auto' }} value={q} placeholder="🔍 ค้นหาอีเมล" onChange={(e) => setQ(e.target.value)} />}</div>
+          {agent.list.length > 5 && <input className="input" style={{ maxWidth: 220, marginLeft: 'auto' }} value={q} placeholder="ค้นหาอีเมล" onChange={(e) => setQ(e.target.value)} />}</div>
         {!agent.list.length ? <p className="muted card-pad" style={{ margin: 0 }}>ยังไม่มีรหัส · เพิ่มด้านบน</p> : groups.map((email) => (
           <div key={email} style={{ padding: '12px 18px', borderTop: '1px solid var(--line)', display: 'grid', gap: 8 }}>
-            <b style={{ overflowWrap: 'anywhere' }}>📧 {email}</b>
+            <b style={{ overflowWrap: 'anywhere' }}>{email}</b>
             {agent.list.filter((a) => a.email === email).map((a) => (
               <div key={a.id} style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', padding: '8px 12px', borderRadius: 12, background: 'var(--surface-2)', opacity: a.active ? 1 : .55 }}>
                 <span style={{ flex: '1 1 200px', minWidth: 0, display: 'grid' }}>

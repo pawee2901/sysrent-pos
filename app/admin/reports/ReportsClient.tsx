@@ -37,9 +37,9 @@ export function ReportsClient({ rows, enabled, ready }: { rows: AdminReport[]; e
 
   return (
     <>
-      <div className="page-head"><div><h1>แจ้งปัญหา</h1><p>{open ? `รอตอบ ${open} เรื่อง` : 'ไม่มีเรื่องค้าง 👍'} · แก้ไอดีให้ลูกค้าได้ในหน้านี้ · ลูกค้าเห็นคำตอบในหน้าประวัติ</p></div></div>
-      {!enabled && <div className="card card-pad" style={{ marginBottom: 16 }}><b>🔒 ปุ่มแจ้งปัญหาเป็นฟีเจอร์ของแพ็กเกจ ฿310</b><p className="muted" style={{ margin: '6px 0 0' }}>อัปเกรดแพ็กเกจที่ sysrent.shop แล้วลูกค้าจะเห็นปุ่ม &quot;⚠️ แจ้งปัญหา&quot; ในหน้าประวัติการซื้อ</p></div>}
-      {!ready && <div className="card card-pad" style={{ marginBottom: 16 }}><b>⚠️ ต้องรัน SQL 0013_reports_slip_price.sql ก่อน</b></div>}
+      <div className="page-head"><div><h1>แจ้งปัญหา</h1><p>{open ? `รอตอบ ${open} เรื่อง` : 'ไม่มีเรื่องค้าง'} · แก้ไอดีให้ลูกค้าได้ในหน้านี้ · ลูกค้าเห็นคำตอบในหน้าประวัติ</p></div></div>
+      {!enabled && <div className="card card-pad" style={{ marginBottom: 16 }}><b>ปุ่มแจ้งปัญหาเป็นฟีเจอร์ของแพ็กเกจ ฿310</b><p className="muted" style={{ margin: '6px 0 0' }}>อัปเกรดแพ็กเกจที่ sysrent.shop แล้วลูกค้าจะเห็นปุ่ม &quot;แจ้งปัญหา&quot; ในหน้าประวัติการซื้อ</p></div>}
+      {!ready && <div className="card card-pad" style={{ marginBottom: 16 }}><b>ต้องรัน SQL 0013_reports_slip_price.sql ก่อน</b></div>}
       {ready && rows.length > 0 && (
         <nav className="set-tabs" role="tablist" aria-label="สถานะเรื่อง">
           <button type="button" role="tab" aria-selected={tab === 'open'} className={tab === 'open' ? 'on' : ''} onClick={() => setTab('open')}>รายการใหม่ <span className={`pill ${open ? 'warn' : 'plain'}`}>{open}</span></button>
@@ -47,14 +47,14 @@ export function ReportsClient({ rows, enabled, ready }: { rows: AdminReport[]; e
         </nav>
       )}
       {ready && !rows.length && <div className="card card-pad"><p className="muted" style={{ margin: 0 }}>ยังไม่มีลูกค้าแจ้งปัญหา</p></div>}
-      {ready && rows.length > 0 && !shown.length && <div className="card card-pad"><p className="muted" style={{ margin: 0 }}>{tab === 'open' ? 'ไม่มีเรื่องใหม่ เคลียร์หมดแล้ว 👍' : 'ยังไม่มีเรื่องที่แก้เรียบร้อย'}</p></div>}
+      {ready && rows.length > 0 && !shown.length && <div className="card card-pad"><p className="muted" style={{ margin: 0 }}>{tab === 'open' ? 'ไม่มีเรื่องใหม่ เคลียร์หมดแล้ว' : 'ยังไม่มีเรื่องที่แก้เรียบร้อย'}</p></div>}
       <div className={css.list}>{shown.map((r) => { const on = exp === r.id; return (
         <section key={r.id} className={`card ${css.row} ${r.status === 'open' ? css.isOpen : css.isDone}${on ? ` ${css.open}` : ''}`}>
           {/* แถวสรุป: กดเพื่อกาง / พับรายละเอียด · แถบสีซ้าย = สถานะ */}
           <button type="button" className={css.sum} aria-expanded={on} onClick={() => setExp(on ? null : r.id)}>
             <span className={css.main}><b>{r.topic}</b>
-              <small>{r.items[0] ? `📦 ${r.items[0].name}${r.items.length > 1 ? ` +${r.items.length - 1}` : ''}` : `#${r.code}`}</small>
-              <small>👤 @{r.user} · #{r.code}</small></span>
+              <small>{r.items[0] ? `${r.items[0].name}${r.items.length > 1 ? ` +${r.items.length - 1}` : ''}` : `#${r.code}`}</small>
+              <small>@{r.user} · #{r.code}</small></span>
             <span className={css.side}><span className={`pill ${r.status === 'open' ? 'warn' : 'ok'}`}>{r.status === 'open' ? 'รอตอบ' : 'แก้แล้ว'}</span><span className={css.when}>{r.when}</span></span>
             <i className={css.chev} aria-hidden>⌄</i>
           </button>
@@ -69,12 +69,12 @@ export function ReportsClient({ rows, enabled, ready }: { rows: AdminReport[]; e
 
           {r.items.length > 0 && (
             <div className="report-items">
-              <span className="report-sub">📦 สินค้า / ไอดีที่ลูกค้าได้</span>
+              <span className="report-sub">สินค้า / ไอดีที่ลูกค้าได้</span>
               {r.items.map((i) => <ItemBox key={i.id} item={i} onSaved={() => router.refresh()} />)}
             </div>
           )}
 
-          <span className="report-sub">💬 ตอบลูกค้า</span>
+          <span className="report-sub">ตอบลูกค้า</span>
           <div className={css.quick}>{QUICK.map((t) => <button key={t} type="button" onClick={() => setText({ ...text, [r.id]: t })}>{t}</button>)}</div>
           <textarea className={`input ${css.reply}`} rows={3} maxLength={1000} placeholder="เช่น เปลี่ยนรหัสใหม่ให้แล้ว ลองเข้าใหม่อีกครั้งนะคะ" value={text[r.id] ?? ''} onChange={(e) => setText({ ...text, [r.id]: e.target.value })} />
           <div className={`report-acts ${css.acts}`}>
@@ -89,7 +89,7 @@ export function ReportsClient({ rows, enabled, ready }: { rows: AdminReport[]; e
 }
 
 /** คำตอบสำเร็จรูป (กดแล้วใส่ในช่องตอบ แก้ต่อได้) */
-const QUICK = ['แก้ให้แล้วค่ะ ลองเข้าใหม่อีกครั้งนะคะ 🙏', 'เปลี่ยนรหัสใหม่ให้แล้วค่ะ ดูได้ที่หน้าประวัติการซื้อนะคะ', 'กำลังตรวจสอบให้ค่ะ รอสักครู่นะคะ', 'รบกวนส่งรูปหน้าจอที่เข้าไม่ได้มาให้หน่อยนะคะ'];
+const QUICK = ['แก้ให้แล้วค่ะ ลองเข้าใหม่อีกครั้งนะคะ', 'เปลี่ยนรหัสใหม่ให้แล้วค่ะ ดูได้ที่หน้าประวัติการซื้อนะคะ', 'กำลังตรวจสอบให้ค่ะ รอสักครู่นะคะ', 'รบกวนส่งรูปหน้าจอที่เข้าไม่ได้มาให้หน่อยนะคะ'];
 
 /** แบ่งจอ: ดู / แก้อีเมล รหัส โปรไฟล์ PIN ของจอที่ลูกค้าเช่าอยู่ */
 function SlotBox({ item, slot: s, onSaved }: { item: ReportItem; slot: SlotInfo; onSaved: () => void }) {
@@ -112,7 +112,7 @@ function SlotBox({ item, slot: s, onSaved }: { item: ReportItem; slot: SlotInfo;
       <div className="report-item-head"><b>{item.name}</b>
         <span style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
           <span className={`pill ${s.active ? 'ok' : 'plain'}`}>{s.active ? 'ใช้งานอยู่' : 'หมดอายุ'}</span>
-          {s.active && !v && <button type="button" className="btn sm" onClick={() => setV({ login: s.login, password: s.password, profile: s.profile, pin: s.pin })}>✏️ แก้ไข</button>}
+          {s.active && !v && <button type="button" className="btn sm" onClick={() => setV({ login: s.login, password: s.password, profile: s.profile, pin: s.pin })}>แก้ไข</button>}
         </span>
       </div>
       {v ? (
@@ -120,7 +120,7 @@ function SlotBox({ item, slot: s, onSaved }: { item: ReportItem; slot: SlotInfo;
           {([['login', 'อีเมล', 120], ['password', 'รหัสผ่าน', 200], ['profile', 'โปรไฟล์', 40], ['pin', 'PIN', 12]] as const).map(([k, label, max]) => (
             <label key={k} className="field"><span>{label}</span><input className="input" autoComplete="off" maxLength={max} value={v[k]} onChange={(e) => setV({ ...v, [k]: e.target.value })} /></label>
           ))}
-          <small style={{ color: 'var(--warn)' }}>⚠️ อีเมลและรหัสผ่านใช้ร่วมกันทุกจอในบัญชีนี้ แก้แล้วลูกค้าทุกคนในบัญชีนี้จะเห็นของใหม่ · โปรไฟล์และ PIN เปลี่ยนเฉพาะจอนี้</small>
+          <small style={{ color: 'var(--warn)' }}>อีเมลและรหัสผ่านใช้ร่วมกันทุกจอในบัญชีนี้ แก้แล้วลูกค้าทุกคนในบัญชีนี้จะเห็นของใหม่ · โปรไฟล์และ PIN เปลี่ยนเฉพาะจอนี้</small>
           <div className="report-acts">
             <button type="button" className="btn ghost sm" disabled={busy} onClick={() => setV(null)}>ยกเลิก</button>
             <button type="button" className="btn primary sm" disabled={busy || !changed || v.login.trim().length < 3 || !v.password || !v.profile.trim()} onClick={save}>{busy ? 'กำลังบันทึก…' : 'บันทึก'}</button>
@@ -150,7 +150,7 @@ function ItemBox({ item, onSaved }: { item: ReportItem; onSaved: () => void }) {
   return (
     <div className="report-item">
       <div className="report-item-head"><b>{item.name}</b>
-        {item.status === 'delivered' && !edit && <button type="button" className="btn sm" onClick={() => { setVal(item.delivered); setEdit(true); }}>✏️ แก้ไขไอดี</button>}
+        {item.status === 'delivered' && !edit && <button type="button" className="btn sm" onClick={() => { setVal(item.delivered); setEdit(true); }}>แก้ไขไอดี</button>}
       </div>
       {item.status !== 'delivered' ? <p className="muted" style={{ margin: 0, fontSize: 14 }}>ยังไม่ได้ส่งของ — ส่งที่หน้า <Link href={to('/admin/orders')} style={{ color: 'var(--accent)' }}>ออเดอร์</Link></p>
         : edit ? (

@@ -61,9 +61,9 @@ function Preview({ b, d }: { b: Block; d: LayoutInit }) {
   const head = (t?: string) => t ? <div className="cv-h">{t}</div> : null;
   switch (b.type) {
     case 'hero': return d.shop.banner ? <img src={d.shop.banner} alt="" className="cv-img round" />
-      : <div className="cv-hero"><small>✨ ส่งอัตโนมัติ 24 ชั่วโมง</small><b>{d.shop.tagline || d.shop.name}</b><span className="cv-btn light">เลือกซื้อเลย</span></div>;
+      : <div className="cv-hero"><small>ส่งอัตโนมัติ 24 ชั่วโมง</small><b>{d.shop.tagline || d.shop.name}</b><span className="cv-btn light">เลือกซื้อเลย</span></div>;
     case 'promos': return d.promos.length ? <div className="cv-cols" style={{ ['--c' as string]: Math.min(4, d.promos.length) } as React.CSSProperties}>{d.promos.map((s, i) => <img key={i} src={s} alt="" className="cv-img" />)}</div>
-      : <Ph>🎁 ยังไม่มีรูปโปร · ตั้งที่แท็บ &quot;รูปหน้าแรก · ป๊อปอัป&quot;</Ph>;
+      : <Ph>ยังไม่มีรูปโปร · ตั้งที่แท็บ &quot;รูปหน้าแรก · ป๊อปอัป&quot;</Ph>;
     case 'live': {
       const names = (d.products.length ? d.products : [{ name: 'สินค้า' }]).map((p) => p.name);
       const who = ['p', 'k', 'n', 'm', 's'];
@@ -75,9 +75,9 @@ function Preview({ b, d }: { b: Block; d: LayoutInit }) {
               const demo = !d.recent?.length && i >= 3 ? ['🐼', '🐰'][i - 3] : '';
               return <div key={i} className="cv-feed-row"><span style={r.avatar || demo ? { padding: 0, overflow: 'hidden', fontSize: 15, background: demo ? 'linear-gradient(135deg, #fde2e4, #e0f2fe)' : undefined } : undefined}>
                 {r.avatar ? <img src={r.avatar} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} /> : demo || r.initial}</span>
-                <p><b>{r.dots}</b> {(b.events ?? 'all') === 'join' || ((b.events ?? 'all') === 'all' && i === 1) ? 'สมัครสมาชิก 🎉' : `ซื้อ ${r.name}`}</p><small>{r.when}</small></div>;
+                <p><b>{r.dots}</b> {(b.events ?? 'all') === 'join' || ((b.events ?? 'all') === 'all' && i === 1) ? 'สมัครสมาชิก' : `ซื้อ ${r.name}`}</p><small>{r.when}</small></div>;
             })}</div>);
-      if (b.variant === 'ticker') return <div className="cv-marquee dark"><span>🟢 @s***a ซื้อ {names[0]} · 5 นาทีที่แล้ว     🟢 @k***n ซื้อ {names[1 % names.length]} · 9 นาทีที่แล้ว</span></div>;
+      if (b.variant === 'ticker') return <div className="cv-marquee dark"><span>@s***a ซื้อ {names[0]} · 5 นาทีที่แล้ว     @k***n ซื้อ {names[1 % names.length]} · 9 นาทีที่แล้ว</span></div>;
       return <div className="cv-live"><i />@s***a ซื้อ {names[0]} · 5 นาทีที่แล้ว</div>;
     }
     case 'stats': return <div className="cv-cols" style={{ ['--c' as string]: 3 } as React.CSSProperties}>{['สมาชิก', 'ขายไปแล้ว', 'พร้อมส่ง'].map((x) => <div key={x} className="cv-stat"><b>123</b><small>{x}</small></div>)}</div>;
@@ -93,11 +93,11 @@ function Preview({ b, d }: { b: Block; d: LayoutInit }) {
       const list = pickProducts(b, d.products);
       const ms = untilMs(b.until) - Date.now(), t = splitLeft(Math.max(0, ms));
       return <div style={{ borderRadius: 14, padding: 10, background: 'linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 60%, #ff8a00))', color: '#fff', display: 'grid', gap: 8 }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}><b style={{ fontSize: 14 }}>⚡ {b.title || 'FLASH SALE'}</b>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}><b style={{ fontSize: 14 }}>{b.title || 'FLASH SALE'}</b>
           {ms > 0 ? <span style={{ display: 'flex', gap: 3 }}>{[t[1] + t[0] * 24, t[2], t[3]].map((v, i) => <b key={i} style={{ background: '#111', borderRadius: 5, padding: '2px 5px', fontSize: 11 }}>{String(v).padStart(2, '0')}</b>)}</span> : <small>หมดเวลาแล้ว · หน้าร้านจะซ่อนกล่องนี้</small>}</div>
         {list.length ? <div style={{ display: 'flex', gap: 6, overflow: 'hidden' }}>{list.map((p) => <div key={p.id} style={{ flex: '0 0 30%', background: '#fff', color: '#222', borderRadius: 10, padding: 6, display: 'grid', justifyItems: 'center', gap: 3 }}>
           <AppLogo image={p.image} template={p.template} name={p.name} /><small style={{ fontSize: 10, fontWeight: 700, maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name}</small>
-          {p.from !== null && <b style={{ fontSize: 11, color: 'var(--accent)' }}>{baht(p.from)}</b>}<i style={{ width: '100%', height: 4, borderRadius: 4, background: 'linear-gradient(90deg, var(--accent) 60%, #eee 60%)' }} /></div>)}</div> : <Ph>⚡ เลือกสินค้าทางขวา</Ph>}
+          {p.from !== null && <b style={{ fontSize: 11, color: 'var(--accent)' }}>{baht(p.from)}</b>}<i style={{ width: '100%', height: 4, borderRadius: 4, background: 'linear-gradient(90deg, var(--accent) 60%, #eee 60%)' }} /></div>)}</div> : <Ph>เลือกสินค้าทางขวา</Ph>}
       </div>;
     }
     case 'top10': {
@@ -105,7 +105,7 @@ function Preview({ b, d }: { b: Block; d: LayoutInit }) {
       return <>{head(b.title)}{list.length ? <div style={{ display: 'flex', gap: 4, overflow: 'hidden' }}>{list.slice(0, 5).map((p, i) => <div key={p.id} style={{ flex: 'none', display: 'flex', alignItems: 'flex-end' }}>
         <b aria-hidden style={{ font: '800 46px/0.8 var(--font-head, sans-serif)', color: 'transparent', WebkitTextStroke: '2px var(--faint, #999)', marginRight: -8 }}>{i + 1}</b>
         <div style={{ width: 54, height: 76, borderRadius: 8, background: 'var(--surface)', border: '1px solid var(--line)', display: 'grid', placeItems: 'center' }}><AppLogo image={p.image} template={p.template} name={p.name} /></div></div>)}</div>
-        : <Ph>🏆 ยังไม่มีสินค้า</Ph>}<small style={{ fontSize: 10, color: 'var(--muted)' }}>เรียงจากยอดขายจริง · หน้าร้านแสดงเฉพาะสินค้าที่ขายได้แล้ว</small></>;
+        : <Ph>ยังไม่มีสินค้า</Ph>}<small style={{ fontSize: 10, color: 'var(--muted)' }}>เรียงจากยอดขายจริง · หน้าร้านแสดงเฉพาะสินค้าที่ขายได้แล้ว</small></>;
     }
     case 'catrows': {
       const cs = (b.cats?.length ? b.cats.filter((c) => d.categories.includes(c)) : d.categories);
@@ -122,8 +122,8 @@ function Preview({ b, d }: { b: Block; d: LayoutInit }) {
         <div style={{ padding: '6px 8px', fontSize: 11 }}><b style={{ display: 'block' }}>{c}</b><small className="muted">มีสินค้า {list.length} รายการ</small></div></div>;
     })}</div> : <Ph>ยังไม่มีหมวดสินค้า</Ph>}</>;
       return <>{head(b.title)}{d.categories.length ? <div className="cv-cats">{d.categories.map((c) => { const p = d.products.find((x) => x.category === c); return <div key={c}>{p && <AppLogo image={p.image} template={p.template} name={p.name} />}<span>{c}</span></div>; })}</div> : <Ph>ยังไม่มีหมวดสินค้า</Ph>}</>;
-    case 'text': return b.title || b.text ? <div className={`cv-card${b.align === 'center' ? ' center' : ''}`}>{b.title && <b>{b.title}</b>}{b.text && <p>{b.text}</p>}</div> : <Ph>📝 พิมพ์ข้อความทางขวา</Ph>;
-    case 'image': return b.image ? <img src={b.image} alt="" className="cv-img round" /> : <Ph>🖼️ อัปโหลดรูปทางขวา</Ph>;
+    case 'text': return b.title || b.text ? <div className={`cv-card${b.align === 'center' ? ' center' : ''}`}>{b.title && <b>{b.title}</b>}{b.text && <p>{b.text}</p>}</div> : <Ph>พิมพ์ข้อความทางขวา</Ph>;
+    case 'image': return b.image ? <img src={b.image} alt="" className="cv-img round" /> : <Ph>อัปโหลดรูปทางขวา</Ph>;
     case 'richmenu': {
       const rs = richStyle(b.grid);
       return <div style={{ ...rs.grid, gap: 4, borderRadius: 14, overflow: 'hidden' }}>{Array.from({ length: rs.cells }, (_, i) => b.items?.[i] ?? {}).map((x, i) => (
@@ -132,13 +132,13 @@ function Preview({ b, d }: { b: Block; d: LayoutInit }) {
     }
     case 'gallery': {
       const pics = (b.items ?? []).filter((x) => x.image);
-      return pics.length ? <div className="cv-cols" style={{ ['--c' as string]: b.cols ?? 3 } as React.CSSProperties}>{pics.map((x, i) => <img key={i} src={x.image} alt="" className="cv-img" />)}</div> : <Ph>🧩 เพิ่มรูปทางขวา</Ph>;
+      return pics.length ? <div className="cv-cols" style={{ ['--c' as string]: b.cols ?? 3 } as React.CSSProperties}>{pics.map((x, i) => <img key={i} src={x.image} alt="" className="cv-img" />)}</div> : <Ph>เพิ่มรูปทางขวา</Ph>;
     }
-    case 'imgtext': return <div className={`cv-card cv-it${b.flip ? ' flip' : ''}`}>{b.image ? <img src={b.image} alt="" /> : <div className="cv-it-ph">🖼️</div>}<div>{b.title && <b>{b.title}</b>}{b.text && <p>{b.text}</p>}{b.label && <span className="cv-btn">{b.label}</span>}</div></div>;
+    case 'imgtext': return <div className={`cv-card cv-it${b.flip ? ' flip' : ''}`}>{b.image ? <img src={b.image} alt="" /> : <div className="cv-it-ph"><LineIcon icon="🖼️" size={16} /></div>}<div>{b.title && <b>{b.title}</b>}{b.text && <p>{b.text}</p>}{b.label && <span className="cv-btn">{b.label}</span>}</div></div>;
     case 'notice': return <div className={`cv-notice ${b.tone ?? 'accent'}`}>{b.text || 'ข้อความประกาศ'}</div>;
     case 'button': return <div className="cv-center"><span className="cv-btn big">{b.label || 'ปุ่ม'}</span></div>;
     case 'contact': return <div className="cv-card center">{b.title && <b>{b.title}</b>}{b.text && <p>{b.text}</p>}<div className="cv-row">{d.shop.line && <span className="cv-btn line">LINE</span>}{d.shop.facebook && <span className="cv-btn fb">Facebook</span>}{b.label && b.link && <span className="cv-btn">{b.label}</span>}{!d.shop.line && !d.shop.facebook && !(b.label && b.link) && <small className="muted">ร้านยังไม่ได้ใส่ลิงก์ LINE / Facebook</small>}</div></div>;
-    case 'faq': return <>{head(b.title)}{(b.items ?? []).filter((x) => x.q).map((x, i) => <div key={i} className="cv-faq"><b>{x.q}</b>{i === 0 && x.a && <p>{x.a}</p>}</div>)}{!(b.items ?? []).some((x) => x.q) && <Ph>❓ เพิ่มคำถามทางขวา</Ph>}</>;
+    case 'faq': return <>{head(b.title)}{(b.items ?? []).filter((x) => x.q).map((x, i) => <div key={i} className="cv-faq"><b>{x.q}</b>{i === 0 && x.a && <p>{x.a}</p>}</div>)}{!(b.items ?? []).some((x) => x.q) && <Ph>เพิ่มคำถามทางขวา</Ph>}</>;
     case 'coupon': return <div className="cv-coupon"><div>{b.title && <b>{b.title}</b>}{b.text && <small>{b.text}</small>}</div><span>{b.code || 'CODE'}</span></div>;
     case 'countdown': {
       const ms = untilMs(b.until) - Date.now(), t = splitLeft(ms);
@@ -148,25 +148,25 @@ function Preview({ b, d }: { b: Block; d: LayoutInit }) {
     case 'divider': return <hr className="cv-hr" />;
     case 'realreviews': return <>{head(b.title)}<div className="cv-reviews">{[['ส่งไวมาก ได้รหัสทันที', 5], ['ใช้งานได้จริง คุ้มราคา', 5], ['แอดมินตอบไว', 4]].map(([t, n], i) => <div key={i}><span className="cv-stars">{'★'.repeat(n as number)}<i>{'★'.repeat(5 - (n as number))}</i></span><p>{t}</p><small>— ลูกค้าจริง</small></div>)}</div><small className="muted">ตัวอย่าง · หน้าร้านแสดงรีวิวจริงของลูกค้า (ยังไม่มีรีวิว = ไม่แสดงกล่องนี้)</small></>;
     case 'heading': return <div className={`cv-heading ${b.size ?? 'm'}${b.align === 'left' ? '' : ' center'}`}>{b.title && <b>{b.title}</b>}{b.text && <p>{b.text}</p>}</div>;
-    case 'slider': { const pics = (b.items ?? []).filter((x) => x.image); return pics.length ? <div className="cv-slider"><img src={pics[0].image} alt="" className="cv-img round" /><div>{pics.map((_, i) => <i key={i} className={i ? '' : 'on'} />)}</div></div> : <Ph>🎞️ เพิ่มรูปสไลด์ทางขวา</Ph>; }
+    case 'slider': { const pics = (b.items ?? []).filter((x) => x.image); return pics.length ? <div className="cv-slider"><img src={pics[0].image} alt="" className="cv-img round" /><div>{pics.map((_, i) => <i key={i} className={i ? '' : 'on'} />)}</div></div> : <Ph>เพิ่มรูปสไลด์ทางขวา</Ph>; }
     case 'cta': return <div className={`cv-cta ${b.tone ?? 'accent'}`} style={b.image ? { backgroundImage: `linear-gradient(90deg, rgba(0,0,0,.7), rgba(0,0,0,.2)), url("${b.image}")` } : undefined}><div>{b.title && <b>{b.title}</b>}{b.text && <p>{b.text}</p>}</div>{b.label && <span className="cv-btn light">{b.label}</span>}</div>;
     case 'features': case 'numbers': case 'badges': {
       const list = (b.items ?? []).filter((x) => x.q);
-      if (!list.length) return <Ph>{BLOCK_INFO[b.type].icon} เพิ่มรายการทางขวา</Ph>;
+      if (!list.length) return <Ph>เพิ่มรายการทางขวา</Ph>;
       return <>{head(b.title)}<div className={`cv-${b.type}`} style={{ ['--c' as string]: b.cols ?? Math.min(4, list.length) } as React.CSSProperties}>{list.map((x, i) => <div key={i}>{x.icon && <span className="cv-lic"><LineIcon icon={x.icon} size={b.type === 'badges' ? 14 : 18} /></span>}<b>{x.q}</b>{x.a && <small>{x.a}</small>}</div>)}</div></>;
     }
-    case 'steps': { const list = (b.items ?? []).filter((x) => x.q); return <>{head(b.title)}{list.length ? <div className="cv-steps">{list.map((x, i) => <div key={i}><span>{i + 1}</span><div><b>{x.q}</b>{x.a && <small>{x.a}</small>}</div></div>)}</div> : <Ph>🪜 เพิ่มขั้นตอนทางขวา</Ph>}</>; }
-    case 'reviews': { const list = (b.items ?? []).filter((x) => x.q || x.a); return <>{head(b.title)}{list.length ? <div className="cv-reviews">{list.map((x, i) => <div key={i}><span className="cv-stars">{'★'.repeat(x.stars ?? 5)}<i>{'★'.repeat(5 - (x.stars ?? 5))}</i></span><p>{x.a}</p><small>— {x.q}</small></div>)}</div> : <Ph>💬 เพิ่มรีวิวทางขวา</Ph>}</>; }
-    case 'pricelist': { const list = (b.items ?? []).filter((x) => x.q); return <>{head(b.title)}{list.length ? <div className="cv-prices">{list.map((x, i) => <div key={i}><span>{x.q}</span><i /><b>{x.a}</b></div>)}</div> : <Ph>🏷️ เพิ่มรายการทางขวา</Ph>}{b.text && <small className="muted">{b.text}</small>}</>; }
+    case 'steps': { const list = (b.items ?? []).filter((x) => x.q); return <>{head(b.title)}{list.length ? <div className="cv-steps">{list.map((x, i) => <div key={i}><span>{i + 1}</span><div><b>{x.q}</b>{x.a && <small>{x.a}</small>}</div></div>)}</div> : <Ph>เพิ่มขั้นตอนทางขวา</Ph>}</>; }
+    case 'reviews': { const list = (b.items ?? []).filter((x) => x.q || x.a); return <>{head(b.title)}{list.length ? <div className="cv-reviews">{list.map((x, i) => <div key={i}><span className="cv-stars">{'★'.repeat(x.stars ?? 5)}<i>{'★'.repeat(5 - (x.stars ?? 5))}</i></span><p>{x.a}</p><small>— {x.q}</small></div>)}</div> : <Ph>เพิ่มรีวิวทางขวา</Ph>}</>; }
+    case 'pricelist': { const list = (b.items ?? []).filter((x) => x.q); return <>{head(b.title)}{list.length ? <div className="cv-prices">{list.map((x, i) => <div key={i}><span>{x.q}</span><i /><b>{x.a}</b></div>)}</div> : <Ph>เพิ่มรายการทางขวา</Ph>}{b.text && <small className="muted">{b.text}</small>}</>; }
     case 'marquee': return <div className={`cv-marquee ${b.tone ?? 'dark'}`}><span>{b.text || 'ข้อความวิ่ง'}</span></div>;
-    case 'logos': { const pics = (b.items ?? []).filter((x) => x.image); return <>{head(b.title)}{pics.length ? <div className="cv-logos">{pics.map((x, i) => <img key={i} src={x.image} alt="" />)}</div> : <Ph>🏅 เพิ่มโลโก้ทางขวา</Ph>}</>; }
+    case 'logos': { const pics = (b.items ?? []).filter((x) => x.image); return <>{head(b.title)}{pics.length ? <div className="cv-logos">{pics.map((x, i) => <img key={i} src={x.image} alt="" />)}</div> : <Ph>เพิ่มโลโก้ทางขวา</Ph>}</>; }
     case 'social': { const list = (b.items ?? []).filter((x) => x.kind); return <div className="cv-card center">{b.title && <b>{b.title}</b>}<div className="cv-row">{list.map((x, i) => { const so = SOCIAL[x.kind!]; return <span key={i} className="cv-btn" style={{ background: so.color, opacity: x.link ? 1 : .45 }}>{so.label}</span>; })}</div>{list.some((x) => !x.link) && <small className="muted">ปุ่มที่จาง = ยังไม่ใส่ลิงก์ (หน้าร้านจะไม่แสดง)</small>}</div>; }
     case 'spotlight': {
       const p = d.products.find((x) => x.id === b.ids?.[0]) ?? [...d.products].sort((a, z) => z.sold - a.sold)[0];
       return p ? <div className="cv-card cv-spot"><div><AppLogo image={p.image} template={p.template} name={p.name} size="lg" /></div><div>{b.title && <small className="cv-pill">{b.title}</small>}<b>{p.name}</b>{b.text && <p>{b.text}</p>}<span className="cv-row" style={{ justifyContent: 'flex-start' }}>{p.from !== null && <strong>{baht(p.from)}</strong>}<span className="cv-btn">{b.label || 'ซื้อเลย'}</span></span></div></div> : <Ph>ยังไม่มีสินค้า</Ph>;
     }
     case 'quote': return <div className={`cv-quote${b.align === 'left' ? '' : ' center'}`}><b>{b.text || 'ข้อความ'}</b>{b.title && <small>— {b.title}</small>}</div>;
-    case 'linkcards': { const list = (b.items ?? []).filter((x) => x.q); return <>{head(b.title)}{list.length ? <div className="cv-links" style={{ ['--c' as string]: b.cols ?? 3 } as React.CSSProperties}>{list.map((x, i) => <div key={i}>{x.image && <img src={x.image} alt="" />}<div><b>{x.q}</b>{x.a && <small>{x.a}</small>}</div><i>›</i></div>)}</div> : <Ph>🗃️ เพิ่มการ์ดทางขวา</Ph>}</>; }
+    case 'linkcards': { const list = (b.items ?? []).filter((x) => x.q); return <>{head(b.title)}{list.length ? <div className="cv-links" style={{ ['--c' as string]: b.cols ?? 3 } as React.CSSProperties}>{list.map((x, i) => <div key={i}>{x.image && <img src={x.image} alt="" />}<div><b>{x.q}</b>{x.a && <small>{x.a}</small>}</div><i>›</i></div>)}</div> : <Ph>เพิ่มการ์ดทางขวา</Ph>}</>; }
     case 'space': return <div className={`cv-space ${b.size ?? 'm'}`}>ช่องว่าง</div>;
   }
 }
@@ -411,12 +411,12 @@ export function HomeLayout({ init }: { init: LayoutInit }) {
     const colorRow = (k: 'bg' | 'fg' | 'accent' | 'card', label: string) => (
       <div className="lb-color"><span>{label}</span>
         <div className="lb-swatches">{SWATCHES.map((c) => <button key={c} type="button" className={s[k] === c ? 'on' : ''} style={{ background: c }} aria-label={`${label} ${c}`} onClick={() => setS({ [k]: c })} />)}
-          <label className="lb-pick" title="เลือกสีเอง"><input type="color" value={s[k] ?? '#888888'} onChange={(e) => setS({ [k]: e.target.value })} />🎨</label>
+          <label className="lb-pick" title="เลือกสีเอง"><input type="color" value={s[k] ?? '#888888'} onChange={(e) => setS({ [k]: e.target.value })} /><LineIcon icon="🎨" size={16} /></label>
           {s[k] && <button type="button" className="lb-clear" onClick={() => setS({ [k]: undefined })}>ตามธีม</button>}</div>
       </div>);
     return (
       <details className="lb-style" open={hasStyle(b.style)}>
-        <summary>🎨 สไตล์กล่อง{hasStyle(b.style) && <small> · ปรับแล้ว</small>}</summary>
+        <summary>สไตล์กล่อง{hasStyle(b.style) && <small> · ปรับแล้ว</small>}</summary>
         <div className="lb-style-body">
           {colorRow('bg', 'สีพื้นกล่อง')}
           {colorRow('fg', 'สีตัวอักษร')}
@@ -476,24 +476,24 @@ export function HomeLayout({ init }: { init: LayoutInit }) {
       <div className="lb-top">
         <div><h2>จัดหน้าร้าน</h2><small className="muted">ลากกล่องจากด้านซ้ายไปวางบนหน้าร้าน · กดกล่องเพื่อแก้ไข · ลากกล่องบนหน้าร้านเพื่อย้ายที่</small></div>
         <div className="lb-top-acts">
-          <button type="button" className="btn sm" onClick={() => { setSel(null); setPalOpen(false); setDesignOpen(true); }}>🎨 สี · หัว/ท้ายเว็บ</button>
-          {!sysKey && <button type="button" className="btn sm lb-tpl-btn" onClick={() => setTplOpen(true)}>🧩 แม่แบบ</button>}
+          <button type="button" className="btn sm" onClick={() => { setSel(null); setPalOpen(false); setDesignOpen(true); }}>สี · หัว/ท้ายเว็บ</button>
+          {!sysKey && <button type="button" className="btn sm lb-tpl-btn" onClick={() => setTplOpen(true)}>แม่แบบ</button>}
           {page === 'home' && init.homeBackup && <button type="button" className="btn ghost sm" disabled={busy} title="หน้าแรกที่จัดไว้ก่อนเปลี่ยนธีมครั้งล่าสุด" onClick={restoreHome}>↩ หน้าแรกเดิม</button>}
-          <Seg value={view} set={setView} opts={[['pc', '🖥 คอม'], ['phone', '📱 มือถือ']]} />
+          <Seg value={view} set={setView} opts={[['pc', 'คอม'], ['phone', 'มือถือ']]} />
           <button type="button" className="btn ghost sm" disabled={busy || !init.ready} onClick={reset}>{curPage || sysKey ? 'ล้างหน้า' : 'กลับเป็นแบบเดิม'}</button>
           <a href={sysKey === 'cat' ? `/?c=${encodeURIComponent(init.categories[0] ?? '')}#cat` : sysKey === 'product' ? (init.products[0] ? to(`/p/${init.products[0].id}`) : '/') : sysKey === 'cart' ? to('/cart') : sysKey === 'orders' ? to('/orders') : curPage ? `/s/${curPage.slug}` : '/'} target="_blank" rel="noopener" className="btn ghost sm">ดูหน้านี้ ↗</a>
           <button type="button" className="btn primary sm" disabled={busy || !init.ready} onClick={() => save()}>{busy ? 'กำลังบันทึก…' : dirty ? 'บันทึก •' : 'บันทึก'}</button>
         </div>
       </div>
-      {!init.ready && <p className="lb-warn">⚠️ ต้องรัน SQL <code>0034_shop_home_layout.sql</code> ใน Supabase ก่อน ถึงจะบันทึกได้</p>}
+      {!init.ready && <p className="lb-warn">ต้องรัน SQL <code>0034_shop_home_layout.sql</code> ใน Supabase ก่อน ถึงจะบันทึกได้</p>}
       <div className="lb-pages">
         <div className="lb-page-tabs" role="tablist" aria-label="หน้าที่จัด">
-          <button type="button" role="tab" aria-selected={page === 'home'} className={page === 'home' ? 'on' : ''} onClick={() => openPage('home')}>🏠 หน้าแรก</button>
-          {init.sys && SYS_PAGES.map((x) => <button key={x.key} type="button" role="tab" aria-selected={page === `sys:${x.key}`} className={page === `sys:${x.key}` ? 'on' : ''} title={x.desc} onClick={() => openPage(`sys:${x.key}`)}>{x.icon} {x.label}</button>)}
-          {pages.map((x) => <button key={x.id} type="button" role="tab" aria-selected={page === x.id} className={page === x.id ? 'on' : ''} onClick={() => openPage(x.id)}>📄 {x.title}</button>)}
+          <button type="button" role="tab" aria-selected={page === 'home'} className={page === 'home' ? 'on' : ''} onClick={() => openPage('home')}>หน้าแรก</button>
+          {init.sys && SYS_PAGES.map((x) => <button key={x.key} type="button" role="tab" aria-selected={page === `sys:${x.key}`} className={page === `sys:${x.key}` ? 'on' : ''} title={x.desc} onClick={() => openPage(`sys:${x.key}`)}><LineIcon icon={x.icon} size={14} /> {x.label}</button>)}
+          {pages.map((x) => <button key={x.id} type="button" role="tab" aria-selected={page === x.id} className={page === x.id ? 'on' : ''} onClick={() => openPage(x.id)}>{x.title}</button>)}
           {init.pages.ready && pages.length < PAGES_MAX && <button type="button" className="add" onClick={() => setNewPage(newPage ? null : { title: '', slug: '', tpl: '' })}>＋ สร้างหน้าใหม่</button>}
         </div>
-        {sysInfo && <small className="muted" style={{ margin: 0 }}>{sysInfo.icon} <b>{sysInfo.label}</b> — กล่อง &quot;เนื้อหาของหน้า&quot; = {sysInfo.desc} (ระบบแสดงให้เอง) · ลากกล่องอื่นมาวางเหนือ / ใต้ได้{globals.length > 0 && ' · กล่องที่ตั้ง "ทุกหน้า" แก้ที่แท็บหน้าแรก'}</small>}
+        {sysInfo && <small className="muted" style={{ margin: 0 }}><b>{sysInfo.label}</b> — กล่อง &quot;เนื้อหาของหน้า&quot; = {sysInfo.desc} (ระบบแสดงให้เอง) · ลากกล่องอื่นมาวางเหนือ / ใต้ได้{globals.length > 0 && ' · กล่องที่ตั้ง "ทุกหน้า" แก้ที่แท็บหน้าแรก'}</small>}
         {sysKey && init.sys && !init.sys.ready && <small className="lb-warn" style={{ margin: 0 }}>ต้องรัน SQL <code>0060_page_layouts.sql</code> ใน Supabase ก่อน ถึงจะบันทึกหน้านี้ได้</small>}
         {!init.pages.ready && <small className="lb-warn" style={{ margin: 0 }}>อยากสร้างหลายหน้า: รัน SQL <code>0035_shop_pages.sql</code> ใน Supabase ก่อน</small>}
         {newPage && (
@@ -504,7 +504,7 @@ export function HomeLayout({ init }: { init: LayoutInit }) {
             <label className="field"><span>เริ่มจากแม่แบบ</span><select className="input" value={newPage.tpl} onChange={(e) => {
               const t = LAYOUT_TEMPLATES.find((x) => x.key === e.target.value);
               setNewPage({ ...newPage, tpl: e.target.value, title: newPage.title || (t?.name ?? ''), slug: newPage.slug || (t ? t.key : '') });
-            }}><option value="">หน้าว่าง</option>{LAYOUT_TEMPLATES.filter((t) => t.kind === 'page').map((t) => <option key={t.key} value={t.key}>{t.icon} {t.name}</option>)}</select></label>
+            }}><option value="">หน้าว่าง</option>{LAYOUT_TEMPLATES.filter((t) => t.kind === 'page').map((t) => <option key={t.key} value={t.key}>{t.name}</option>)}</select></label>
             <div className="lb-row"><button type="button" className="btn primary sm" disabled={busy} onClick={createPage}>สร้างหน้า</button><button type="button" className="btn ghost sm" onClick={() => setNewPage(null)}>ยกเลิก</button></div>
           </div>
         )}
@@ -535,8 +535,8 @@ export function HomeLayout({ init }: { init: LayoutInit }) {
                 const taken = BUILTIN.includes(t) && has(t);
                 return (
                   <button key={t} type="button" className="lb-tile" disabled={taken} title={taken ? 'มีอยู่บนหน้าแล้ว' : `${BLOCK_INFO[t].desc} · ลากไปวาง หรือกดเพื่อเพิ่ม`}
-                    onPointerDown={(e) => startPress(e, { kind: 'new', type: t }, `${BLOCK_INFO[t].icon} ${BLOCK_INFO[t].label}`, () => { insert(t, selIdx >= 0 ? selIdx + 1 : blocksRef.current.length); setPalOpen(false); })}>
-                    <span aria-hidden>{BLOCK_INFO[t].icon}</span><b>{BLOCK_INFO[t].label}</b>
+                    onPointerDown={(e) => startPress(e, { kind: 'new', type: t }, BLOCK_INFO[t].label, () => { insert(t, selIdx >= 0 ? selIdx + 1 : blocksRef.current.length); setPalOpen(false); })}>
+                    <span aria-hidden><LineIcon icon={BLOCK_INFO[t].icon} size={20} /></span><b>{BLOCK_INFO[t].label}</b>
                   </button>
                 );
               })}</div>
@@ -548,7 +548,7 @@ export function HomeLayout({ init }: { init: LayoutInit }) {
         <div className="lb-stage" onPointerDown={(e) => { if (e.target === e.currentTarget) setSel(null); }}>
           <div className={`lb-canvas ${view}`} style={paletteVars(live) as React.CSSProperties}>
             <div className="cv-topbar"><b>{init.shop.name}</b><span /><span /></div>
-            {page !== 'home' && globals.filter((b) => b.every === 'top').map((b) => <div key={b.id} className="cv-global">{BLOCK_INFO[b.type].icon} {BLOCK_INFO[b.type].label} · ทุกหน้า (แก้ที่หน้าแรก)</div>)}
+            {page !== 'home' && globals.filter((b) => b.every === 'top').map((b) => <div key={b.id} className="cv-global"><LineIcon icon={BLOCK_INFO[b.type].icon} size={13} /> {BLOCK_INFO[b.type].label} · ทุกหน้า (แก้ที่หน้าแรก)</div>)}
             <div ref={canvas} className="cv-flow">
               {blocks.flatMap((b, i) => {
                 const half = !!b.half && HALF_OK.includes(b.type);
@@ -556,26 +556,26 @@ export function HomeLayout({ init }: { init: LayoutInit }) {
                 return [dropLine(i), (
                   <div key={b.id} id={`cv-${b.id}`} data-idx={i} data-half={half ? '1' : '0'}
                     className={`cv-block${half ? ' half' : ''}${top ? ' cv-top' : ''}${sel === b.id ? ' sel' : ''}${b.on ? '' : ' off'}${press.current?.d.kind === 'move' && press.current.d.id === b.id && ghost ? ' moving' : ''}`}
-                    onPointerDown={(e) => { if ((e.target as HTMLElement).closest('.cv-tools')) return; startPress(e, { kind: 'move', id: b.id }, `${BLOCK_INFO[b.type].icon} ${BLOCK_INFO[b.type].label}`, () => setSel(b.id), e.pointerType === 'mouse'); }}>
-                    <span className="cv-tag">{BLOCK_INFO[b.type].icon} {BLOCK_INFO[b.type].label}{b.every && ` · ทุกหน้า (${b.every === 'top' ? 'บนสุด' : 'ล่างสุด'})`}{!b.on && ' · ซ่อนอยู่'}</span>
+                    onPointerDown={(e) => { if ((e.target as HTMLElement).closest('.cv-tools')) return; startPress(e, { kind: 'move', id: b.id }, BLOCK_INFO[b.type].label, () => setSel(b.id), e.pointerType === 'mouse'); }}>
+                    <span className="cv-tag"><LineIcon icon={BLOCK_INFO[b.type].icon} size={13} /> {BLOCK_INFO[b.type].label}{b.every && ` · ทุกหน้า (${b.every === 'top' ? 'บนสุด' : 'ล่างสุด'})`}{!b.on && ' · ซ่อนอยู่'}</span>
                     {sel === b.id && (
                       <div className="cv-tools">
-                        <span className="cv-grip" title="ลากเพื่อย้าย" onPointerDown={(e) => { e.stopPropagation(); startPress(e, { kind: 'move', id: b.id }, `${BLOCK_INFO[b.type].icon} ${BLOCK_INFO[b.type].label}`, () => {}); }}>⠿</span>
+                        <span className="cv-grip" title="ลากเพื่อย้าย" onPointerDown={(e) => { e.stopPropagation(); startPress(e, { kind: 'move', id: b.id }, BLOCK_INFO[b.type].label, () => {}); }}>⠿</span>
                         <button type="button" disabled={i === 0} aria-label="เลื่อนขึ้น" onClick={() => step(i, -1)}>↑</button>
                         <button type="button" disabled={i === blocks.length - 1} aria-label="เลื่อนลง" onClick={() => step(i, 1)}>↓</button>
                         <button type="button" aria-label="ทำซ้ำ" title="ทำซ้ำ" onClick={() => duplicate(i)}>⧉</button>
-                        <button type="button" aria-label={b.on ? 'ซ่อน' : 'แสดง'} title={b.on ? 'ซ่อน' : 'แสดง'} onClick={() => patch(b.id, { on: !b.on })}>{b.on ? '👁' : '🚫'}</button>
-                        <button type="button" aria-label="ลบ" title="ลบ" onClick={() => remove(i)}>🗑</button>
+                        <button type="button" aria-label={b.on ? 'ซ่อน' : 'แสดง'} title={b.on ? 'ซ่อน' : 'แสดง'} onClick={() => patch(b.id, { on: !b.on })}><LineIcon icon="👁" size={15} /></button>
+                        <button type="button" aria-label="ลบ" title="ลบ" onClick={() => remove(i)}><LineIcon icon="🗑" size={16} /></button>
                       </div>
                     )}
-                    <div className="cv-body">{b.type === 'content' ? <div className="cv-content"><b>📄 {sysInfo?.label ?? 'เนื้อหาของหน้า'}</b><small>{sysInfo?.desc ?? 'ส่วนที่ระบบแสดงเอง'}</small></div> : (() => { const st = blockStyle(b.style); return st ? <div className={st.className} style={st.style as React.CSSProperties}><Preview b={b} d={init} /></div> : <Preview b={b} d={init} />; })()}</div>
+                    <div className="cv-body">{b.type === 'content' ? <div className="cv-content"><b>{sysInfo?.label ?? 'เนื้อหาของหน้า'}</b><small>{sysInfo?.desc ?? 'ส่วนที่ระบบแสดงเอง'}</small></div> : (() => { const st = blockStyle(b.style); return st ? <div className={st.className} style={st.style as React.CSSProperties}><Preview b={b} d={init} /></div> : <Preview b={b} d={init} />; })()}</div>
                   </div>
                 )];
               })}
               {dropLine(blocks.length)}
               {!blocks.length && <div className="cv-start"><span className="lb-pc-only">ลากกล่องจากด้านซ้ายมาวางตรงนี้</span><span className="lb-m-only">กด ＋ เพิ่มกล่อง ด้านล่าง</span></div>}
             </div>
-            {page !== 'home' && globals.filter((b) => b.every === 'bottom').map((b) => <div key={b.id} className="cv-global">{BLOCK_INFO[b.type].icon} {BLOCK_INFO[b.type].label} · ทุกหน้า (แก้ที่หน้าแรก)</div>)}
+            {page !== 'home' && globals.filter((b) => b.every === 'bottom').map((b) => <div key={b.id} className="cv-global"><LineIcon icon={BLOCK_INFO[b.type].icon} size={13} /> {BLOCK_INFO[b.type].label} · ทุกหน้า (แก้ที่หน้าแรก)</div>)}
           </div>
         </div>
 
@@ -585,7 +585,7 @@ export function HomeLayout({ init }: { init: LayoutInit }) {
 
         {/* ตั้งค่ากล่องที่เลือก */}
         <aside className={`lb-panel${cur || designOpen ? ' show' : ''}`} aria-label="ตั้งค่ากล่อง">
-          {designOpen && !cur ? <DesignPanel init={init.design ?? { ready: false, palette: {}, frame: {} }} onLive={setLive} onClose={() => setDesignOpen(false)} /> : !cur ? <div className="lb-panel-empty"><span aria-hidden>👆</span><p>กดกล่องบนหน้าร้านเพื่อแก้ไข</p></div> : (() => {
+          {designOpen && !cur ? <DesignPanel init={init.design ?? { ready: false, palette: {}, frame: {} }} onLive={setLive} onClose={() => setDesignOpen(false)} /> : !cur ? <div className="lb-panel-empty"><span aria-hidden><LineIcon icon="👆" size={16} /></span><p>กดกล่องบนหน้าร้านเพื่อแก้ไข</p></div> : (() => {
             const b = cur, info = BLOCK_INFO[b.type], builtin = BUILTIN.includes(b.type);
             const txt = (k: 'title' | 'text' | 'label' | 'link' | 'code', label: string, o: { max?: number; rows?: number; ph?: string } = {}) => (
               <label className="field"><span>{label}</span>{o.rows
@@ -600,7 +600,7 @@ export function HomeLayout({ init }: { init: LayoutInit }) {
                   {b.image && <button type="button" className="btn ghost sm" onClick={() => patch(b.id, { image: '' })}>เอาออก</button>}</div></div>);
             return (
               <div className="lb-props">
-                <div className="lb-props-head"><span aria-hidden>{info.icon}</span><div><b>{info.label}</b><small>{info.desc}</small></div>
+                <div className="lb-props-head"><span aria-hidden><LineIcon icon={info.icon} size={20} /></span><div><b>{info.label}</b><small>{info.desc}</small></div>
                   <button type="button" className="btn ghost sm lb-close" aria-label="ปิด" onClick={() => setSel(null)}>✕</button></div>
                 {b.type === 'live' && <>
                   <div className="field"><span>รูปแบบ</span><Seg value={b.variant ?? 'bar'} set={(v) => patch(b.id, { variant: v })} opts={[['bar', 'แถบ'], ['feed', 'การ์ดกิจกรรม'], ['ticker', 'ตัวหนังสือวิ่ง']]} /></div>
@@ -639,11 +639,11 @@ export function HomeLayout({ init }: { init: LayoutInit }) {
                 {TITLED.includes(b.type) && txt('title', b.type === 'spotlight' ? 'ป้ายเล็กด้านบน (ไม่บังคับ)' : b.type === 'quote' ? 'ผู้พูด / ที่มา (ไม่บังคับ)' : 'หัวข้อ')}
                 {b.type === 'flashsale' && <>
                   <label className="field"><span>จบโปรเมื่อ (เวลาไทย)</span><input className="input" type="datetime-local" value={b.until ?? ''} onChange={(e) => patch(b.id, { until: e.target.value })} /></label>
-                  <p className="muted lb-note">⚡ หมดเวลาแล้วกล่องนี้จะหายจากหน้าร้านเอง · ราคาที่ขีดฆ่า = &quot;ราคาเต็ม&quot; ที่ตั้งไว้ในแพ็กเกจ (สินค้า → แพ็กเกจ) · ตั้งราคาลดจริงที่ช่องราคาขาย</p>
+                  <p className="muted lb-note">หมดเวลาแล้วกล่องนี้จะหายจากหน้าร้านเอง · ราคาที่ขีดฆ่า = &quot;ราคาเต็ม&quot; ที่ตั้งไว้ในแพ็กเกจ (สินค้า → แพ็กเกจ) · ตั้งราคาลดจริงที่ช่องราคาขาย</p>
                 </>}
                 {b.type === 'top10' && <>
                   <label className="field"><span>จำนวนอันดับ</span><select className="input" value={b.limit ?? 10} onChange={(e) => patch(b.id, { limit: Number(e.target.value) })}>{[3, 5, 8, 10].map((n) => <option key={n} value={n}>{n} อันดับ</option>)}</select></label>
-                  <p className="muted lb-note">🏆 เรียงจากยอดขายจริงของร้านให้เอง ไม่ต้องเลือกสินค้า</p>
+                  <p className="muted lb-note">เรียงจากยอดขายจริงของร้านให้เอง ไม่ต้องเลือกสินค้า</p>
                 </>}
                 {(b.type === 'featured' || b.type === 'flashsale') && <>
                   <div className="field"><span>เลือกสินค้าจาก</span><Seg value={b.pick ?? 'best'} set={(v) => patch(b.id, { pick: v })} opts={[['best', 'ขายดี'], ['cat', 'ตามหมวด'], ['ids', 'เลือกเอง']]} /></div>
@@ -668,14 +668,14 @@ export function HomeLayout({ init }: { init: LayoutInit }) {
                           <div style={{ ...r.grid, gap: 2 }}>{Array.from({ length: r.cells }, (_, i) => <i key={i} style={{ ...(i === 0 ? r.first : {}), borderRadius: 3, background: on ? 'var(--accent)' : 'var(--faint)', opacity: on ? 0.8 : 0.45 }} />)}</div>
                           <small style={{ fontSize: 11.5, fontWeight: 600 }}>{RICH_GRIDS[g].label}</small></button>); })}</div></div>
                     <ImgHint kind={rs.grid.aspectRatio === '2500 / 843' ? 'wide' : 'square'} />
-                    <small className="faint" style={{ fontSize: 12 }}>💡 อัปรูปทีละช่องได้เลย ไม่ต้องทำรูปเดียวแล้วตัดแบ่ง · ช่องที่ไม่มีรูป = แสดงข้อความแทน</small>
+                    <small className="faint" style={{ fontSize: 12 }}>อัปรูปทีละช่องได้เลย ไม่ต้องทำรูปเดียวแล้วตัดแบ่ง · ช่องที่ไม่มีรูป = แสดงข้อความแทน</small>
                     {cells.map((x, i) => (
                       <div key={i} className="lb-item" style={{ display: 'grid', gap: 6 }}>
                         <div className="lb-item-head"><b>ช่อง {i + 1}{i === 0 && RICH_GRIDS[b.grid ?? '2x2'].big ? ' (ช่องใหญ่)' : ''}</b></div>
                         <div className="lb-row">{x.image && <img src={x.image} alt="" className="lb-thumb" />}
                           <button type="button" className="btn sm" disabled={busy || !init.ready} onClick={() => pickFiles(false, ([u]) => setCell(i, { image: u }))}>{x.image ? 'เปลี่ยนรูป' : 'อัปโหลดรูป'}</button>
                           {x.image && <button type="button" className="btn ghost sm" onClick={() => setCell(i, { image: '' })}>เอาออก</button>}</div>
-                        <input className="input" value={x.q ?? ''} maxLength={60} placeholder="ข้อความ (แสดงเมื่อไม่มีรูป) เช่น 💰 เติมเงิน" onChange={(e) => setCell(i, { q: e.target.value })} />
+                        <input className="input" value={x.q ?? ''} maxLength={60} placeholder="ข้อความ (แสดงเมื่อไม่มีรูป) เช่น เติมเงิน" onChange={(e) => setCell(i, { q: e.target.value })} />
                         <input className="input" value={x.link ?? ''} maxLength={300} placeholder="กดแล้วไปที่ เช่น /balance · /history · /#cat · https://line.me/..." onChange={(e) => setCell(i, { link: e.target.value })} />
                       </div>))}
                   </>;
@@ -722,9 +722,9 @@ export function HomeLayout({ init }: { init: LayoutInit }) {
                 {HALF_OK.includes(b.type) && <div className="field"><span>ความกว้าง</span><Seg value={!!b.half} set={(v) => patch(b.id, { half: v })} opts={[[false, 'เต็มแถว'], [true, 'ครึ่งแถว']]} />
                   <small className="faint">ครึ่งแถว 2 กล่องติดกัน = วางคู่กัน ทั้งจอคอมและมือถือ</small></div>}
                 <div className="lb-row lb-props-foot">
-                  {b.type !== 'content' && <button type="button" className="btn ghost sm" onClick={() => patch(b.id, { on: !b.on })}>{b.on ? '👁 ซ่อนกล่องนี้' : '👁 แสดงกล่องนี้'}</button>}
+                  {b.type !== 'content' && <button type="button" className="btn ghost sm" onClick={() => patch(b.id, { on: !b.on })}>{b.on ? 'ซ่อนกล่องนี้' : 'แสดงกล่องนี้'}</button>}
                   {!builtin && b.type !== 'content' && <button type="button" className="btn ghost sm" onClick={() => duplicate(selIdx)}>⧉ ทำซ้ำ</button>}
-                  {b.type !== 'content' && <button type="button" className="btn ghost sm danger" onClick={() => remove(selIdx)}>🗑 ลบ</button>}
+                  {b.type !== 'content' && <button type="button" className="btn ghost sm danger" onClick={() => remove(selIdx)}>ลบ</button>}
                 </div>
               </div>
             );
@@ -741,8 +741,8 @@ export function HomeLayout({ init }: { init: LayoutInit }) {
               <div key={kind} className="lb-tpl-group"><b>{label}</b>
                 <div className="lb-tpl-grid">{LAYOUT_TEMPLATES.filter((t) => t.kind === kind).map((t) => (
                   <button key={t.key} type="button" className="lb-tpl-card" onClick={() => applyTemplate(t)}>
-                    <div className="lb-tpl-map" aria-hidden>{tplShapes[t.key].slice(0, 9).map((b, i) => <span key={i} className={`t-${b.type}${b.half ? ' half' : ''}`}>{BLOCK_INFO[b.type].icon}</span>)}</div>
-                    <b>{t.icon} {t.name}</b><small>{t.desc}</small>
+                    <div className="lb-tpl-map" aria-hidden>{tplShapes[t.key].slice(0, 9).map((b, i) => <span key={i} className={`t-${b.type}${b.half ? ' half' : ''}`}><LineIcon icon={BLOCK_INFO[b.type].icon} size={12} /></span>)}</div>
+                    <b><LineIcon icon={t.icon} size={15} /> {t.name}</b><small>{t.desc}</small>
                   </button>))}</div>
               </div>))}
           </div>

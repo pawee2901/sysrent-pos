@@ -31,7 +31,7 @@ const PARTS: { title: string; steps: Step[] }[] = [
     { t: 'แบบฟอร์มร้าน (ไม่บังคับ)', s: 'ให้ลูกค้าได้ข้อความสวยตามแบบร้าน', href: '/stock', go: 'สต็อก',
       how: ['หน้าต่างสต็อก → แบบฟอร์มร้าน → + สร้างแบบฟอร์ม', 'วางข้อความที่เคยส่งลูกค้า 1 ใบ แล้วแตะคำที่เปลี่ยนทุกชิ้น', 'ต่อไปเติมสต็อกใส่แค่ค่า เช่น mail@x.com | 2222'] },
     { t: 'เปิดขาย', s: 'สินค้าพร้อมแล้ว ให้ลูกค้าเห็น', href: '/products', go: 'สินค้า',
-      how: ['เปิดหน้าแก้สินค้า ดูกล่องสถานะด้านบน', 'เช็กลิสต์ครบ (มีราคา · มีของ · มีรูป) แล้วกด 🏪 เปิดขาย', 'หรือกดสวิตช์ เปิดขาย ในตารางสินค้า'] },
+      how: ['เปิดหน้าแก้สินค้า ดูกล่องสถานะด้านบน', 'เช็กลิสต์ครบ (มีราคา · มีของ · มีรูป) แล้วกด เปิดขาย', 'หรือกดสวิตช์ เปิดขาย ในตารางสินค้า'] },
   ] },
   { title: 'ขาย · หลังการขาย', steps: [
     { t: 'รับเงิน', s: 'ส่วนใหญ่ระบบทำเอง', href: '/payments', go: 'การชำระเงิน',
@@ -45,7 +45,7 @@ const PARTS: { title: string; steps: Step[] }[] = [
     { t: 'รีวิวจากลูกค้า', s: 'รีวิวได้เฉพาะคนที่ซื้อจริง', href: '/reviews', go: 'รีวิว',
       how: ['ลูกค้ารีวิวได้ที่หน้าประวัติการซื้อหลังได้ของ', 'สินค้า → รีวิว: ตอบกลับ ซ่อน หรือลบรีวิว', 'ใส่กล่อง "รีวิวจากผู้ซื้อจริง" ในหน้าร้านได้'] },
     { t: 'หลังการขาย', s: 'เมื่อลูกค้ามีปัญหากับออเดอร์', href: '/reports', go: 'แจ้งปัญหา',
-      how: ['ลูกค้ากด ⚠️ แจ้งปัญหา จากหน้าประวัติการซื้อ', 'ออเดอร์ → แจ้งปัญหา: ตอบลูกค้า แก้ของที่ส่งไปให้ใหม่ แล้วปิดเรื่อง'] },
+      how: ['ลูกค้ากด แจ้งปัญหา จากหน้าประวัติการซื้อ', 'ออเดอร์ → แจ้งปัญหา: ตอบลูกค้า แก้ของที่ส่งไปให้ใหม่ แล้วปิดเรื่อง'] },
   ] },
 ];
 
@@ -55,8 +55,8 @@ export default async function Guide() {
   let n = 0;
   return (
     <>
-      <div className="page-head"><div><h1>📖 คู่มือ</h1><p>ทำตามทีละขั้น · เปิดร้านจนขายได้ · กดหัวข้อเพื่อดูวิธีทำ</p></div>
-        <div className="acts"><Link href={to('/admin/whats-new')} className="btn">✨ มีอะไรใหม่</Link></div></div>
+      <div className="page-head"><div><h1>คู่มือ</h1><p>ทำตามทีละขั้น · เปิดร้านจนขายได้ · กดหัวข้อเพื่อดูวิธีทำ</p></div>
+        <div className="acts"><Link href={to('/admin/whats-new')} className="btn">มีอะไรใหม่</Link></div></div>
       {PARTS.map((part) => (
         <section key={part.title} className={css.part}>
           <h2 className={css.partH}>{part.title}</h2>
@@ -65,7 +65,7 @@ export default async function Guide() {
               <summary><span className={css.no}>{n}</span><span className={css.sum}><b>{st.t}</b><small>{st.s}</small></span><i aria-hidden>⌄</i></summary>
               <div className={css.body}>
                 <ol>{st.how.map((h) => <li key={h}>{h}</li>)}</ol>
-                {st.tip && <p className={css.tip}>💡 {st.tip}</p>}
+                {st.tip && <p className={css.tip}>{st.tip}</p>}
                 {st.href && <Link href={to(`/admin${st.href}`)} className="btn primary sm">ไปที่ {st.go} ›</Link>}
               </div>
             </details>

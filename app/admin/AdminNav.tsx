@@ -1,4 +1,5 @@
 'use client';
+import { LineIcon } from '@/components/LineIcon';
 import { fromPublic, to } from '@/lib/routes';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -67,11 +68,11 @@ export function AdminNav({ shop, counts, slip, plan, perms, staff = false, child
           {shop.logo ? <img src={shop.logo} alt="" className="mark" style={{ objectFit: 'cover' }} /> : <span className="mark">{shop.name.slice(0, 1).toUpperCase()}</span>}
           <div><b>{shop.name}</b><small>{shop.slug}.sysrent.shop</small></div>
         </div>
-        {staff && <div className="staff-badge">🛡️ คุณเข้าในฐานะแอดมิน · เห็นเฉพาะเมนูที่เจ้าของร้านเปิดให้</div>}
+        {staff && <div className="staff-badge">คุณเข้าในฐานะแอดมิน · เห็นเฉพาะเมนูที่เจ้าของร้านเปิดให้</div>}
         <nav className="nav"><div>{groups.map((g) => gLink(g))}</div></nav>
         <div className="side-foot">
           {/* ราคาที่จ่ายจริงอยู่ที่เว็บหลัก (มีทั้งทดลอง / โปร) → แสดงแค่วันหมดอายุ ไม่แสดงราคา */}
-          <div className="plan-row"><span className="pill accent">แพ็กเกจ {PLAN_LABEL[isPlan(plan) ? plan : 'max']}</span>{shop.expires && <span className="muted">📅 ใช้ได้ถึง {new Date(shop.expires).toLocaleDateString('th-TH', { timeZone: 'Asia/Bangkok', day: 'numeric', month: 'short', year: '2-digit' })}</span>}</div>
+          <div className="plan-row"><span className="pill accent">แพ็กเกจ {PLAN_LABEL[isPlan(plan) ? plan : 'max']}</span>{shop.expires && <span className="muted">ใช้ได้ถึง {new Date(shop.expires).toLocaleDateString('th-TH', { timeZone: 'Asia/Bangkok', day: 'numeric', month: 'short', year: '2-digit' })}</span>}</div>
           <div style={{ display: 'flex', justifyContent: 'space-between' }}><b>ตรวจสลิปเดือนนี้</b><span className="num">{used}{slip.quota > 0 ? ` / ${slip.quota}` : ' ครั้ง'}</span></div>
           {slip.quota > 0 && <div className={`meter${pct >= 80 ? ' warn' : ''}`}><i style={{ width: `${pct}%` }} /></div>}
           <span className="muted" style={{ fontSize: 12 }}>{slip.quota > 0 ? `ฟรี ${slip.quota} ครั้ง/เดือน · เกินคิด ` : 'จ่ายตามจริง '}฿{slip.overage.toFixed(2)}/สลิป ตัดจากกระเป๋า SysRent</span>
@@ -95,7 +96,7 @@ export function AdminNav({ shop, counts, slip, plan, perms, staff = false, child
           <NavSearch menu={[...groups.flatMap((g) => g.items.map(([h, l]) => ({ href: h, label: g.items.length > 1 && h === g.items[0][0] ? g.l : l, where: g.l }))), { href: '/guide', label: 'คู่มือ', where: 'ช่วยเหลือ', words: 'วิธีใช้ ขั้นตอน เริ่มต้น help' }, { href: '/whats-new', label: 'มีอะไรใหม่', where: 'ช่วยเหลือ', words: 'อัปเดต ฟีเจอร์ใหม่ news' }]} />
           <div className="acts">
             <TutorialButton page={cur} />
-            <Link href={to('/admin/guide')} className={`btn sm${cur === '/guide' ? ' soft' : ''}`} title="คู่มือทีละขั้น"><span aria-hidden>📖</span><span className={css.full}> คู่มือ</span></Link>
+            <Link href={to('/admin/guide')} className={`btn sm${cur === '/guide' ? ' soft' : ''}`} title="คู่มือทีละขั้น"><span aria-hidden><LineIcon icon="📖" size={16} /></span><span className={css.full}> คู่มือ</span></Link>
             <NewsLink on={cur === '/whats-new'} />
             <a href="/" className="btn sm" target="_blank" rel="noopener noreferrer"><span className={css.full}>ดูหน้าร้าน</span><span className={css.short}>ร้าน</span> ↗</a>
             <button type="button" className="btn ghost sm" onClick={logout} aria-label="ออกจากระบบ" title="ออกจากระบบ"><span className={css.full}>ออกจากระบบ</span><span className={css.short} aria-hidden>⎋</span></button>
@@ -129,7 +130,7 @@ function NewsLink({ on }: { on: boolean }) {
   }, []);
   return (
     <Link href={to('/admin/whats-new')} className={`btn sm ${css.newsBtn}${on ? ' soft' : ''}`} title="มีอะไรใหม่">
-      <span aria-hidden>✨</span><span className={css.full}> ใหม่</span>{unseen && <i className={css.dot} aria-label="มีอัปเดตใหม่" />}
+      <span aria-hidden><LineIcon icon="✨" size={16} /></span><span className={css.full}> ใหม่</span>{unseen && <i className={css.dot} aria-label="มีอัปเดตใหม่" />}
     </Link>
   );
 }

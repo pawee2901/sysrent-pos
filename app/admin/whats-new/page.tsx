@@ -13,7 +13,7 @@ export default async function WhatsNew() {
   return (
     <>
       <SeenNews />
-      <div className="page-head"><div><h1>✨ มีอะไรใหม่</h1><p>ฟีเจอร์ใหม่และสิ่งที่ปรับปรุงในหลังบ้าน</p></div></div>
+      <div className="page-head"><div><h1>มีอะไรใหม่</h1><p>ฟีเจอร์ใหม่และสิ่งที่ปรับปรุงในหลังบ้าน</p></div></div>
       <div className={css.timeline}>
         {days.map((d) => (
           <section key={d} className={css.day}>

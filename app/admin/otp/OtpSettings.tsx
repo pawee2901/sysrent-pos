@@ -109,13 +109,13 @@ export function OtpSettings({ ready, ms, boxes, apps, logs, msApp, apis, link, o
   return (
     <div className="otp-page">
       <div className="page-head"><div><h1>ค้นหา OTP</h1><p>ลูกค้าที่ล็อกอินค้นรหัสได้เอง เฉพาะอีเมลในสินค้าที่ยังไม่หมดอายุของตัวเอง</p></div></div>
-      {!ready && <div className="card card-pad" style={{ color: 'var(--warn)' }}>⚠️ ต้องรัน SQL <code>0024</code>, <code>0025</code> และ <code>0026</code> ใน Supabase ก่อน</div>}
+      {!ready && <div className="card card-pad" style={{ color: 'var(--warn)' }}>ต้องรัน SQL <code>0024</code>, <code>0025</code> และ <code>0026</code> ใน Supabase ก่อน</div>}
       {/* ลูกค้าค้นหา OTP ที่ไหน: ในเว็บร้าน (ล็อกอิน) · หน้ารับ OTP (ไม่ต้องล็อกอิน) · ลิงก์ไปเว็บอื่น */}
       <section className="card" style={{ marginBottom: 14, overflow: 'hidden' }}>
         <div className="card-pad" style={{ display: 'grid', gap: 12 }}>
           <div><h2 style={{ margin: 0, fontSize: 16 }}>ลูกค้าค้นหา OTP ที่ไหน</h2><small className="muted">ใช้กับเมนู ค้นหา OTP · แถบล่าง · ปุ่มรับ OTP ในประวัติการซื้อ · เมนู LINE</small></div>
           <div className="otp-where" role="radiogroup" aria-label="ลูกค้าค้นหา OTP ที่ไหน" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 8 }}>
-            {([['site', '🔎 ค้นหาในเว็บร้าน', 'ลูกค้าต้องล็อกอินก่อน แล้วค้นรหัสจากสินค้าของตัวเอง'], ['page', '💬 หน้ารับ OTP', 'ลิงก์เดียวให้ลูกค้าทุกคน ไม่ต้องล็อกอิน · เลือกแอป กรอกอีเมล รหัสขึ้นเอง'], ['link', '🔗 ลิงก์ไปเว็บ OTP อื่น', 'เช่น เว็บเช่า OTP ของร้าน · กดแล้วเปิดลิงก์นั้น']] as const).map(([k, l, dsc]) => (
+            {([['site', 'ค้นหาในเว็บร้าน', 'ลูกค้าต้องล็อกอินก่อน แล้วค้นรหัสจากสินค้าของตัวเอง'], ['page', 'หน้ารับ OTP', 'ลิงก์เดียวให้ลูกค้าทุกคน ไม่ต้องล็อกอิน · เลือกแอป กรอกอีเมล รหัสขึ้นเอง'], ['link', 'ลิงก์ไปเว็บ OTP อื่น', 'เช่น เว็บเช่า OTP ของร้าน · กดแล้วเปิดลิงก์นั้น']] as const).map(([k, l, dsc]) => (
               <button key={k} type="button" role="radio" aria-checked={where === k} onClick={() => setWhere(k)}
                 style={{ textAlign: 'left', padding: '12px 14px', borderRadius: 14, border: `1.5px solid ${where === k ? 'var(--accent)' : 'var(--line)'}`, background: where === k ? 'var(--accent-soft)' : 'var(--surface)', font: 'inherit', color: 'inherit', cursor: 'pointer', display: 'grid', gap: 2 }}>
                 <b style={{ color: where === k ? 'var(--accent)' : undefined }}>{l}{k === mode && <small style={{ marginLeft: 6, fontWeight: 600 }}>· ใช้อยู่</small>}</b><small className="muted">{dsc}</small></button>
@@ -132,14 +132,14 @@ export function OtpSettings({ ready, ms, boxes, apps, logs, msApp, apis, link, o
         </div>
         {mode === 'page' && pageUrl && (
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', padding: '12px 18px', borderTop: '1px solid var(--line)', background: 'var(--surface-2)' }}>
-            <code style={{ flex: '1 1 220px', minWidth: 0, overflowWrap: 'anywhere', fontSize: 13.5 }}>🌐 {pageUrl}</code>
+            <code style={{ flex: '1 1 220px', minWidth: 0, overflowWrap: 'anywhere', fontSize: 13.5 }}>{pageUrl}</code>
             <button type="button" className="btn sm" onClick={() => navigator.clipboard?.writeText(pageUrl).then(() => notify('คัดลอกลิงก์แล้ว'), () => {})}>⧉ คัดลอกลิงก์</button>
             <a className="btn sm" href={pageUrl} target="_blank" rel="noopener noreferrer">↗ เปิด</a>
           </div>
         )}
         {mode === 'page' && (
           <div style={{ display: 'grid', gap: 10, padding: '14px 18px', borderTop: '1px solid var(--line)' }}>
-            <b style={{ fontSize: 14.5 }}>🏷️ ชื่อเว็บ · โลโก้ของเว็บรับ OTP <small className="muted" style={{ fontWeight: 400 }}>(เว้นว่าง = ใช้ของร้าน)</small></b>
+            <b style={{ fontSize: 14.5 }}>ชื่อเว็บ · โลโก้ของเว็บรับ OTP <small className="muted" style={{ fontWeight: 400 }}>(เว้นว่าง = ใช้ของร้าน)</small></b>
             <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
               {(bn.logo || brand.shopLogo) ? <img src={bn.logo || brand.shopLogo} alt="" style={{ width: 52, height: 52, objectFit: 'contain', borderRadius: 12, border: '1px solid var(--line)', background: 'var(--surface)' }} />
                 : <span style={{ width: 52, height: 52, borderRadius: 12, display: 'grid', placeItems: 'center', background: 'var(--accent)', color: '#fff', fontWeight: 800 }}>{(bn.name || brand.shopName).slice(0, 1).toUpperCase()}</span>}
@@ -160,7 +160,7 @@ export function OtpSettings({ ready, ms, boxes, apps, logs, msApp, apis, link, o
       </section>
       {/* จำกัดการรับรหัสของลูกค้า (ต่ออีเมล) */}
       <section className="card card-pad" style={{ display: 'grid', gap: 10, marginBottom: 14 }}>
-        <div><h2 style={{ margin: 0, fontSize: 16 }}>⏱️ จำกัดการรับรหัสของลูกค้า</h2>
+        <div><h2 style={{ margin: 0, fontSize: 16 }}>จำกัดการรับรหัสของลูกค้า</h2>
           <small className="muted">{lim.period === 'order' ? '1 ออเดอร์ขอรหัสได้กี่ครั้ง (ใช้กับทุกแพ็กเกจ · แพ็กเกจที่ตั้งเองในหน้าสต็อกใช้ค่าของแพ็กเกจแทน)' : 'ลูกค้า 1 อีเมล รับรหัสได้กี่ครั้งในช่วงเวลานี้'} · นับเฉพาะครั้งที่ได้รหัส · รหัสตัวแทนตั้งโควตาแยกในแท็บ ระบบตัวแทน</small></div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
           <span>รับได้</span>

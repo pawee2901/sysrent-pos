@@ -1,4 +1,5 @@
 'use client';
+import { LineIcon } from '@/components/LineIcon';
 import { useState } from 'react';
 import { api } from '@/components/Cart';
 import { notify } from '@/components/dialog';
@@ -30,9 +31,9 @@ export function DesignPanel({ init, onLive, onClose }: { init: DesignInit; onLiv
 
   return (
     <div className="lb-props">
-      <div className="lb-props-head"><span aria-hidden>🎨</span><div><b>ออกแบบทั้งร้าน</b><small>โทนสี · หัวเว็บ · ท้ายเว็บ — มีผลทุกหน้าของร้าน</small></div>
+      <div className="lb-props-head"><span aria-hidden><LineIcon icon="🎨" size={16} /></span><div><b>ออกแบบทั้งร้าน</b><small>โทนสี · หัวเว็บ · ท้ายเว็บ — มีผลทุกหน้าของร้าน</small></div>
         <button type="button" className="btn ghost sm lb-close" style={{ display: 'inline-flex' }} aria-label="ปิด" onClick={onClose}>✕</button></div>
-      {!init.ready && <p className="lb-warn" style={{ margin: 0 }}>⚠️ ต้องรัน SQL <code>0056_shop_design.sql</code> ก่อน ถึงจะบันทึกได้</p>}
+      {!init.ready && <p className="lb-warn" style={{ margin: 0 }}>ต้องรัน SQL <code>0056_shop_design.sql</code> ก่อน ถึงจะบันทึกได้</p>}
 
       <div className="field"><span>ชุดสีสำเร็จรูป (กดแล้วปรับต่อเองได้)</span>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(88px, 1fr))', gap: 8 }}>

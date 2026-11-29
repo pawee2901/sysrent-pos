@@ -1,4 +1,5 @@
 'use client';
+import { LineIcon } from '@/components/LineIcon';
 import { useMemo, useState } from 'react';
 import { api } from '@/components/Cart';
 import { notify } from '@/components/dialog';
@@ -79,8 +80,8 @@ export function StockPanel({ productId, option, left, form, onForm, otp, otpApp,
   return (
     <div className={css.panel}>
       <div className={css.tabs} role="tablist">
-        <button type="button" role="tab" aria-selected={tab === 'add'} className={tab === 'add' ? css.on : ''} onClick={() => setTab('add')}>➕ เติมสต็อก</button>
-        <button type="button" role="tab" aria-selected={tab === 'list'} className={tab === 'list' ? css.on : ''} onClick={() => setTab('list')}>📦 ในสต็อก <b>{left}</b></button>
+        <button type="button" role="tab" aria-selected={tab === 'add'} className={tab === 'add' ? css.on : ''} onClick={() => setTab('add')}>เติมสต็อก</button>
+        <button type="button" role="tab" aria-selected={tab === 'list'} className={tab === 'list' ? css.on : ''} onClick={() => setTab('list')}>ในสต็อก <b>{left}</b></button>
       </div>
 
       {tab === 'list' ? <StockList optionId={option.id} targets={targets} onChanged={() => onAdded('')} /> : <>
@@ -88,7 +89,7 @@ export function StockPanel({ productId, option, left, form, onForm, otp, otpApp,
         {otp && (
           <div className={css.extra}>
             <button type="button" className={css.exHead} aria-expanded={more === 'otp'} onClick={() => setMore(more === 'otp' ? '' : 'otp')}>
-              <span>🔐</span><span><b>ปุ่มรับ OTP</b><small>{otpApp ? `เปิด · ${otp.apps.find((a) => a.id === otpApp)?.name ?? ''}` : 'ปิดอยู่ · ลูกค้ากดรับรหัสเองได้'}{otpLimit ? ` · ${otpLimit} ครั้ง/ออเดอร์` : ''}</small></span><i>{more === 'otp' ? '−' : '+'}</i></button>
+              <span><LineIcon icon="🔐" size={16} /></span><span><b>ปุ่มรับ OTP</b><small>{otpApp ? `เปิด · ${otp.apps.find((a) => a.id === otpApp)?.name ?? ''}` : 'ปิดอยู่ · ลูกค้ากดรับรหัสเองได้'}{otpLimit ? ` · ${otpLimit} ครั้ง/ออเดอร์` : ''}</small></span><i>{more === 'otp' ? '−' : '+'}</i></button>
             {more === 'otp' && (
               <div className={css.exBody}>
                 <select className="input" value={otpApp} disabled={!otp.ready || !otp.apps.length} onChange={(e) => setOtpApp(e.target.value)}>
@@ -108,7 +109,7 @@ export function StockPanel({ productId, option, left, form, onForm, otp, otpApp,
                 </div>
                 <small className="faint">{Number(lim || 0) ? `ลูกค้าต้องติ๊กยอมรับก่อนค้นหา · ครบ ${Number(lim)} ครั้งแล้วขอไม่ได้อีก` : '0 = ไม่จำกัด (ใช้กับแพ็กเกจนี้ ทั้งหน้าค้นหา OTP และปุ่มในประวัติการซื้อ)'}</small>
                 {otpApp && <input className="input" type="email" value={otpAll} onChange={(e) => setOtpAll(e.target.value)} placeholder="เมลรับ OTP (เว้นว่าง = ใช้อีเมลในแต่ละชิ้น)" />}
-                <small className="faint">{!otp.ready ? '⚠️ ต้องรัน SQL 0032_product_otp_button.sql ก่อน' : !otp.apps.length ? 'เพิ่มแอปในหน้า "ค้นหา OTP" ก่อน' : 'ลูกค้าที่ได้ชิ้นนั้นจะเห็นปุ่มรับรหัสในหน้าประวัติการซื้อ'}</small>
+                <small className="faint">{!otp.ready ? 'ต้องรัน SQL 0032_product_otp_button.sql ก่อน' : !otp.apps.length ? 'เพิ่มแอปในหน้า "ค้นหา OTP" ก่อน' : 'ลูกค้าที่ได้ชิ้นนั้นจะเห็นปุ่มรับรหัสในหน้าประวัติการซื้อ'}</small>
               </div>
             )}
           </div>
@@ -116,13 +117,13 @@ export function StockPanel({ productId, option, left, form, onForm, otp, otpApp,
         {!shared && (
           <div className={css.extra}>
             <button type="button" className={css.exHead} aria-expanded={more === 'form'} onClick={() => setMore(more === 'form' ? '' : 'form')}>
-              <span>🎨</span><span><b>แบบฟอร์มร้าน</b><small>{form ? `ใช้อยู่ · ${form.fields.length} ช่อง` : 'ให้ลูกค้าได้ข้อความสวย ๆ ตามแบบของร้าน'}</small></span><i>{more === 'form' ? '−' : '+'}</i></button>
+              <span><LineIcon icon="🎨" size={16} /></span><span><b>แบบฟอร์มร้าน</b><small>{form ? `ใช้อยู่ · ${form.fields.length} ช่อง` : 'ให้ลูกค้าได้ข้อความสวย ๆ ตามแบบของร้าน'}</small></span><i>{more === 'form' ? '−' : '+'}</i></button>
             {more === 'form' && (
               <div className={css.exBody}>
                 <small className="muted">วางข้อความที่เคยส่งลูกค้า 1 ใบ แล้วแตะคำที่เปลี่ยนทุกชิ้น ตอนเติมสต็อกใส่แค่ค่าที่เปลี่ยน</small>
                 <div className={css.row}>
                   {form && <button type="button" className="btn ghost sm" disabled={busy} onClick={() => saveForm(null)}>เลิกใช้แบบฟอร์ม</button>}
-                  <button type="button" className="btn sm" onClick={() => setBuilding(true)}>{form ? '✏️ แก้แบบฟอร์ม' : '+ สร้างแบบฟอร์ม'}</button>
+                  <button type="button" className="btn sm" onClick={() => setBuilding(true)}>{form ? 'แก้แบบฟอร์ม' : '+ สร้างแบบฟอร์ม'}</button>
                 </div>
               </div>
             )}
@@ -131,8 +132,8 @@ export function StockPanel({ productId, option, left, form, onForm, otp, otpApp,
 
         {/* 1. ลูกค้าได้อะไร */}
         <div className={css.seg} role="radiogroup" aria-label="ลูกค้าแต่ละคนได้">
-          <button type="button" role="radio" aria-checked={!shared} className={!shared ? css.on : ''} onClick={() => { setShared(false); setRep('1'); }}>🔑 คนละชิ้น<small>ไม่ซ้ำกัน</small></button>
-          <button type="button" role="radio" aria-checked={shared} className={shared ? css.on : ''} onClick={() => { setShared(true); setRep('100'); }}>🔗 เหมือนกันทุกคน<small>ลิงก์ · ไฟล์</small></button>
+          <button type="button" role="radio" aria-checked={!shared} className={!shared ? css.on : ''} onClick={() => { setShared(false); setRep('1'); }}>คนละชิ้น<small>ไม่ซ้ำกัน</small></button>
+          <button type="button" role="radio" aria-checked={shared} className={shared ? css.on : ''} onClick={() => { setShared(true); setRep('100'); }}>เหมือนกันทุกคน<small>ลิงก์ · ไฟล์</small></button>
         </div>
 
         {/* 2. วางข้อมูล */}
@@ -142,12 +143,12 @@ export function StockPanel({ productId, option, left, form, onForm, otp, otpApp,
             <button type="button" role="radio" aria-checked={split === 'blank'} className={split === 'blank' ? css.on : ''} onClick={() => setSplit('blank')}>เว้นบรรทัด = ชิ้นใหม่</button>
           </div>
         )}
-        {useFormNow && <div className={css.hint}>🎨 ใช้แบบฟอร์มร้าน · 1 บรรทัด = 1 ชิ้น ใส่ <b>{form!.fields.join(' | ')}</b></div>}
+        {useFormNow && <div className={css.hint}>ใช้แบบฟอร์มร้าน · 1 บรรทัด = 1 ชิ้น ใส่ <b>{form!.fields.join(' | ')}</b></div>}
         <textarea className={`input ${css.paste}`} rows={shared ? 4 : 7} value={text} onChange={(e) => setText(e.target.value)}
           placeholder={shared ? 'ข้อมูลที่ลูกค้าทุกคนได้ เช่น\nhttps://drive.google.com/…'
             : useFormNow ? form!.fields.map((f) => f).join(' | ') + '\n' + form!.fields.map((_, i) => `ค่า${i + 1}`).join(' | ')
             : split === 'line' ? 'วางทีละบรรทัด เช่น\nmail01@gmail.com | pass123 | จอ 1\nmail02@gmail.com | pass456 | จอ 2\nCODE-XXXX-0001'
-            : 'ชิ้นละหลายบรรทัด เว้น 1 บรรทัดระหว่างชิ้น เช่น\n🔗 ลิงก์ทีม: https://…\n⏰ หมดอายุ: 30 วัน\n\n🔗 ลิงก์ทีม: https://…\n⏰ หมดอายุ: 30 วัน'} />
+            : 'ชิ้นละหลายบรรทัด เว้น 1 บรรทัดระหว่างชิ้น เช่น\nลิงก์ทีม: https://…\nหมดอายุ: 30 วัน\n\nลิงก์ทีม: https://…\nหมดอายุ: 30 วัน'} />
 
         {/* 3. ขายได้กี่คน */}
         <div className={css.rep}>
@@ -159,7 +160,7 @@ export function StockPanel({ productId, option, left, form, onForm, otp, otpApp,
         </div>
 
         {preview && (
-          <details className={css.pv}><summary>👀 ลูกค้าจะเห็นแบบนี้</summary>
+          <details className={css.pv}><summary>ลูกค้าจะเห็นแบบนี้</summary>
             <Delivered content={preview} warranty={option.days ? `${option.days} วันหลังซื้อ` : null} /></details>
         )}
 

@@ -33,7 +33,7 @@ export function ContactLinks({ init, ready, onSaved }: { init: ContactLink[]; re
       <div className="card-head"><h2>ช่องทางติดต่อร้าน</h2><span className="pill plain">{list.filter((c) => c.url.trim()).length} ลิงก์</span>
         <button type="button" className="btn primary sm" disabled={busy || !ready || !dirty} onClick={save}>{busy ? 'กำลังบันทึก…' : 'บันทึก'}</button></div>
       <div className="form">
-        {!ready && <p style={{ color: 'var(--warn)', margin: 0 }}>⚠️ ต้องรัน SQL <code>0037_shop_contact_links.sql</code> ใน Supabase ก่อน</p>}
+        {!ready && <p style={{ color: 'var(--warn)', margin: 0 }}>ต้องรัน SQL <code>0037_shop_contact_links.sql</code> ใน Supabase ก่อน</p>}
         <p className="muted" style={{ margin: 0, fontSize: 13 }}>ใส่ได้หลายลิงก์ หลายแอป · แสดงที่ปุ่มลอย &quot;ติดต่อเรา&quot; และท้ายเว็บ · เรียงตามลำดับในรายการ</p>
         <div className="ct-list">{list.map((c, i) => {
           const k = CONTACT_KINDS[c.kind], err = c.url.trim() ? contactError(c) : '';

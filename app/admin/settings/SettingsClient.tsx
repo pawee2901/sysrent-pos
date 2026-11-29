@@ -1,4 +1,5 @@
 'use client';
+import { LineIcon } from '@/components/LineIcon';
 import { ask } from '@/components/dialog';
 import { ImgHint } from '@/components/ImgHint';
 import { useEffect, useRef, useState } from 'react';
@@ -175,7 +176,7 @@ export function SettingsClient({ flow, shape: shapeInit, initial, look: lookInit
         <button type="button" className={`tabs-burger${menu ? ' on' : ''}`} aria-label="ดูเมนูตั้งค่าทั้งหมด" aria-expanded={menu} onClick={() => setMenu(!menu)}><i /><i /><i /></button>
         {menu && <div className="tabs-menu" role="menu">{TABS.map(([k, l]) => (
           <button key={k} type="button" role="menuitem" className={tab === k ? 'on' : ''} onClick={() => pickTab(k)}>
-            <span aria-hidden>{TAB_ICON[k]}</span>{l}{k === 'pay' && !payReady && <i className="dot-warn" />}{tab === k && <b aria-hidden>✓</b>}
+            <span aria-hidden><LineIcon icon={TAB_ICON[k]} size={16} /></span>{l}{k === 'pay' && !payReady && <i className="dot-warn" />}{tab === k && <b aria-hidden>✓</b>}
           </button>))}</div>}
       </div>
       <input ref={lookFile} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => { uploadLook(e.target.files?.[0]); e.target.value = ''; }} />
@@ -193,8 +194,8 @@ export function SettingsClient({ flow, shape: shapeInit, initial, look: lookInit
                 <input ref={file} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => { upload(e.target.files?.[0]); e.target.value = ''; }} />
                 <ImgHint kind="shopLogo" />
               </div></div>
-              <label className="field"><span>ประกาศแถบบน (ไม่บังคับ)</span><input className="input" value={f.announcement} maxLength={120} placeholder="เช่น 🎉 Netflix ลด 20%" onChange={(e) => setF({ ...f, announcement: e.target.value })} /></label>
-              <p className="muted" style={{ margin: 0, fontSize: 13 }}>🔗 เวลาแชร์ลิงก์ร้านใน LINE / Facebook จะแสดงรูปหน้าแรก (ไม่มีรูป = ใช้โลโก้)</p>
+              <label className="field"><span>ประกาศแถบบน (ไม่บังคับ)</span><input className="input" value={f.announcement} maxLength={120} placeholder="เช่น Netflix ลด 20%" onChange={(e) => setF({ ...f, announcement: e.target.value })} /></label>
+              <p className="muted" style={{ margin: 0, fontSize: 13 }}>เวลาแชร์ลิงก์ร้านใน LINE / Facebook จะแสดงรูปหน้าแรก (ไม่มีรูป = ใช้โลโก้)</p>
             </div></section>}
           {tab === 'shop' && <FlowCard init={flow} />}
           {tab === 'shop' && <ContactLinks init={contacts.list.length ? contacts.list : ([['line', initial.line_url], ['facebook', lookInit.facebook_url]] as const).filter(([, u]) => u).map(([kind, url]): ContactLink => ({ kind, url, label: '', note: '' }))} ready={contacts.ready} onSaved={(line, facebook) => { setF((x) => ({ ...x, line_url: line })); setLook((x) => ({ ...x, facebook_url: facebook })); }} />}
@@ -208,7 +209,7 @@ export function SettingsClient({ flow, shape: shapeInit, initial, look: lookInit
                 <div key={t.key} className={`theme-card${theme === t.key ? ' on' : ''}${ok ? '' : ' locked'}`}>
                   <div className="store theme-mini" data-style={t.key} style={accentVars(f.accent) as React.CSSProperties}>
                     <span className="shop-bg" data-bg="default" />
-                    <div className="tm-hero"><b>แอปพรีเมียม{({ cute: ' ♡', candy: ' ✦', kitty: ' 🐾', cloud: ' ☁', sticker: ' ✎', carbon: ' ⚡', tactical: ' ⌖', steel: ' ⚙', cyber: ' ▸', noir: ' ◆', clay: ' ✿', arcade: ' ★', stream: ' ▶' } as Record<string, string>)[t.key] ?? ''}</b><span className="btn primary sm">ซื้อเลย</span></div>
+                    <div className="tm-hero"><b>แอปพรีเมียม{({ cute: '', candy: '', kitty: '', cloud: '', sticker: '', carbon: '', tactical: ' ⌖', steel: '', cyber: ' ▸', noir: ' ◆', clay: '', arcade: ' ★', stream: ' ▶' } as Record<string, string>)[t.key] ?? ''}</b><span className="btn primary sm">ซื้อเลย</span></div>
                     <div className="tm-row"><span className="card" /><span className="card" /></div>
                   </div>
                   <div className="theme-meta">
@@ -217,7 +218,7 @@ export function SettingsClient({ flow, shape: shapeInit, initial, look: lookInit
                   </div>
                   {theme === t.key ? <span className="btn soft sm block" aria-current="true">✓ ใช้อยู่</span>
                     : ok ? <button type="button" className="btn sm block" disabled={busy} onClick={() => saveTheme(t.key)}>ใช้ธีมนี้</button>
-                    : <a className="btn primary sm block" href="https://sysrent.shop" target="_blank" rel="noopener noreferrer">🔓 ปลดล็อกที่ sysrent.shop</a>}
+                    : <a className="btn primary sm block" href="https://sysrent.shop" target="_blank" rel="noopener noreferrer">ปลดล็อกที่ sysrent.shop</a>}
                 </div>
               );
             })}</div>
@@ -243,7 +244,7 @@ export function SettingsClient({ flow, shape: shapeInit, initial, look: lookInit
                 </div>}
                 {look.bg_style === 'image' && <div style={{ display: 'flex', gap: 8 }}><button type="button" className="btn sm" disabled={busy} onClick={() => pickImage('bg_image')}>{look.bg_image ? 'เปลี่ยนรูปพื้นหลัง' : 'อัปโหลดรูปพื้นหลัง'}</button>
                   <span style={{ alignSelf: 'center' }}><ImgHint kind="bg" /></span></div>}
-                {festOf(appearance.effect) && <span style={{ fontSize: 12, color: 'var(--warn)' }}>🎄 ร้านเปิดธีมเทศกาลอยู่ · เลือก "ตามธีม" = เห็นฉากเทศกาล · เลือกแบบอื่น = ใช้พื้นหลังนี้แทนฉาก (เอฟเฟกต์ขยับยังอยู่)</span>}</div>
+                {festOf(appearance.effect) && <span style={{ fontSize: 12, color: 'var(--warn)' }}>ร้านเปิดธีมเทศกาลอยู่ · เลือก "ตามธีม" = เห็นฉากเทศกาล · เลือกแบบอื่น = ใช้พื้นหลังนี้แทนฉาก (เอฟเฟกต์ขยับยังอยู่)</span>}</div>
               <div className="field"><span>สีกล่อง (การ์ดสินค้า / กล่องข้อมูล)</span>
                 <div className="card-picks">{CARDS.map(([k, l]) => (
                   <button key={k} type="button" className={`card-pick${look.card_style === k ? ' on' : ''}`} onClick={() => setLook({ ...look, card_style: k })}>
@@ -254,10 +255,10 @@ export function SettingsClient({ flow, shape: shapeInit, initial, look: lookInit
                   </button>
                 ))}</div>
                 <span className="faint" style={{ fontSize: 12 }}>ตามพื้นหลัง = กล่องเป็นสีอ่อนโทนเดียวกับพื้นหลัง · โปร่งแสง = กล่องใสเห็นพื้นหลังลาง ๆ (สวยกับพื้นหลังแบบรูป)</span></div>
-              {!shapeInit.ready && <p style={{ color: 'var(--warn)', margin: 0, fontSize: 13 }}>⚠️ ต้องรัน SQL <code>0041_shop_radius.sql</code> ใน Supabase ก่อน ถึงจะบันทึกความมนได้</p>}
+              {!shapeInit.ready && <p style={{ color: 'var(--warn)', margin: 0, fontSize: 13 }}>ต้องรัน SQL <code>0041_shop_radius.sql</code> ใน Supabase ก่อน ถึงจะบันทึกความมนได้</p>}
               <RadiusField label="ความมนของปุ่ม (ทั้งร้าน)" value={shape.btn} set={(v) => setShape({ ...shape, btn: v })} presets={BTN_R} max={40} />
               <RadiusField label="ความมนของกล่อง / การ์ด (ทั้งร้าน)" value={shape.box} set={(v) => setShape({ ...shape, box: v })} presets={BOX_R} max={48} />
-              <span className="faint" style={{ fontSize: 12 }}>กล่องที่ตั้ง 🎨 สไตล์กล่อง ไว้ในหน้าจัดร้าน จะใช้ความมนของกล่องนั้นแทน</span>
+              <span className="faint" style={{ fontSize: 12 }}>กล่องที่ตั้ง สไตล์กล่อง ไว้ในหน้าจัดร้าน จะใช้ความมนของกล่องนั้นแทน</span>
             </div></section>
           </>}
 
@@ -276,7 +277,7 @@ export function SettingsClient({ flow, shape: shapeInit, initial, look: lookInit
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}><button type="button" className="btn sm" disabled={busy} onClick={() => pickImage('popup_image')}>{look.popup_image ? 'เปลี่ยนรูปป๊อปอัป' : 'อัปโหลดรูปป๊อปอัป'}</button>
                     {look.popup_image && <button type="button" className="btn ghost sm" onClick={() => setLook({ ...look, popup_image: '' })}>เอาออก</button>}</div>
                 </div>
-                <textarea className="input" rows={2} value={look.popup_text} maxLength={300} placeholder="เช่น 🎉 โปรเปิดร้าน ใส่โค้ด NEW10 ลด 10%" onChange={(e) => setLook({ ...look, popup_text: e.target.value })} /></div>
+                <textarea className="input" rows={2} value={look.popup_text} maxLength={300} placeholder="เช่น โปรเปิดร้าน ใส่โค้ด NEW10 ลด 10%" onChange={(e) => setLook({ ...look, popup_text: e.target.value })} /></div>
               <label className="field"><span>ปุ่มในป๊อปอัปไปที่ (ไม่บังคับ)</span><input className="input" value={look.popup_link} maxLength={300} placeholder="/item/... หรือ https://..." onChange={(e) => setLook({ ...look, popup_link: e.target.value })} /></label>
             </div></section>}
           {tab === 'home' && <PromoCards init={promos} />}

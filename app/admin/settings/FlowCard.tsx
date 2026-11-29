@@ -32,7 +32,7 @@ export function FlowCard({ init }: { init: FlowInit }) {
     <section className="card">
       <div className="card-head"><h2>ขั้นตอนสมัคร · สั่งซื้อ</h2><button type="button" className="btn primary sm" disabled={busy || !init.ready || !changed} onClick={save}>{busy ? 'กำลังบันทึก…' : 'บันทึกส่วนนี้'}</button></div>
       <div className="form">
-        {!init.ready && <p style={{ color: 'var(--warn)', margin: 0 }}>⚠️ ต้องรัน SQL <code>0062_shop_flow.sql</code> ใน Supabase ก่อน</p>}
+        {!init.ready && <p style={{ color: 'var(--warn)', margin: 0 }}>ต้องรัน SQL <code>0062_shop_flow.sql</code> ใน Supabase ก่อน</p>}
         <ol className="flow-steps">{steps.map((s, i) => <li key={i}><i>{i + 1}</i>{s}</li>)}</ol>
 
         <label className="flow-guest">

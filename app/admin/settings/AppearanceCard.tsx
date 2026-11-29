@@ -35,8 +35,8 @@ export function AppearanceCard({ init, logo }: { init: AppearanceInit; logo: str
       <link rel="stylesheet" href={allFontsHref} precedence="default" />
       <div className="card-head"><h2>ฟอนต์ · เพลง · เอฟเฟกต์</h2><button type="button" className="btn primary sm" disabled={busy || !init.ready || !init.enabled || badMusic} onClick={save}>{busy ? 'กำลังบันทึก…' : 'บันทึกส่วนนี้'}</button></div>
       <div className="form">
-        {!init.enabled && <p style={{ margin: 0, fontWeight: 600 }}>🔒 ลองเลือกดูตัวอย่างได้ · ติดต่อ sysrent.shop เพื่อเปิดใช้งาน</p>}
-        {!init.ready && <p style={{ color: 'var(--warn)', margin: 0 }}>⚠️ ต้องรัน SQL <code>0022_shop_appearance.sql</code> ใน Supabase ก่อน</p>}
+        {!init.enabled && <p style={{ margin: 0, fontWeight: 600 }}>ลองเลือกดูตัวอย่างได้ · ติดต่อ sysrent.shop เพื่อเปิดใช้งาน</p>}
+        {!init.ready && <p style={{ color: 'var(--warn)', margin: 0 }}>ต้องรัน SQL <code>0022_shop_appearance.sql</code> ใน Supabase ก่อน</p>}
 
         <div className="field"><span>ฟอนต์ตัวหนังสือ</span>
           <div className="ap-fonts">
@@ -58,14 +58,14 @@ export function AppearanceCard({ init, logo }: { init: AppearanceInit; logo: str
         </div>
 
         <div className="field"><span>เอฟเฟกต์ตอนชี้เมาส์ที่กล่อง (การ์ดสินค้า · การ์ดหมวด · การ์ดลิงก์ · รูปโปร)</span>
-          {init.hoverReady === false && <small style={{ color: 'var(--warn)' }}>⚠️ ต้องรัน SQL <code>0059_hover_fx.sql</code> ใน Supabase ก่อน ถึงจะบันทึกส่วนนี้ได้</small>}
-          <div className="ap-picks">{HOVER_FX.map(([k, l, icon]) => <button key={k} type="button" className={`ap-pick${hover === k ? ' on' : ''}`} onClick={() => setHover(k)}>{icon} {l}</button>)}</div>
+          {init.hoverReady === false && <small style={{ color: 'var(--warn)' }}>ต้องรัน SQL <code>0059_hover_fx.sql</code> ใน Supabase ก่อน ถึงจะบันทึกส่วนนี้ได้</small>}
+          <div className="ap-picks">{HOVER_FX.map(([k, l]) => <button key={k} type="button" className={`ap-pick${hover === k ? ' on' : ''}`} onClick={() => setHover(k)}>{l}</button>)}</div>
           <div className="ap-preview hv-demo-wrap">
             <HoverFx kind={hover} />
             <div className="store hv-demo" data-hover={hover}>
-              {['🎬 Netflix', '▶️ YouTube', '🎵 Spotify'].map((x, i) => <div key={x} className="hv-demo-card"><span className="hv-demo-img">{x.split(' ')[0]}</span><b>{x.split(' ')[1]}</b><small>฿{[99, 59, 49][i]}</small></div>)}
+              {['Netflix', '▶️ YouTube', 'Spotify'].map((x, i) => <div key={x} className="hv-demo-card"><span className="hv-demo-img">{x.split(' ')[0]}</span><b>{x.split(' ')[1]}</b><small>฿{[99, 59, 49][i]}</small></div>)}
             </div>
-            <small className="hv-demo-tip">👆 เอาเมาส์ชี้ที่กล่องเพื่อลอง · {hoverInfo?.[3]}</small>
+            <small className="hv-demo-tip">เอาเมาส์ชี้ที่กล่องเพื่อลอง · {hoverInfo?.[3]}</small>
           </div>
         </div>
 

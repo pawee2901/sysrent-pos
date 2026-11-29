@@ -1,4 +1,5 @@
 'use client';
+import { LineIcon } from '@/components/LineIcon';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
@@ -58,12 +59,12 @@ export function WalletTopup({ label = 'เติมเงิน', className = 'b
     <div style={{ position: 'fixed', inset: 0, zIndex: 300, background: 'rgba(15,17,23,.45)', display: 'grid', placeItems: 'center', padding: 16 }} onClick={(e) => { if (e.target === e.currentTarget) close(); }}>
       <div role="dialog" aria-modal="true" aria-label="เติมเงินกระเป๋า SysRent" style={{ width: 'min(420px, 100%)', maxHeight: 'calc(100dvh - 32px)', overflowY: 'auto', background: 'var(--surface)', color: 'var(--text)', borderRadius: 22, boxShadow: '0 24px 60px rgba(0,0,0,.3)', padding: 20, display: 'grid', gap: 14 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <div style={{ flex: 1, display: 'grid' }}><b style={{ fontSize: 17 }}>💳 เติมเงินกระเป๋า SysRent</b><small className="muted">ใช้จ่ายค่าตรวจสลิป ฿0.30/ใบ · เงินเข้าทันทีหลังตรวจสลิป</small></div>
+          <div style={{ flex: 1, display: 'grid' }}><b style={{ fontSize: 17 }}>เติมเงินกระเป๋า SysRent</b><small className="muted">ใช้จ่ายค่าตรวจสลิป ฿0.30/ใบ · เงินเข้าทันทีหลังตรวจสลิป</small></div>
           <button type="button" className="icon-btn" onClick={close} aria-label="ปิด" disabled={busy}>✕</button>
         </div>
         {done !== null ? (
           <div style={{ display: 'grid', gap: 10, justifyItems: 'center', textAlign: 'center', padding: '10px 0' }}>
-            <span style={{ fontSize: 44 }}>✅</span><b style={{ fontSize: 18 }}>เติมเงินสำเร็จ</b>
+            <span style={{ fontSize: 44 }}><LineIcon icon="✅" size={16} /></span><b style={{ fontSize: 18 }}>เติมเงินสำเร็จ</b>
             <span className="muted">ยอดกระเป๋าตอนนี้ <b style={{ color: 'var(--text)' }}>{money(done)}</b></span>
             <button type="button" className="btn primary" onClick={close}>เสร็จแล้ว</button>
           </div>
@@ -86,7 +87,7 @@ export function WalletTopup({ label = 'เติมเงิน', className = 'b
             </div>
             <input ref={file} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => { sendSlip(e.target.files?.[0]); e.target.value = ''; }} />
             {err && <p style={{ color: 'var(--bad)', margin: 0 }} role="alert">{err}</p>}
-            <button type="button" className="btn primary" disabled={busy} onClick={() => file.current?.click()}>{busy ? 'กำลังตรวจสลิป…' : '📎 อัปโหลดสลิปที่โอนแล้ว'}</button>
+            <button type="button" className="btn primary" disabled={busy} onClick={() => file.current?.click()}>{busy ? 'กำลังตรวจสลิป…' : 'อัปโหลดสลิปที่โอนแล้ว'}</button>
             <button type="button" className="btn ghost sm" disabled={busy} onClick={() => { setQr(null); setErr(''); }}>← เปลี่ยนยอด</button>
           </>
         )}

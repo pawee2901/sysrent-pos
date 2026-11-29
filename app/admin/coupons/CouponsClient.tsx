@@ -1,4 +1,5 @@
 'use client';
+import { LineIcon } from '@/components/LineIcon';
 import { ThaiDateInput } from '@/components/ThaiDateInput';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -67,7 +68,7 @@ export function CouponsClient({ rows }: { rows: Coupon[] }) {
                   <td className="r num">{c.used.toLocaleString('th-TH')}{c.maxUses !== null && <small>จาก {c.maxUses.toLocaleString('th-TH')}</small>}</td>
                   <td className="m-hide muted">{c.expiresAt ? date(c.expiresAt) : 'ไม่หมดอายุ'}</td>
                   <td><button type="button" className={`toggle${c.active ? ' on' : ''}`} aria-label="เปิด/ปิดคูปอง" onClick={() => simple({ action: 'toggle', id: c.id, active: !c.active })} /></td>
-                  <td className="r"><button type="button" className="btn ghost sm" aria-label={`ลบ ${c.code}`} onClick={() => simple({ action: 'delete', id: c.id }, `ลบคูปอง ${c.code}?`)}>🗑</button></td>
+                  <td className="r"><button type="button" className="btn ghost sm" aria-label={`ลบ ${c.code}`} onClick={() => simple({ action: 'delete', id: c.id }, `ลบคูปอง ${c.code}?`)}><LineIcon icon="🗑" size={16} /></button></td>
                 </tr>
               );
             })}</tbody>
@@ -98,7 +99,7 @@ export function CouponsClient({ rows }: { rows: Coupon[] }) {
               <label className="field"><span>ใช้ได้ทั้งหมด (ครั้ง)</span><input className="input" inputMode="numeric" value={f.max_uses} placeholder="ไม่จำกัด" onChange={(e) => setF({ ...f, max_uses: e.target.value.replace(/\D/g, '') })} /></label>
             </div>
             <div className="field"><span>ใช้ได้ถึงวันที่ (ไม่บังคับ)</span><ThaiDateInput label="ใช้ได้ถึงวันที่" value={f.expires} onChange={(v) => setF({ ...f, expires: v })} /></div>
-            <p className="muted" style={{ fontSize: 13, margin: 0 }}>💡 ลูกค้าแต่ละคนใช้โค้ดเดียวกันได้ 1 ครั้ง · ออเดอร์ที่ไม่จ่ายเงินจะไม่นับสิทธิ์</p>
+            <p className="muted" style={{ fontSize: 13, margin: 0 }}>ลูกค้าแต่ละคนใช้โค้ดเดียวกันได้ 1 ครั้ง · ออเดอร์ที่ไม่จ่ายเงินจะไม่นับสิทธิ์</p>
             {msg && <p style={{ color: 'var(--bad)', margin: 0 }} role="alert">{msg}</p>}
           </div>
           <div className="drawer-foot"><button type="button" className="btn primary" disabled={busy || f.code.length < 3 || !Number(f.value)} onClick={create}>{busy ? 'กำลังสร้าง…' : 'สร้างคูปอง'}</button></div>

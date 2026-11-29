@@ -96,7 +96,7 @@ export function CategoriesCard({ categories, counts, images: imgInit = {}, imgRe
           <button type="submit" className="btn primary" disabled={busy || !name.trim()}>+ เพิ่มหมวด</button>
         </form>
         {err && <p style={{ color: 'var(--bad)', margin: 0 }} role="alert">{err}</p>}
-        {imgReady ? <ImgHint kind="catCover" /> : <small className="faint">⚠️ รัน SQL <code>0055_category_images.sql</code> เพื่อใส่รูปปกหมวด</small>}
+        {imgReady ? <ImgHint kind="catCover" /> : <small className="faint">รัน SQL <code>0055_category_images.sql</code> เพื่อใส่รูปปกหมวด</small>}
         <small className="faint">รูปปกใช้กับกล่อง &quot;ปุ่มหมวดสินค้า&quot; แบบ <b>รูปปกใหญ่</b> ในหน้าจัดหน้าร้าน</small>
       </div>
     </section>

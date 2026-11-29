@@ -42,7 +42,7 @@ export function PermDialog({ username, initial, isNew, onClose, onSave }: {
               <span><b>{p.label}</b><small>{p.desc}</small></span>
             </label>
           ))}</div>
-          <p className="pd-note">🔒 แอดมิน<b>ทำไม่ได้</b>เสมอ: ตั้ง / ถอดยศแอดมิน · แก้สิทธิ์แอดมิน · เปลี่ยนรหัสบัญชีหลังบ้านของร้าน</p>
+          <p className="pd-note">แอดมิน<b>ทำไม่ได้</b>เสมอ: ตั้ง / ถอดยศแอดมิน · แก้สิทธิ์แอดมิน · เปลี่ยนรหัสบัญชีหลังบ้านของร้าน</p>
         </div>
         <div className="pd-foot">
           <button type="button" className="btn" onClick={onClose} disabled={busy}>ยกเลิก</button>

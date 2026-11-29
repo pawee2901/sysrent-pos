@@ -89,7 +89,7 @@ export function StockList({ optionId, targets, onChanged }: { optionId: string; 
             </select>
             <button type="button" className="btn primary sm" disabled={busy || !to} onClick={move}>↪ ย้าย</button>
           </>}
-          <button type="button" className="btn ghost sm" disabled={busy} onClick={() => remove(picked)}>🗑 ลบ</button>
+          <button type="button" className="btn ghost sm" disabled={busy} onClick={() => remove(picked)}>ลบ</button>
         </div>
       )}
     </div>

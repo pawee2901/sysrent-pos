@@ -23,7 +23,7 @@ export function ImgHint({ kind }: { kind: ImgKind }) {
   const [size, note] = IMG_SIZE[kind];
   return (
     <small className="faint" style={{ fontSize: 12, display: 'block', lineHeight: 1.5 }}>
-      📐 ขนาดแนะนำ <b style={{ color: 'var(--text)' }}>{size}</b> · {note} · JPG / PNG / WEBP ไม่เกิน 8MB · ระบบย่อให้อัตโนมัติ
+      ขนาดแนะนำ <b style={{ color: 'var(--text)' }}>{size}</b> · {note} · JPG / PNG / WEBP ไม่เกิน 8MB · ระบบย่อให้อัตโนมัติ
     </small>
   );
 }

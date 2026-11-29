@@ -1,4 +1,5 @@
 'use client';
+import { LineIcon } from '@/components/LineIcon';
 import { useEffect, useRef, useState } from 'react';
 import css from './shrink.module.css';
 
@@ -63,7 +64,7 @@ export function ImageShrinker() {
     <>
       <div className="page-head"><div><h1>ย่อรูป</h1><p>ย่อรูปก่อนอัป หรือย่อไปใช้ที่อื่น (Facebook · LINE · แชท) · ทำในเครื่องของคุณ ไม่ส่งรูปขึ้นเซิร์ฟเวอร์</p></div>
         {items.length > 1 && <div className="acts"><button type="button" className="btn primary" onClick={saveAll}>⬇️ ดาวน์โหลดทั้งหมด ({items.length})</button></div>}</div>
-      <div className={`card card-pad ${css.note}`}>💡 รูปที่อัปในหลังบ้าน (สินค้า · ตั้งค่าร้าน · จัดหน้าร้าน) ระบบ<b>ย่อให้อัตโนมัติก่อนอัป</b>อยู่แล้ว ใช้หน้านี้เมื่ออยากได้ไฟล์ที่ย่อแล้วไปใช้เอง</div>
+      <div className={`card card-pad ${css.note}`}>รูปที่อัปในหลังบ้าน (สินค้า · ตั้งค่าร้าน · จัดหน้าร้าน) ระบบ<b>ย่อให้อัตโนมัติก่อนอัป</b>อยู่แล้ว ใช้หน้านี้เมื่ออยากได้ไฟล์ที่ย่อแล้วไปใช้เอง</div>
       <section className="card">
         <div className="form">
           <div className="field"><span>ขนาด (ด้านยาวสุด)</span><div className="ap-picks">{SIZES.map(([v, l]) => <button key={v} type="button" className={`ap-pick${max === v ? ' on' : ''}`} onClick={() => setMax(v)}>{l}</button>)}</div></div>
@@ -72,7 +73,7 @@ export function ImageShrinker() {
           <input ref={pick} type="file" accept="image/*" multiple hidden onChange={(e) => { add([...(e.target.files ?? [])]); e.target.value = ''; }} />
           <button type="button" className={`${css.drop}${over ? ` ${css.over}` : ''}`} onClick={() => pick.current?.click()}
             onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); add([...e.dataTransfer.files]); }}>
-            <span aria-hidden>🗜️</span><b>{busy ? 'กำลังย่อ…' : 'แตะเพื่อเลือกรูป หรือลากรูปมาวาง'}</b><small className="muted">เลือกได้หลายรูป (สูงสุด 30 รูปต่อครั้ง)</small>
+            <span aria-hidden><LineIcon icon="🗜️" size={16} /></span><b>{busy ? 'กำลังย่อ…' : 'แตะเพื่อเลือกรูป หรือลากรูปมาวาง'}</b><small className="muted">เลือกได้หลายรูป (สูงสุด 30 รูปต่อครั้ง)</small>
           </button>
         </div>
       </section>
@@ -82,7 +83,7 @@ export function ImageShrinker() {
             <button type="button" className="btn ghost sm" onClick={() => { items.forEach((i) => URL.revokeObjectURL(i.url)); files.current.clear(); setItems([]); }}>ล้าง</button></div>
           <div className={css.list}>{items.map((it) => (
             <div key={it.id} className={css.item}>
-              {it.url ? <img src={it.url} alt={it.name} /> : <div className={css.bad}>⚠️</div>}
+              {it.url ? <img src={it.url} alt={it.name} /> : <div className={css.bad}><LineIcon icon="⚠️" size={16} /></div>}
               <div className={css.meta}><b>{it.name}</b>
                 {it.err ? <small style={{ color: 'var(--bad)' }}>{it.err}</small>
                   : <small className="muted">{it.w}×{it.h} · {kb(it.before)} → <b style={{ color: it.after < it.before ? 'var(--ok)' : 'var(--warn)' }}>{kb(it.after)}</b>{it.after < it.before ? ` (−${Math.round((1 - it.after / it.before) * 100)}%)` : ' (ใหญ่ขึ้น ลองลดคุณภาพ / เปลี่ยนเป็น WebP)'}</small>}</div>

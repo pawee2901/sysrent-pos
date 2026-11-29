@@ -1,3 +1,4 @@
+import { LineIcon } from '@/components/LineIcon';
 import { to } from '@/lib/routes';
 import Link from 'next/link';
 import { db } from '@/lib/db';
@@ -45,9 +46,9 @@ export default async function Dashboard() {
         <div className="acts"><Link href={to('/admin/products')} className="btn">+ เพิ่มสินค้า</Link><a href="/" target="_blank" rel="noopener noreferrer" className="btn primary">เปิดหน้าร้าน ↗</a></div></div>
       <div className="kpis">
         <div className="card kpi"><span className="lbl">ยอดขายวันนี้<span className="kpi-ic">฿</span></span><span className="val num">{baht(todaySales)}</span><span className="delta mute">{todayOrders} ออเดอร์</span></div>
-        <div className="card kpi"><span className="lbl">ยอดขาย 7 วัน<span className="kpi-ic">📈</span></span><span className="val num">{baht(rows.reduce((s, r) => s + Number(r.total), 0))}</span><span className="delta mute">{rows.length} ออเดอร์</span></div>
-        <div className="card kpi"><span className="lbl">ลูกค้าใหม่วันนี้<span className="kpi-ic">👤</span></span><span className="val num">{newCust ?? 0}</span><span className="delta mute">สมัครสมาชิกในร้าน</span></div>
-        <div className="card kpi"><span className="lbl">สินค้าหมด<span className="kpi-ic">📦</span></span><span className="val num">{out.length}</span><span className="delta mute">รายการ · ลูกค้ากดซื้อไม่ได้</span></div>
+        <div className="card kpi"><span className="lbl">ยอดขาย 7 วัน<span className="kpi-ic"><LineIcon icon="📈" size={16} /></span></span><span className="val num">{baht(rows.reduce((s, r) => s + Number(r.total), 0))}</span><span className="delta mute">{rows.length} ออเดอร์</span></div>
+        <div className="card kpi"><span className="lbl">ลูกค้าใหม่วันนี้<span className="kpi-ic"><LineIcon icon="👤" size={16} /></span></span><span className="val num">{newCust ?? 0}</span><span className="delta mute">สมัครสมาชิกในร้าน</span></div>
+        <div className="card kpi"><span className="lbl">สินค้าหมด<span className="kpi-ic"><LineIcon icon="📦" size={16} /></span></span><span className="val num">{out.length}</span><span className="delta mute">รายการ · ลูกค้ากดซื้อไม่ได้</span></div>
       </div>
       <div className="cols">
         <div className="stack">
@@ -66,8 +67,8 @@ export default async function Dashboard() {
         </div>
         <div className="stack">
           <section className="card"><div className="card-head"><h2>ต้องทำวันนี้</h2><span className={`pill ${todo.length ? 'warn' : 'ok'}`}>{todo.length ? `${todo.length} รายการ` : 'เรียบร้อย'}</span></div>
-            {!todo.length ? <p className="muted card-pad" style={{ margin: 0 }}>ไม่มีงานค้าง 🎉</p> : (
-              <ul className="todo">{todo.map((t, i) => <li key={i}><span className={`ic ${t.cls}`}>{t.ic}</span><div className="grow"><b>{t.t}</b><small>{t.s}</small></div><Link href={t.href} className="btn sm">{t.btn}</Link></li>)}</ul>
+            {!todo.length ? <p className="muted card-pad" style={{ margin: 0 }}>ไม่มีงานค้าง</p> : (
+              <ul className="todo">{todo.map((t, i) => <li key={i}><span className={`ic ${t.cls}`}><LineIcon icon={t.ic} size={18} /></span><div className="grow"><b>{t.t}</b><small>{t.s}</small></div><Link href={t.href} className="btn sm">{t.btn}</Link></li>)}</ul>
             )}
           </section>
           <section className="card card-pad">

@@ -1379,3 +1379,9 @@ body.lb-dragging, body.lb-dragging * { cursor: grabbing !important; user-select:
 .cv-numbers .cv-lic, .cv-features .cv-lic { width: 32px; height: 32px; border-radius: 9px; background: var(--accent-soft); }
 .cv-numbers > div, .cv-features > div { min-width: 0; }
 .cv-features, .cv-numbers { grid-template-columns: repeat(var(--c, 3), minmax(0, 1fr)); }
+
+/* ไอคอนเส้น (แทนอีโมจิ) ในหลังบ้าน */
+.lb-tile span svg, .lb-props-head > span svg { color: var(--accent); }
+.lb-tpl-map svg, .cv-tag svg, .cv-global svg { vertical-align: -2px; }
+.lb-page-tabs button svg, .lb-tpl b svg { vertical-align: -2px; }
+.todo .ic svg { display: block; }

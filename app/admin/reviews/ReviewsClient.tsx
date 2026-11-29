@@ -27,7 +27,7 @@ export function ReviewsClient({ list, ready, filter }: { list: AdminReview[]; re
   return (
     <>
       <div className="page-head"><div><h1>รีวิว</h1><p>รีวิวจากผู้ซื้อจริง · แสดงที่หน้าสินค้า และกล่อง &quot;รีวิวจากผู้ซื้อจริง&quot; ในหน้าจัดร้าน</p></div></div>
-      {!ready && <div className="card card-pad" style={{ color: 'var(--warn)' }}>⚠️ ต้องรัน SQL <code>0042_reviews.sql</code> ใน Supabase ก่อน ลูกค้าถึงจะรีวิวได้</div>}
+      {!ready && <div className="card card-pad" style={{ color: 'var(--warn)' }}>ต้องรัน SQL <code>0042_reviews.sql</code> ใน Supabase ก่อน ลูกค้าถึงจะรีวิวได้</div>}
       <nav className="set-tabs" aria-label="กรองรีวิว">{TABS.map(([k, l]) => <Link key={k} href={`${to('/admin/reviews')}${k ? `?s=${k}` : ''}`} className={filter === k ? 'on' : ''} aria-current={filter === k ? 'page' : undefined}>{l}</Link>)}</nav>
       <section className="card">
         <div className="card-head"><h2>{list.length} รีวิว</h2>{list.length > 0 && <span className="pill accent plain">เฉลี่ย ★ {avg}</span>}</div>
@@ -42,14 +42,14 @@ export function ReviewsClient({ list, ready, filter }: { list: AdminReview[]; re
               {r.body ? <p className="arv-body">{r.body}</p> : <p className="arv-body muted">(ให้ดาวอย่างเดียว)</p>}
               {replying?.id === r.id ? (
                 <div className="arv-reply-ed">
-                  <textarea className="input" rows={2} maxLength={1000} autoFocus value={replying.text} placeholder="เช่น ขอบคุณที่อุดหนุนครับ 🙏" onChange={(e) => setReplying({ id: r.id, text: e.target.value })} />
+                  <textarea className="input" rows={2} maxLength={1000} autoFocus value={replying.text} placeholder="เช่น ขอบคุณที่อุดหนุนครับ" onChange={(e) => setReplying({ id: r.id, text: e.target.value })} />
                   <div className="lb-row"><button type="button" className="btn primary sm" disabled={busy === r.id} onClick={async () => { if (await run(r.id, { action: 'reply', reply: replying.text }, replying.text.trim() ? 'ตอบรีวิวแล้ว ✓' : 'ลบคำตอบแล้ว')) setReplying(null); }}>บันทึกคำตอบ</button>
                     <button type="button" className="btn ghost sm" onClick={() => setReplying(null)}>ยกเลิก</button></div>
                 </div>
-              ) : r.reply && <div className="arv-reply"><b>💬 ร้านตอบ</b> {r.reply}</div>}
+              ) : r.reply && <div className="arv-reply"><b>ร้านตอบ</b> {r.reply}</div>}
               <div className="arv-acts">
-                <button type="button" className="btn sm" onClick={() => setReplying({ id: r.id, text: r.reply })}>💬 {r.reply ? 'แก้คำตอบ' : 'ตอบกลับ'}</button>
-                <button type="button" className="btn sm" disabled={busy === r.id} onClick={() => run(r.id, { action: 'hide', hidden: !r.hidden }, r.hidden ? 'แสดงรีวิวแล้ว' : 'ซ่อนรีวิวจากหน้าร้านแล้ว')}>{r.hidden ? '👁 แสดง' : '🙈 ซ่อน'}</button>
+                <button type="button" className="btn sm" onClick={() => setReplying({ id: r.id, text: r.reply })}>{r.reply ? 'แก้คำตอบ' : 'ตอบกลับ'}</button>
+                <button type="button" className="btn sm" disabled={busy === r.id} onClick={() => run(r.id, { action: 'hide', hidden: !r.hidden }, r.hidden ? 'แสดงรีวิวแล้ว' : 'ซ่อนรีวิวจากหน้าร้านแล้ว')}>{r.hidden ? 'แสดง' : 'ซ่อน'}</button>
                 <button type="button" className="btn ghost sm" disabled={busy === r.id} onClick={async () => { if (await ask('ลบรีวิวนี้?', { text: 'ลูกค้าจะรีวิวรายการนี้ใหม่ได้', ok: 'ลบ', danger: true })) run(r.id, { action: 'delete' }, 'ลบรีวิวแล้ว'); }}>ลบ</button>
               </div>
             </article>))}</div>
