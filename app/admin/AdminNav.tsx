@@ -15,7 +15,7 @@ import css from './nav.module.css';
 import { LATEST_NEWS } from '@/lib/whats-new';
 
 const LOCKS: Record<string, Feature> = { '/otp': 'otp', '/accounting': 'accounting', '/agents': 'agents', '/reports': 'report', '/renewals': 'renewals', '/line-bot': 'line_shop', '/team': 'staff' };
-const PERM_OF: Record<string, string> = { ...Object.fromEntries(PERMS.map((p) => [p.href, p.key])), '/stock': 'products', '/supplier': 'products', '/team': 'customers' };
+const PERM_OF: Record<string, string> = { ...Object.fromEntries(PERMS.map((p) => [p.href, p.key])), '/stock': 'products', '/supplier': 'products', '/team': 'customers', '/import': 'settings' };
 
 /** เมนูหลัก 6 หมวด · แต่ละหมวดมีแท็บย่อย (path, ชื่อ) — หน้าแรกของหมวด = แท็บแรกที่เข้าได้ */
 type Group = { k: string; l: string; i: string; items: [string, string][] };
@@ -25,7 +25,7 @@ const GROUPS: Group[] = [
   { k: 'orders', l: 'ออเดอร์', i: 'orders', items: [['/orders', 'ออเดอร์ทั้งหมด'], ['/reports', 'แจ้งปัญหา'], ['/renewals', 'ต่อเมล'], ['/otp', 'ค้นหา OTP']] },
   { k: 'money', l: 'การเงิน', i: 'payments', items: [['/payments', 'การชำระเงิน'], ['/accounting', 'บัญชี']] },
   { k: 'customers', l: 'ลูกค้า', i: 'customers', items: [['/customers', 'ลูกค้าทั้งหมด'], ['/agents', 'ตัวแทน'], ['/team', 'ทีมงาน']] },
-  { k: 'settings', l: 'ตั้งค่า', i: 'settings', items: [['/settings', 'ตั้งค่าร้าน'], ['/line-bot', 'บอท LINE'], ['/resize', 'ย่อรูป']] },
+  { k: 'settings', l: 'ตั้งค่า', i: 'settings', items: [['/settings', 'ตั้งค่าร้าน'], ['/line-bot', 'บอท LINE'], ['/import', 'ย้ายข้อมูลเดิม'], ['/resize', 'ย่อรูป']] },
 ];
 /** หน้าที่ทุกคนในหลังบ้านใช้ได้ (ไม่ผูกสิทธิ์) */
 const OPEN = new Set(['/resize']);
