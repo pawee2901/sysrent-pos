@@ -1385,3 +1385,9 @@ body.lb-dragging, body.lb-dragging * { cursor: grabbing !important; user-select:
 .lb-tpl-map svg, .cv-tag svg, .cv-global svg { vertical-align: -2px; }
 .lb-page-tabs button svg, .lb-tpl b svg { vertical-align: -2px; }
 .todo .ic svg { display: block; }
+
+/* ตัวจัดกล่องในแท็บหน้าตาร้าน */
+.look-builder { margin-top: 20px; scroll-margin-top: 80px; }
+.look-builder-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin: 0 0 12px; }
+.look-builder-head h2 { margin: 0; font-size: 20px; }
+.look-builder-head .muted { font-size: 13px; }

@@ -369,9 +369,8 @@ export async function Blocks({ blocks: input, c = '', q = '', topbar = true }: {
   }
   /** กล่อง + สไตล์ที่ร้านปรับเอง (สี · ความมน · ขอบ · เงา) */
   function styled(b: Block): React.ReactNode {
-    const out = render(b);
-    const st = out ? blockStyle(b.style) : null;
-    return st ? <div className={st.className} style={st.style as React.CSSProperties}>{out}</div> : out;
+    // หน้าตากล่องตามธีม (สไตล์รายกล่องที่เคยตั้งไว้ไม่ใช้แล้ว)
+    return render(b);
   }
   // ลูกค้ากดหมวด / ค้นหา = หน้าหมวดเต็ม ๆ (หัวหมวด + รูปปก · ปุ่มหมวด · สินค้า) ไม่ดันหน้าแรกที่ร้านออกแบบไว้ลงไปข้างล่าง
   if (term || c) {

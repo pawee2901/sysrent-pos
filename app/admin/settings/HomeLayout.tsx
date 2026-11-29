@@ -568,7 +568,7 @@ export function HomeLayout({ init }: { init: LayoutInit }) {
                         <button type="button" aria-label="ลบ" title="ลบ" onClick={() => remove(i)}><LineIcon icon="🗑" size={16} /></button>
                       </div>
                     )}
-                    <div className="cv-body">{b.type === 'content' ? <div className="cv-content"><b>{sysInfo?.label ?? 'เนื้อหาของหน้า'}</b><small>{sysInfo?.desc ?? 'ส่วนที่ระบบแสดงเอง'}</small></div> : (() => { const st = blockStyle(b.style); return st ? <div className={st.className} style={st.style as React.CSSProperties}><Preview b={b} d={init} /></div> : <Preview b={b} d={init} />; })()}</div>
+                    <div className="cv-body">{b.type === 'content' ? <div className="cv-content"><b>{sysInfo?.label ?? 'เนื้อหาของหน้า'}</b><small>{sysInfo?.desc ?? 'ส่วนที่ระบบแสดงเอง'}</small></div> : <Preview b={b} d={init} />}</div>
                   </div>
                 )];
               })}
@@ -715,7 +715,7 @@ export function HomeLayout({ init }: { init: LayoutInit }) {
                 {b.type === 'quote' && <>{txt('text', 'ข้อความ', { rows: 3, max: 300 })}<div className="field"><span>จัดข้อความ</span><Seg value={b.align ?? 'center'} set={(v) => patch(b.id, { align: v })} opts={[['left', 'ชิดซ้าย (มีเส้นข้าง)'], ['center', 'กึ่งกลาง']]} /></div></>}
                 {ITEM_SPEC[b.type] && renderItems(b)}
                 {b.type === 'space' && <div className="field"><span>ขนาด</span><Seg value={b.size ?? 'm'} set={(v) => patch(b.id, { size: v })} opts={[['s', 'เล็ก'], ['m', 'กลาง'], ['l', 'ใหญ่']]} /></div>}
-                {b.type !== 'space' && b.type !== 'divider' && b.type !== 'content' && styleEditor(b)}
+
                 {b.type === 'content' && <p className="muted lb-note">ส่วนนี้ระบบแสดงเองตามหน้าจริง ลากขึ้น / ลงเพื่อวางกล่องอื่นไว้เหนือหรือใต้เนื้อหา</p>}
                 {page === 'home' && b.type !== 'products' && <div className="field"><span>แสดงที่หน้า</span><Seg value={b.every ?? ''} set={(v) => patch(b.id, { every: v || undefined })} opts={[['', 'หน้าแรก'], ['top', 'ทุกหน้า · บนสุด'], ['bottom', 'ทุกหน้า · ล่างสุด']]} />
                   <small className="faint">ทุกหน้า = ขึ้นทั้งหน้าแรก หน้าหมวด หน้าสินค้า ตะกร้า ประวัติ (เช่น แถบโปรโมชั่น · แถบความมั่นใจ)</small></div>}

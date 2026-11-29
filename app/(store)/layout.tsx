@@ -41,7 +41,8 @@ export default async function StoreLayout({ children }: { children: React.ReactN
   ]);
   const { data: hv } = await db().from('shops').select('hover_fx').eq('id', shop.id).maybeSingle(); // ยังไม่รัน 0059 = ตามธีม
   const hover = hv?.hover_fx && hv.hover_fx !== 'theme' ? hv.hover_fx : undefined;
-  const shape = shapeAttrs(sh?.btn_radius, sh?.box_radius);
+  // ความมนปุ่ม/กล่องตามธีม (ค่าที่เคยตั้งเองไม่ใช้แล้ว)
+  const shape = shapeAttrs(null, null); void sh;
   // หน้าเพิ่มเติมที่ร้านเปิดไว้ในเมนู (ยังไม่รัน 0035 = ไม่มีเมนู)
   const { data: pageRows } = await db().from('shop_pages').select('slug, title').eq('shop_id', shop.id).eq('in_menu', true).order('sort').order('created_at').limit(20);
   const pages = (pageRows ?? []) as { slug: string; title: string }[];

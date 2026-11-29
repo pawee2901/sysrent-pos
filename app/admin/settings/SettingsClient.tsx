@@ -30,7 +30,7 @@ type Look = { facebook_url: string; banner_url: string; banner_link: string; pop
 type Pic = 'banner_url' | 'popup_image' | 'bg_image';
 type Tab = 'shop' | 'look' | 'layout' | 'home' | 'pay' | 'notify' | 'admin';
 const TAB_ICON: Record<Tab, string> = { shop: '🏪', look: '🎨', layout: '🧩', home: '🖼️', pay: '💳', notify: '🔔', admin: '🔐' };
-const TABS: [Tab, string][] = [['shop', 'ข้อมูลร้าน'], ['look', 'หน้าตาร้าน'], ['layout', 'จัดหน้าร้าน'], ['home', 'รูปหน้าแรก · ป๊อปอัป'], ['pay', 'รับเงิน'], ['notify', 'แจ้งเตือน'], ['admin', 'บัญชีหลังบ้าน']];
+const TABS: [Tab, string][] = [['shop', 'ข้อมูลร้าน'], ['look', 'หน้าตาร้าน'], ['home', 'รูปหน้าแรก · ป๊อปอัป'], ['pay', 'รับเงิน'], ['notify', 'แจ้งเตือน'], ['admin', 'บัญชีหลังบ้าน']];
 export type DiscordInit = { ready: boolean; set: boolean; hint: string; events: string[] };
 const BGS: [string, string][] = [['default', 'ตามธีม'], ['plain', 'เรียบ'], ['aurora', 'ออโรร่า'], ['dots', 'จุด'], ['color', 'สีที่เลือก'], ['image', 'รูปของร้าน']];
 /** สีพื้นหลังแนะนำ (อ่อน ตัวหนังสือยังอ่านง่าย) */
@@ -73,7 +73,11 @@ export function SettingsClient({ flow, shape: shapeInit, initial, look: lookInit
   // แท็บที่เปิดอยู่ จำไว้ใน #hash (รีเฟรชแล้วอยู่แท็บเดิม · ส่งลิงก์ตรงไปแท็บได้)
   const [tab, setTab] = useState<Tab>('shop');
   useEffect(() => {
-    const read = () => { const h = window.location.hash.slice(1) as Tab; if (TABS.some(([k]) => k === h)) setTab(h); };
+    const read = () => {
+      const h = window.location.hash.slice(1) as Tab;
+      if ((h as string) === 'layout') { setTab('look'); setTimeout(() => document.getElementById('layout')?.scrollIntoView({ behavior: 'smooth' }), 300); return; }
+      if (TABS.some(([k]) => k === h)) setTab(h);
+    };
     read();
     window.addEventListener('hashchange', read); // ช่องค้นหาที่แถบบน → สลับแท็บได้ทั้งที่อยู่หน้าเดิม
     return () => window.removeEventListener('hashchange', read);
@@ -255,10 +259,6 @@ export function SettingsClient({ flow, shape: shapeInit, initial, look: lookInit
                   </button>
                 ))}</div>
                 <span className="faint" style={{ fontSize: 12 }}>ตามพื้นหลัง = กล่องเป็นสีอ่อนโทนเดียวกับพื้นหลัง · โปร่งแสง = กล่องใสเห็นพื้นหลังลาง ๆ (สวยกับพื้นหลังแบบรูป)</span></div>
-              {!shapeInit.ready && <p style={{ color: 'var(--warn)', margin: 0, fontSize: 13 }}>ต้องรัน SQL <code>0041_shop_radius.sql</code> ใน Supabase ก่อน ถึงจะบันทึกความมนได้</p>}
-              <RadiusField label="ความมนของปุ่ม (ทั้งร้าน)" value={shape.btn} set={(v) => setShape({ ...shape, btn: v })} presets={BTN_R} max={40} />
-              <RadiusField label="ความมนของกล่อง / การ์ด (ทั้งร้าน)" value={shape.box} set={(v) => setShape({ ...shape, box: v })} presets={BOX_R} max={48} />
-              <span className="faint" style={{ fontSize: 12 }}>กล่องที่ตั้ง สไตล์กล่อง ไว้ในหน้าจัดร้าน จะใช้ความมนของกล่องนั้นแทน</span>
             </div></section>
           </>}
 
@@ -281,7 +281,7 @@ export function SettingsClient({ flow, shape: shapeInit, initial, look: lookInit
               <label className="field"><span>ปุ่มในป๊อปอัปไปที่ (ไม่บังคับ)</span><input className="input" value={look.popup_link} maxLength={300} placeholder="/item/... หรือ https://..." onChange={(e) => setLook({ ...look, popup_link: e.target.value })} /></label>
             </div></section>}
           {tab === 'home' && <PromoCards init={promos} />}
-          {tab === 'layout' && <HomeLayout init={layout} />}
+
 
           {tab === 'pay' && <section className="card"><div className="card-head"><h2>รับเงิน</h2><span className={`pill ${payReady ? 'ok' : 'warn'}`}>{payReady ? 'พร้อมใช้' : 'ยังตั้งไม่ครบ'}</span><button type="button" className="btn primary sm" disabled={busy} onClick={() => save()}>บันทึก</button></div>
             <div className="form">
@@ -314,6 +314,10 @@ export function SettingsClient({ flow, shape: shapeInit, initial, look: lookInit
         </section>
         </div>}
       </div>
+      {tab === 'look' && <section id="layout" className="look-builder">
+        <div className="look-builder-head"><h2>จัดกล่องหน้าร้าน</h2><span className="muted">เพิ่ม · แก้ข้อความ · ลากย้ายกล่องได้ตามเดิม · หน้าตากล่องเป็นไปตามธีมที่เลือกอัตโนมัติ</span></div>
+        <HomeLayout init={layout} />
+      </section>}
     </>
   );
 }
