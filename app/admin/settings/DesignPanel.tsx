@@ -9,7 +9,9 @@ export type DesignInit = { ready: boolean; palette: Palette; frame: Frame };
 const FIELDS: [keyof Palette, string, string][] = [
   ['accent', 'สีหลัก', 'ปุ่ม · ราคา · ไฮไลต์'], ['accent2', 'สีคู่ไล่เฉด', 'ใช้ไล่สีกับสีหลัก'],
   ['bg', 'พื้นหลังร้าน', 'สีพื้นทั้งหน้า'], ['surface', 'สีการ์ด / กล่อง', 'พื้นของกล่องและการ์ด'], ['text', 'สีตัวอักษร', 'ข้อความทั่วไป'],
+  ['head', 'สีหัวเว็บ', 'แถบด้านบน (โลโก้ · ค้นหา · เมนู) · ตัวหนังสือปรับสีให้อ่านง่ายเอง'],
 ];
+const noHead = (x: Palette) => { const n = { ...x }; delete n.head; return n; };
 
 /**
  * ออกแบบทั้งร้าน (แบบ Canva): โทนสีสำเร็จรูป + ปรับเองทีละสี · หัวเว็บ · ท้ายเว็บ · เมนูล่างมือถือ
@@ -39,8 +41,8 @@ export function DesignPanel({ init, onLive, onClose }: { init: DesignInit; onLiv
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(88px, 1fr))', gap: 8 }}>
           <button type="button" onClick={() => setPal({})} style={tile(!Object.values(p).some(okHex))}>
             <span style={{ display: 'grid', placeItems: 'center', height: 34, borderRadius: 8, border: '1px dashed var(--line)', fontSize: 11 }}>ตามธีม</span><small>ค่าเดิม</small></button>
-          {PALETTES.map((x) => { const on = JSON.stringify(x.p) === JSON.stringify(p); return (
-            <button key={x.key} type="button" onClick={() => setPal({ ...x.p })} style={tile(on)} title={x.name}>
+          {PALETTES.map((x) => { const on = JSON.stringify(x.p) === JSON.stringify(noHead(p)); return (
+            <button key={x.key} type="button" onClick={() => setPal({ ...x.p, ...(p.head ? { head: p.head } : {}) })} style={tile(on)} title={x.name}>
               <span style={{ display: 'flex', height: 34, borderRadius: 8, overflow: 'hidden', border: '1px solid var(--line)' }}>
                 <i style={{ flex: 2, background: x.p.bg }} /><i style={{ flex: 2, background: x.p.surface }} /><i style={{ flex: 1.4, background: `linear-gradient(135deg, ${x.p.accent}, ${x.p.accent2})` }} /><i style={{ flex: 1, background: x.p.text }} /></span>
               <small>{x.name}</small></button>); })}
@@ -50,7 +52,7 @@ export function DesignPanel({ init, onLive, onClose }: { init: DesignInit; onLiv
         <div style={{ display: 'grid', gap: 6 }}>{FIELDS.map(([k, l, d]) => (
           <label key={k} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '6px 8px', borderRadius: 10, border: '1px solid var(--line)', cursor: 'pointer' }}>
             <input type="color" value={okHex(p[k]) ? p[k] : '#ffffff'} onChange={(e) => setPal({ ...p, [k]: e.target.value.toLowerCase() })} style={{ width: 34, height: 30, border: 0, padding: 0, background: 'none', cursor: 'pointer' }} />
-            <span style={{ flex: 1, display: 'grid' }}><b style={{ fontSize: 13 }}>{l}</b><small className="muted" style={{ fontSize: 11.5 }}>{okHex(p[k]) ? p[k] : 'ตามธีม'} · {d}</small></span>
+            <span style={{ flex: 1, display: 'grid' }}><b style={{ fontSize: 13 }}>{l}</b><small className="muted" style={{ fontSize: 11.5 }}>{okHex(p[k]) ? p[k] : k === 'head' && okHex(p.bg) ? 'ตามสีพื้นหลัง' : 'ตามธีม'} · {d}</small></span>
             {okHex(p[k]) && <button type="button" className="btn ghost sm" onClick={(e) => { e.preventDefault(); const n = { ...p }; delete n[k]; setPal(n); }}>ตามธีม</button>}
           </label>))}</div>
         <small className="faint">ถ้าร้านตั้ง &quot;พื้นหลัง&quot; เป็นรูป / ฉากเทศกาลไว้ จะเห็นรูปนั้นแทนสีพื้น</small></div>

@@ -48,7 +48,7 @@ const hexOpt = z.string().trim().refine((c) => !c || HEX6.test(c), 'สีไม
 /** โทนสีทั้งร้าน + หัวเว็บ / ท้ายเว็บ (0056) */
 const design = z.object({
   action: z.literal('design'),
-  palette: z.object({ accent: hexOpt, accent2: hexOpt, bg: hexOpt, surface: hexOpt, text: hexOpt }),
+  palette: z.object({ accent: hexOpt, accent2: hexOpt, bg: hexOpt, surface: hexOpt, text: hexOpt, head: hexOpt }),
   frame: z.object({ logo: z.enum(['left', 'center']).optional(), search: z.boolean().optional(), footer: z.string().trim().max(300).optional(), footerLinks: z.boolean().optional(), tabbar: z.boolean().optional(), catnav: z.boolean().optional() }),
 });
 const schema = z.discriminatedUnion('action', [

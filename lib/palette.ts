@@ -2,7 +2,7 @@
  * โทนสีทั้งร้าน + หัวเว็บ / ท้ายเว็บ (ตั้งในหน้าจัดหน้าร้าน) — ใช้ได้ทั้งเซิร์ฟเวอร์และหน้าเว็บ
  * palette = ทับตัวแปรสีของธีม (ว่าง = ตามธีม) · frame = หน้าตาหัวเว็บ / ท้ายเว็บ
  */
-export type Palette = { accent?: string; accent2?: string; bg?: string; surface?: string; text?: string };
+export type Palette = { accent?: string; accent2?: string; bg?: string; surface?: string; text?: string; head?: string };
 export type Frame = { logo?: 'left' | 'center'; search?: boolean; footer?: string; footerLinks?: boolean; tabbar?: boolean; catnav?: boolean };
 
 import { inkOn } from '@/lib/colors';
@@ -11,7 +11,7 @@ const HEX = /^#[0-9a-f]{6}$/i;
 export const okHex = (v?: string) => !!v && HEX.test(v);
 
 /** ชุดสีสำเร็จรูป (กดทีเดียวเปลี่ยนทั้งร้าน แล้วค่อยปรับต่อเองได้) */
-export const PALETTES: { key: string; name: string; p: Required<Palette> }[] = [
+export const PALETTES: { key: string; name: string; p: Required<Omit<Palette, 'head'>> }[] = [
   { key: 'sakura', name: 'ชมพูพาสเทล', p: { accent: '#f06292', accent2: '#ba68c8', bg: '#fff5f8', surface: '#ffffff', text: '#3a2433' } },
   { key: 'mint', name: 'มินต์', p: { accent: '#10b981', accent2: '#06b6d4', bg: '#f0fdf8', surface: '#ffffff', text: '#12322a' } },
   { key: 'sky', name: 'ฟ้าใส', p: { accent: '#3b82f6', accent2: '#06b6d4', bg: '#f2f7ff', surface: '#ffffff', text: '#14233d' } },
@@ -45,7 +45,13 @@ export function paletteVars(p: Palette | null | undefined): Record<string, strin
     v['--faint'] = `color-mix(in srgb, ${p.text} 42%, ${okHex(p.surface) ? p.surface : (okHex(p.bg) ? p.bg : '#ffffff')})`;
     v['--line'] = `color-mix(in srgb, ${p.text} 11%, ${okHex(p.surface) ? p.surface : '#ffffff'})`;
   }
+  // หัวเว็บ: สีที่ร้านเลือก · ไม่เลือกแต่ตั้งสีพื้นหลัง = ใช้สีพื้นหลัง (ไม่ให้แถบสีเข้มของธีมค้างอยู่บนร้านโทนสว่าง)
+  const head = headOf(p);
+  if (head) { v['--head-bg'] = head; v['--head-ink'] = inkOn(head); }
   return v;
 }
+
+/** สีหัวเว็บที่ต้องทับธีม (null = หัวเว็บตามธีม) */
+export const headOf = (p: Palette | null | undefined) => (okHex(p?.head) ? p!.head! : okHex(p?.bg) ? p!.bg! : null);
 
 export const hasPalette = (p?: Palette | null) => !!p && Object.values(p).some((x) => okHex(x));

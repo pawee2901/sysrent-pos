@@ -23,7 +23,7 @@ import { TabBar } from './TabBar';
 import { shopContacts } from '@/lib/contacts-server';
 import { CONTACT_KINDS, contactHref } from '@/lib/contacts';
 import { shopDesign } from '@/lib/palette-server';
-import { paletteVars } from '@/lib/palette';
+import { headOf, paletteVars } from '@/lib/palette';
 import { parseLayout } from '@/lib/home-layout';
 import { otpWhere } from '@/lib/otp-link';
 import { mergeCategories, shopCategories } from '@/lib/categories';
@@ -71,7 +71,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
   const bg = (shop.bg_style === 'image' && !shop.bg_image) || (shop.bg_style === 'color' && !shop.bg_color) ? 'default' : shop.bg_style;
   return (
     <CartProvider shop={shop.slug}>
-    <div className="store" data-style={theme} data-card={shop.card_style ?? 'white'} data-fest={fest ?? undefined} data-hover={hover} {...shape.attrs} style={{ ...paletteVars(design.palette), ...shape.vars, ...(bg === 'color' ? { ['--tint' as string]: shop.bg_color } : {}), ...(font ? { ['--font' as string]: fontStack(font.family), ['--font-head' as string]: fontStack(font.family) } : {}) }}>
+    <div className="store" data-style={theme} data-card={shop.card_style ?? 'white'} data-fest={fest ?? undefined} data-hover={hover} data-head={headOf(design.palette) ? '' : undefined} {...shape.attrs} style={{ ...paletteVars(design.palette), ...shape.vars, ...(bg === 'color' ? { ['--tint' as string]: shop.bg_color } : {}), ...(font ? { ['--font' as string]: fontStack(font.family), ['--font-head' as string]: fontStack(font.family) } : {}) }}>
       {font && <link rel="stylesheet" href={fontHref(font.key)} precedence="default" />}
       <PageLoader kind={look?.loader ?? 'none'} logo={shop.logo_url} />
       {!fest && <FloatingFx effect={look?.effect ?? 'none'} />}

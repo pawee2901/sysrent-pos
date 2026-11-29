@@ -1156,3 +1156,10 @@ a.pf-stat:hover { border-color: var(--accent); }
 .rw-link > div { display: flex; gap: 8px; margin-top: 6px; }
 .rw-link .input { flex: 1; min-width: 0; letter-spacing: .08em; font-weight: 700; }
 @media (max-width: 560px) { .rw-choices { grid-template-columns: 1fr; } .rw-link .input { font-size: 16px; } }
+
+/* หัวเว็บสีที่ร้านเลือก (ออกแบบทั้งร้าน → สีหัวเว็บ · ไม่เลือกแต่ตั้งสีพื้นหลัง = ตามสีพื้นหลัง) — ทับสีหัวเว็บของทุกธีม */
+.store[data-head][data-style] .top { background: color-mix(in srgb, var(--head-bg) 92%, transparent); color: var(--head-ink); border-image: none; border-bottom: 1px solid color-mix(in srgb, var(--head-ink) 12%, transparent); }
+.store[data-head][data-style] .top .shop-brand, .store[data-head][data-style] .top .icon-btn { color: var(--head-ink); }
+.store[data-head][data-style] .top .search input { background: var(--surface); color: var(--text); border-color: var(--line); }
+.store[data-head][data-style] .top .page-nav a, .store[data-head][data-style] .top .cat-nav a { color: color-mix(in srgb, var(--head-ink) 78%, transparent); background: color-mix(in srgb, var(--head-ink) 7%, transparent); border-color: transparent; }
+.store[data-head][data-style] .top .page-nav a:hover, .store[data-head][data-style] .top .cat-nav a:hover { color: var(--head-ink); background: color-mix(in srgb, var(--head-ink) 15%, transparent); }
