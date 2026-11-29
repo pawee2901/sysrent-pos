@@ -8,6 +8,7 @@ import { uploadImage } from '@/components/upload';
 import { api, baht } from '@/components/Cart';
 import { ask, notify } from '@/components/dialog';
 import { AppLogo } from '@/components/AppLogo';
+import { LineIcon } from '@/components/LineIcon';
 import { splitLeft, untilMs } from '@/components/HomeBits';
 import { LAYOUT_TEMPLATES, type LayoutTemplate } from '@/lib/layout-templates';
 import { blockStyle, hasStyle, type BlockStyle, BLOCK_INFO, BUILTIN, DEFAULT_LAYOUT, HALF_OK, ITEMS_MAX, ITEM_SPEC, LAYOUT_MAX, PAGES_MAX, PAGE_SLUG, PALETTE, SOCIAL, newBlock, newBlockId, youtubeId, type Block, type BlockItem, type BlockType, type SocialKind, RICH_GRIDS, RICH_KEYS, richStyle, SYS_PAGES, contentBlock, type SysPage } from '@/lib/home-layout';
@@ -152,7 +153,7 @@ function Preview({ b, d }: { b: Block; d: LayoutInit }) {
     case 'features': case 'numbers': case 'badges': {
       const list = (b.items ?? []).filter((x) => x.q);
       if (!list.length) return <Ph>{BLOCK_INFO[b.type].icon} เพิ่มรายการทางขวา</Ph>;
-      return <>{head(b.title)}<div className={`cv-${b.type}`} style={{ ['--c' as string]: b.cols ?? Math.min(4, list.length) } as React.CSSProperties}>{list.map((x, i) => <div key={i}>{x.icon && <span>{x.icon}</span>}<b>{x.q}</b>{x.a && <small>{x.a}</small>}</div>)}</div></>;
+      return <>{head(b.title)}<div className={`cv-${b.type}`} style={{ ['--c' as string]: b.cols ?? Math.min(4, list.length) } as React.CSSProperties}>{list.map((x, i) => <div key={i}>{x.icon && <span className="cv-lic"><LineIcon icon={x.icon} size={b.type === 'badges' ? 14 : 18} /></span>}<b>{x.q}</b>{x.a && <small>{x.a}</small>}</div>)}</div></>;
     }
     case 'steps': { const list = (b.items ?? []).filter((x) => x.q); return <>{head(b.title)}{list.length ? <div className="cv-steps">{list.map((x, i) => <div key={i}><span>{i + 1}</span><div><b>{x.q}</b>{x.a && <small>{x.a}</small>}</div></div>)}</div> : <Ph>🪜 เพิ่มขั้นตอนทางขวา</Ph>}</>; }
     case 'reviews': { const list = (b.items ?? []).filter((x) => x.q || x.a); return <>{head(b.title)}{list.length ? <div className="cv-reviews">{list.map((x, i) => <div key={i}><span className="cv-stars">{'★'.repeat(x.stars ?? 5)}<i>{'★'.repeat(5 - (x.stars ?? 5))}</i></span><p>{x.a}</p><small>— {x.q}</small></div>)}</div> : <Ph>💬 เพิ่มรีวิวทางขวา</Ph>}</>; }

@@ -1,3 +1,4 @@
+import { LineIcon } from '@/components/LineIcon';
 import { to } from '@/lib/routes';
 import { Fragment } from 'react';
 import Link from 'next/link';
@@ -265,7 +266,7 @@ export async function Blocks({ blocks: input, c = '', q = '', topbar = true }: {
       if (!list.length) return null;
       const cls = b.type === 'features' ? 'hb-feats' : b.type === 'numbers' ? 'hb-nums' : 'hb-badges';
       return <section className="hb">{b.title && <div className="sec-head"><h2>{b.title}</h2></div>}<div className={cls} style={{ ['--cols' as string]: b.cols ?? Math.min(4, list.length) } as React.CSSProperties}>{list.map((x, i) => (
-        <div key={i} className={b.type === 'badges' ? '' : 'card'}>{x.icon && <span className="hb-ic">{x.icon}</span>}<b>{x.q}</b>{x.a && <span>{x.a}</span>}</div>))}</div></section>;
+        <div key={i} className={b.type === 'badges' ? '' : 'card'}>{x.icon && <span className="hb-ic"><LineIcon icon={x.icon} size={b.type === 'badges' ? 18 : 22} /></span>}<b>{x.q}</b>{x.a && <span className="hb-sub">{x.a}</span>}</div>))}</div></section>;
     }
     if (b.type === 'steps') {
       const list = (b.items ?? []).filter((x) => x.q);

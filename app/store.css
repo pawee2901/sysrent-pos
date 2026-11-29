@@ -1034,3 +1034,18 @@ a.hb-rich-cell:hover { filter: brightness(1.05); transform: scale(.985); }
 .hb-top10-card b { font-size: 14px; line-height: 1.25; max-width: 100%; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .hb-top10-card small { font-weight: 700; color: var(--accent); }
 @media (max-width: 760px) { .hb-flash { padding: 14px; } .hb-flash-row { grid-auto-columns: 46%; } .hb-flash-time span { min-width: 38px; } .hb-flash-time b { font-size: 17px; } }
+
+/* จุดเด่น · ตัวเลขเด่น · แถบความมั่นใจ: ไอคอนเส้น · คอลัมน์เท่ากัน · จัดกลางแน่นอน (ทุกธีม) */
+.store .hb-feats, .store .hb-nums { grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: 14px; }
+.store .hb-nums > .card { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 6px; padding: 22px 16px; min-width: 0; }
+.store .hb-nums > .card > b { font-size: clamp(24px, 3vw, 32px); line-height: 1.1; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.store .hb-nums .hb-sub, .store .hb-feats .hb-sub { font-size: 13.5px; color: var(--muted); }
+.store .hb-ic { display: inline-grid; place-items: center; line-height: 1; color: var(--accent); }
+.store .hb-nums .hb-ic, .store .hb-feats .hb-ic { width: 44px; height: 44px; border-radius: 12px; background: var(--accent-soft); font-size: 22px; }
+.store .hb-feats > .card { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 22px; min-width: 0; }
+.store .hb-badges .hb-ic { width: auto; height: auto; background: none; font-size: 18px; }
+@media (max-width: 560px) {
+  .store .hb-nums > .card { padding: 16px 10px; }
+  .store .hb-nums .hb-ic, .store .hb-feats .hb-ic { width: 38px; height: 38px; border-radius: 10px; }
+}
+@media (max-width: 560px) { .store .hb-nums[style*="--cols:4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
