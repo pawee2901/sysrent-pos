@@ -21,6 +21,10 @@ export const THEMES: Theme[] = [
   { key: 'tactical', name: 'แทคติคอล', desc: 'เขียวทหาร ลายพราง มุมกรอบเล็ง ตัวหนังสือแบบป้ายสั่งการ', premium: false, accent: 'lime' },
   { key: 'steel', name: 'เหล็กอุตสาหกรรม', desc: 'แผ่นเหล็กขัด หมุดย้ำมุมการ์ด แถบเตือนเหลืองดำ', premium: false, accent: 'blue' },
   { key: 'cyber', name: 'ไซเบอร์ HUD', desc: 'กรมท่าเข้ม กล่องมุมตัดเฉียง เส้นเรืองแสงบาง แบบหน้าจอเกม', premium: false, accent: 'sky' },
+  { key: 'noir', name: 'หรู ดำ-ทอง', desc: 'พื้นดำแสงทอง หัวข้อตัวมีเชิง กรอบทองบาง ปุ่มทองไล่เฉด แบบร้านแบรนด์เนม', premium: false, accent: 'amber' },
+  { key: 'clay', name: 'พาสเทล 3D', desc: 'พาสเทลม่วงชมพู การ์ดหนานุ่มแบบดินน้ำมัน ปุ่มเยลลี่ ชี้แล้วเด้งเอียง', premium: false, accent: 'pink' },
+  { key: 'arcade', name: 'เกมมิ่งนีออน', desc: 'พื้นมืดลายตาราง นีออนฟ้าชมพู มุมตัดเฉียง สินค้าเป็นไอเทมมีระดับ LEGENDARY', premium: false, accent: 'violet' },
+  { key: 'stream', name: 'แอปสตรีมมิ่ง', desc: 'พื้นมืด หน้าแรกแบนเนอร์ใหญ่ สินค้าเป็นโปสเตอร์เลื่อนข้าง แบบแอปดูหนัง', premium: false, accent: 'orange' },
   { key: 'sticker', name: 'สมุดสติกเกอร์', desc: 'กระดาษตาราง ฟอนต์ลายมือ การ์ดเอียงติดเทปกาว ไฮไลต์หัวข้อ', premium: false, accent: 'rose' },
 ];
 

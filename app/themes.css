@@ -754,3 +754,203 @@
 .store.store[data-btnr] :is(.btn, .chip, .btnp):not(.hb-st.st-r *) { border-radius: var(--btn-r); clip-path: none; }
 .store.store[data-boxr] :is(.card, .pcard, .stat, .hero, .banner, .promo, .live, .popup, .hb-image, .hb-notice, .hb-frame, .hb-cat, .hb-coupon, .hb-count,
   .hb-slides, .hb-cta, .hb-badges, .hb-marquee, .hb-spot-img, .hb-quote, .hb-link, .hb-feed, .phone-hero, .phone-grid > div):not(.hb-st.st-r *) { border-radius: var(--box-r); }
+
+/* =========================================================
+   หรู ดำ-ทอง (noir): พื้นดำแสงทอง · หัวข้อตัวมีเชิง · กรอบทองบาง · ปุ่มทองไล่เฉด
+   ========================================================= */
+.store[data-style="noir"] {
+  color-scheme: dark;
+  --accent: #d4af6a; --accent-2: #e8cc8e; --accent-ink: #17130b; --gold: #d4af6a;
+  --bg: #0e0d0b; --surface: #16140f; --surface-2: #1d1a14; --line: rgba(212, 175, 106, .22);
+  --text: #ece6d8; --muted: #b3ac9c; --faint: #827b6c; --ink: #0e0d0b;
+  --accent-soft: rgba(212, 175, 106, .12);
+  --grad: linear-gradient(180deg, #e8cc8e, #c79e52); --glow: 0 10px 30px -12px rgba(212, 175, 106, .55);
+  --radius: 6px; --radius-sm: 4px;
+  --shadow: 0 14px 34px -22px rgba(0, 0, 0, .9); --shadow-lg: 0 30px 60px -30px rgba(212, 175, 106, .4);
+  --font-head: 'Noto Serif Thai', 'IBM Plex Sans Thai', serif;
+}
+.store[data-style="noir"] .shop-bg[data-bg="default"] { background: radial-gradient(70% 45% at 50% 0%, #2a2417, transparent 70%), var(--bg); }
+.store[data-style="noir"] h1, .store[data-style="noir"] h2, .store[data-style="noir"] h3 { font-weight: 600; letter-spacing: 0; }
+.store[data-style="noir"] .top { background: rgba(14, 13, 11, .88); border-bottom: 1px solid var(--line); }
+.store[data-style="noir"] .input { background: var(--surface-2); color: var(--text); }
+.store[data-style="noir"] .btn { border-radius: 3px; letter-spacing: .06em; background: transparent; color: #e9d9b4; border-color: rgba(212, 175, 106, .5); }
+.store[data-style="noir"] .btn:hover { border-color: var(--gold); color: #fff; }
+.store[data-style="noir"] .btn.primary { background: var(--grad); color: var(--accent-ink); border: 0; }
+.store[data-style="noir"] .announce { background: #17140e; color: var(--gold); border-bottom: 1px solid var(--line); letter-spacing: .12em; }
+.store[data-style="noir"] .shop-mark, .store[data-style="noir"] .badge, .store[data-style="noir"] .avatar { background: var(--grad); color: var(--accent-ink); border-radius: 50%; }
+.store[data-style="noir"] .card { background: linear-gradient(180deg, #1a1813, #121110); border-color: var(--line); border-radius: 4px; }
+.store[data-style="noir"] .hero { border-radius: 4px; border: 1px solid var(--line); text-align: center; grid-template-columns: 1fr;
+  background: radial-gradient(60% 80% at 50% 0%, rgba(212, 175, 106, .18), transparent 70%), #12100c; box-shadow: none; }
+.store[data-style="noir"] .hero::after { display: none; }
+.store[data-style="noir"] .hero > div:first-child { justify-items: center; margin: 0 auto; }
+.store[data-style="noir"] .hero h1 { color: #f5eedc; }
+.store[data-style="noir"] .hero h1 em { background: none; color: #e8cc8e; -webkit-text-fill-color: currentColor; }
+.store[data-style="noir"] .hero .pill.accent { background: transparent; color: var(--gold); border: 0; letter-spacing: .4em; font-size: 12px; }
+.store[data-style="noir"] .hero-art { display: none; }
+.store[data-style="noir"] .sec-head h2::after { content: ''; display: block; width: 40px; height: 1px; margin-top: 10px; background: var(--gold); }
+.store[data-style="noir"] .chip { border-radius: 0; background: none; border: 0; border-bottom: 1px solid transparent; color: var(--muted); padding: 0 6px; }
+.store[data-style="noir"] .chip.on { background: none; color: #e8cc8e; border-bottom-color: #e8cc8e; box-shadow: none; }
+.store[data-style="noir"] .pcard { border-radius: 4px; text-align: center; }
+.store[data-style="noir"] .pcard:hover { transform: translateY(-6px); border-color: var(--gold); box-shadow: var(--shadow-lg); }
+.store[data-style="noir"] .pcard-img { border-radius: 2px; background: radial-gradient(circle at 50% 45%, rgba(212, 175, 106, .16), transparent 65%), #0f0e0b; }
+.store[data-style="noir"] .pcard-img .applogo { border-radius: 50%; box-shadow: 0 0 0 1px rgba(212, 175, 106, .5), 0 0 0 6px #0e0d0b, 0 0 0 7px rgba(212, 175, 106, .25); }
+.store[data-style="noir"] .pcard-img .tag { background: var(--grad); color: var(--accent-ink); border-radius: 0; letter-spacing: .08em; }
+.store[data-style="noir"] .pcard-price, .store[data-style="noir"] .stat b { background: none; color: #e8cc8e; -webkit-text-fill-color: currentColor; font-family: var(--font-head); }
+.store[data-style="noir"] .how-n { border-radius: 50%; background: transparent; color: var(--gold); border: 1px solid var(--gold); box-shadow: none; font-family: var(--font-head); }
+.store[data-style="noir"] .tabbar { background: rgba(18, 16, 12, .94); border-color: var(--line); }
+.store[data-style="noir"] .umenu-pop, .store[data-style="noir"] .popup, .store[data-style="noir"] .contact-pop { background: #16140f; }
+
+/* =========================================================
+   พาสเทล 3D (clay): พื้นม่วงชมพูฟ้า · การ์ดหนานุ่มแบบดินน้ำมัน · ปุ่มเยลลี่ · ชี้แล้วเด้งเอียง
+   ========================================================= */
+.store[data-style="clay"] {
+  --bg: #fbf4ff; --surface: #ffffff; --surface-2: #f6effd; --line: #efe4fa;
+  --text: #3b2e5a; --muted: #6d6188; --faint: #9a90b3; --ink: #3b2e5a;
+  --clay: color-mix(in srgb, var(--accent) 22%, #e7daf5);
+  --press: color-mix(in srgb, var(--accent) 78%, #000);
+  --grad: linear-gradient(180deg, color-mix(in srgb, var(--accent) 70%, #fff), var(--accent));
+  --glow: 0 10px 20px -8px color-mix(in srgb, var(--accent) 70%, transparent);
+  --radius: 30px; --radius-sm: 20px;
+  --shadow: 0 8px 0 var(--clay), 0 22px 36px -18px rgba(120, 80, 170, .32); --shadow-lg: 0 14px 0 var(--clay), 0 32px 48px -20px rgba(120, 80, 170, .38);
+  --font-head: 'Mali', 'IBM Plex Sans Thai', sans-serif;
+}
+.store[data-style="clay"] .shop-bg[data-bg="default"] { background: linear-gradient(180deg, #fbf4ff 0%, #fff1f6 55%, #f0f7ff 100%); }
+.store[data-style="clay"] h1, .store[data-style="clay"] h2, .store[data-style="clay"] h3 { font-weight: 700; }
+.store[data-style="clay"] .top { background: rgba(251, 244, 255, .85); border-bottom: 0; }
+.store[data-style="clay"] .btn { border: 0; background: #fff; box-shadow: 0 5px 0 var(--clay); font-family: var(--font-head); font-weight: 700; transition: transform .12s, box-shadow .12s; }
+.store[data-style="clay"] .btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--clay); }
+.store[data-style="clay"] .btn.primary { background: var(--accent); color: var(--accent-ink); box-shadow: inset 0 -5px 0 var(--press), inset 0 3px 0 color-mix(in srgb, var(--accent) 55%, #fff), var(--glow); }
+.store[data-style="clay"] .btn.primary:active { box-shadow: inset 0 -2px 0 var(--press); }
+.store[data-style="clay"] .announce { background: var(--accent); color: var(--accent-ink); font-family: var(--font-head); }
+.store[data-style="clay"] .shop-mark, .store[data-style="clay"] .badge, .store[data-style="clay"] .avatar { background: var(--accent); color: var(--accent-ink); box-shadow: inset 0 -4px 0 var(--press), inset 0 2px 0 color-mix(in srgb, var(--accent) 55%, #fff); }
+.store[data-style="clay"] .card { border: 0; }
+.store[data-style="clay"] .hero { border: 0; color: var(--text); background: #fff; box-shadow: var(--shadow-lg); }
+.store[data-style="clay"] .hero::after { display: none; }
+.store[data-style="clay"] .hero h1 em { background: none; color: var(--accent); -webkit-text-fill-color: currentColor; }
+.store[data-style="clay"] .hero p, .store[data-style="clay"] .hero-ticks { color: var(--muted); }
+.store[data-style="clay"] .hero .pill.accent { background: var(--surface-2); color: var(--accent); box-shadow: 0 4px 0 var(--clay); border: 0; }
+.store[data-style="clay"] .hero-art .applogo { border-radius: 30%; box-shadow: inset 0 -8px 0 rgba(0, 0, 0, .18), inset 0 6px 0 rgba(255, 255, 255, .35), 0 24px 30px -18px rgba(0, 0, 0, .35); }
+.store[data-style="clay"] .chip { border: 0; background: #fff; box-shadow: 0 5px 0 var(--clay); font-family: var(--font-head); font-weight: 700; }
+.store[data-style="clay"] .chip.on { background: var(--accent); color: var(--accent-ink); box-shadow: 0 5px 0 var(--press); }
+.store[data-style="clay"] .pcard { border: 0; transition: transform .25s cubic-bezier(.3, 1.6, .5, 1), box-shadow .25s; }
+.store[data-style="clay"] .pcard:hover { transform: translateY(-8px) rotate(-1deg); box-shadow: var(--shadow-lg); }
+.store[data-style="clay"] .pcard-img { border-radius: 24px; background: color-mix(in srgb, var(--accent) 12%, #fff); }
+.store[data-style="clay"] .pcard-img .applogo { border-radius: 28%; transform: rotate(-6deg); box-shadow: inset 0 -7px 0 rgba(0, 0, 0, .18), inset 0 5px 0 rgba(255, 255, 255, .35); }
+.store[data-style="clay"] .pcard-img .tag { background: #fff; color: var(--accent); box-shadow: 0 3px 0 var(--clay); }
+.store[data-style="clay"] .pcard-price, .store[data-style="clay"] .stat b { background: none; color: var(--accent); -webkit-text-fill-color: currentColor; font-family: var(--font-head); }
+.store[data-style="clay"] .how-n { background: var(--accent); color: var(--accent-ink); box-shadow: inset 0 -4px 0 var(--press); }
+.store[data-style="clay"] .tabbar { border: 0; box-shadow: 0 8px 0 var(--clay), 0 20px 30px -14px rgba(120, 80, 170, .35); }
+
+/* =========================================================
+   เกมมิ่งนีออน (arcade): พื้นมืดลายตาราง · นีออนฟ้า/ชมพู · มุมตัดเฉียง · การ์ดเป็นไอเทมมีระดับ
+   ========================================================= */
+.store[data-style="arcade"] {
+  color-scheme: dark;
+  --bg: #080918; --surface: #10122b; --surface-2: #151838; --line: #24285a;
+  --text: #e6e8ff; --muted: #a9aedb; --faint: #6b70a3; --ink: #080918;
+  --neo: #22d3ee; --neo-2: #e879f9; --gold: #fde047;
+  --accent-soft: color-mix(in srgb, var(--accent) 22%, #10122b);
+  --grad: linear-gradient(135deg, var(--neo), var(--neo-2)); --glow: 0 0 22px rgba(34, 211, 238, .5);
+  --radius: 0px; --radius-sm: 0px;
+  --shadow: 0 12px 28px -18px rgba(0, 0, 0, .9); --shadow-lg: 0 0 24px -4px rgba(232, 121, 249, .45);
+  --font-head: 'Chakra Petch', 'IBM Plex Sans Thai', sans-serif;
+  --cut: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+}
+.store[data-style="arcade"] .shop-bg[data-bg="default"] { background:
+  linear-gradient(rgba(125, 249, 255, .05) 1px, transparent 1px) 0 0 / 44px 44px,
+  linear-gradient(90deg, rgba(125, 249, 255, .05) 1px, transparent 1px) 0 0 / 44px 44px,
+  radial-gradient(50% 40% at 85% 0%, rgba(232, 121, 249, .18), transparent 70%), radial-gradient(50% 40% at 10% 10%, rgba(34, 211, 238, .14), transparent 70%), var(--bg); }
+.store[data-style="arcade"] h1, .store[data-style="arcade"] h2, .store[data-style="arcade"] h3 { letter-spacing: .03em; font-weight: 700; }
+.store[data-style="arcade"] .top { background: rgba(8, 9, 24, .88); border-bottom: 1px solid var(--line); }
+.store[data-style="arcade"] .input { background: var(--surface-2); color: var(--text); border-radius: 0; }
+.store[data-style="arcade"] .btn { border-radius: 0; clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); background: var(--surface-2); color: var(--text); border-color: var(--line); font-family: var(--font-head); letter-spacing: .05em; }
+.store[data-style="arcade"] .btn.primary { background: var(--neo); color: #04121a; border: 0; box-shadow: none; font-weight: 700; }
+.store[data-style="arcade"] .btn.primary:hover { filter: brightness(1.15); }
+.store[data-style="arcade"] .announce { background: var(--grad); color: #080918; font-family: var(--font-head); font-weight: 700; letter-spacing: .1em; }
+.store[data-style="arcade"] .shop-mark, .store[data-style="arcade"] .badge, .store[data-style="arcade"] .avatar { background: var(--grad); color: #080918; border-radius: 0; clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px); }
+.store[data-style="arcade"] .card { border-radius: 0; clip-path: var(--cut); border-color: var(--line); background: linear-gradient(180deg, #151838, #0c0e24); }
+.store[data-style="arcade"] .hero { border-radius: 0; clip-path: polygon(28px 0, 100% 0, 100% calc(100% - 28px), calc(100% - 28px) 100%, 0 100%, 0 28px); border: 0; box-shadow: none;
+  background: linear-gradient(135deg, #1b1240 0%, #0b1f3a 100%); }
+.store[data-style="arcade"] .hero::after { display: none; }
+.store[data-style="arcade"] .hero .pill.accent { background: transparent; color: var(--neo); border: 0; border-radius: 0; font-family: var(--font-head); letter-spacing: .3em; }
+.store[data-style="arcade"] .hero .pill.accent::before { content: '// '; }
+.store[data-style="arcade"] .hero h1 em { background: none; color: var(--neo-2); -webkit-text-fill-color: currentColor; text-shadow: 0 0 24px rgba(232, 121, 249, .7); }
+.store[data-style="arcade"] .hero-art .applogo { border-radius: 0; clip-path: var(--cut); animation: none; }
+.store[data-style="arcade"] .sec-head h2 { text-transform: uppercase; }
+.store[data-style="arcade"] .chip { border-radius: 0; clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); background: var(--surface-2); color: var(--muted); border: 0; font-family: var(--font-head); }
+.store[data-style="arcade"] .chip.on { background: var(--neo-2); color: #1a0620; box-shadow: none; }
+/* การ์ดสินค้า = ไอเทม: อันดับ 1 LEGENDARY (ทอง) · 2–3 EPIC (ชมพู) · ที่เหลือ RARE (ฟ้า) */
+.store[data-style="arcade"] .pcard { --tier: var(--neo); border-radius: 0; clip-path: var(--cut); border: 0; gap: 0; background: linear-gradient(160deg, var(--tier), #141633 45%) border-box; padding: 2px; }
+.store[data-style="arcade"] .grid > .pcard:nth-child(1) { --tier: var(--gold); }
+.store[data-style="arcade"] .grid > .pcard:nth-child(2), .store[data-style="arcade"] .grid > .pcard:nth-child(3) { --tier: var(--neo-2); }
+.store[data-style="arcade"] .pcard > * { background: #10122b; }
+.store[data-style="arcade"] .pcard-img { border-radius: 0; clip-path: polygon(12px 0, 100% 0, 100% 100%, 0 100%, 0 12px); position: relative; background: radial-gradient(circle at 50% 60%, color-mix(in srgb, var(--tier) 28%, transparent), transparent 65%), #0c0e24; }
+.store[data-style="arcade"] .pcard-img::before { content: 'RARE'; position: absolute; left: 12px; top: 10px; z-index: 2; font: 700 11px/1 var(--font-head); letter-spacing: .2em; color: var(--tier); }
+.store[data-style="arcade"] .grid > .pcard:nth-child(1) .pcard-img::before { content: 'LEGENDARY'; }
+.store[data-style="arcade"] .grid > .pcard:nth-child(2) .pcard-img::before, .store[data-style="arcade"] .grid > .pcard:nth-child(3) .pcard-img::before { content: 'EPIC'; }
+.store[data-style="arcade"] .pcard:hover { transform: translateY(-6px) scale(1.02); filter: drop-shadow(0 0 16px color-mix(in srgb, var(--tier) 60%, transparent)); box-shadow: none; }
+.store[data-style="arcade"] .pcard-img .applogo { border-radius: 0; clip-path: var(--cut); }
+.store[data-style="arcade"] .pcard-img .tag { background: var(--tier); color: #080918; border-radius: 0; }
+.store[data-style="arcade"] .pcard-price, .store[data-style="arcade"] .stat b { background: none; color: var(--gold); -webkit-text-fill-color: currentColor; font-family: var(--font-head); }
+.store[data-style="arcade"] .how-n { border-radius: 0; background: var(--grad); color: #080918; box-shadow: none; }
+.store[data-style="arcade"] .tabbar { background: rgba(16, 18, 43, .95); border-color: var(--line); border-radius: 0; }
+.store[data-style="arcade"] .banner, .store[data-style="arcade"] .popup, .store[data-style="arcade"] .live, .store[data-style="arcade"] .umenu-pop, .store[data-style="arcade"] .contact-pop { border-radius: 0; }
+
+/* =========================================================
+   แอปสตรีมมิ่ง (stream): พื้นมืด · หน้าแรกแบนเนอร์ใหญ่ · สินค้าหน้าแรกเป็นโปสเตอร์เลื่อนข้าง
+   ========================================================= */
+.store[data-style="stream"] {
+  color-scheme: dark;
+  --bg: #0b0b10; --surface: #15151c; --surface-2: #1d1d26; --line: #26262f;
+  --text: #f2f2f5; --muted: #b9b9c6; --faint: #7d7d8c; --ink: #0b0b10;
+  --accent-soft: color-mix(in srgb, var(--accent) 18%, #15151c);
+  --grad: linear-gradient(var(--accent), var(--accent)); --glow: 0 14px 30px -12px color-mix(in srgb, var(--accent) 60%, transparent);
+  --radius: 12px; --radius-sm: 8px;
+  --shadow: 0 14px 30px -20px rgba(0, 0, 0, .9); --shadow-lg: 0 30px 50px -24px rgba(0, 0, 0, .95);
+  --font-head: 'Kanit', 'IBM Plex Sans Thai', sans-serif;
+}
+.store[data-style="stream"] .shop-bg[data-bg="default"] { background: radial-gradient(55% 45% at 85% 0%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%), var(--bg); }
+.store[data-style="stream"] h1, .store[data-style="stream"] h2, .store[data-style="stream"] h3 { font-weight: 700; letter-spacing: 0; }
+.store[data-style="stream"] .top { background: linear-gradient(180deg, rgba(11, 11, 16, .95), rgba(11, 11, 16, .75)); border-bottom: 0; }
+.store[data-style="stream"] .input { background: var(--surface-2); color: var(--text); border-color: transparent; }
+.store[data-style="stream"] .btn { border-radius: 8px; background: rgba(255, 255, 255, .12); color: #fff; border: 0; font-family: var(--font-head); font-weight: 600; }
+.store[data-style="stream"] .btn:hover { background: rgba(255, 255, 255, .2); }
+.store[data-style="stream"] .btn.primary { background: #fff; color: #0b0b10; box-shadow: none; }
+.store[data-style="stream"] .btn.primary:hover { background: #e6e6ea; }
+.store[data-style="stream"] .announce { background: var(--accent); color: var(--accent-ink); font-family: var(--font-head); }
+.store[data-style="stream"] .shop-mark, .store[data-style="stream"] .badge, .store[data-style="stream"] .avatar { background: var(--accent); color: var(--accent-ink); border-radius: 6px; }
+.store[data-style="stream"] .card { border: 0; background: var(--surface); }
+/* แบนเนอร์ใหญ่: ตัวหนังสือชิดซ้าย · ไล่มืดจากซ้าย · รูปแอปใหญ่ด้านขวา */
+.store[data-style="stream"] .hero { border-radius: 14px; border: 0; min-height: 420px; padding: 64px 56px; box-shadow: none;
+  background: linear-gradient(90deg, #0b0b10 30%, rgba(11, 11, 16, .35) 75%), radial-gradient(60% 90% at 80% 40%, color-mix(in srgb, var(--accent) 45%, #1a0a05), #0b0b10 75%); }
+.store[data-style="stream"] .hero::after { display: none; }
+.store[data-style="stream"] .hero h1 { font-weight: 800; font-size: clamp(36px, 5.4vw, 66px); line-height: 1.02; }
+.store[data-style="stream"] .hero h1 em { background: none; color: var(--accent); -webkit-text-fill-color: currentColor; }
+.store[data-style="stream"] .hero .pill.accent { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 4px; font-family: var(--font-head); }
+.store[data-style="stream"] .hero .btn { height: 52px; padding: 0 28px; font-size: 16px; }
+.store[data-style="stream"] .hero-art .applogo { border-radius: 22%; box-shadow: 0 40px 80px -30px color-mix(in srgb, var(--accent) 70%, transparent); }
+.store[data-style="stream"] .sec-head h2 { font-size: 24px; }
+.store[data-style="stream"] .chip { border-radius: 999px; background: transparent; border: 1px solid #3a3a46; color: var(--muted); }
+.store[data-style="stream"] .chip.on { background: #fff; color: #0b0b10; border-color: #fff; box-shadow: none; }
+.store[data-style="stream"] .pcard { border: 0; background: transparent; padding: 0; box-shadow: none; border-radius: 12px; }
+.store[data-style="stream"] .pcard:hover { transform: scale(1.06); box-shadow: none; z-index: 2; }
+.store[data-style="stream"] .pcard-img { border-radius: 12px; aspect-ratio: 2 / 3; height: auto; background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 35%, #1a1a22), #0b0b10 120%); }
+.store[data-style="stream"] .pcard-img .tag { background: var(--accent); color: var(--accent-ink); border-radius: 4px; }
+.store[data-style="stream"] .pcard-price, .store[data-style="stream"] .stat b { background: none; color: var(--accent); -webkit-text-fill-color: currentColor; font-family: var(--font-head); }
+/* หน้าแรก: สินค้าทั้งหมดเรียงเป็นแถวโปสเตอร์ เลื่อนซ้ายขวา (หน้าหมวดยังเป็นตารางปกติ) */
+.store[data-style="stream"] #cat > .grid { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x proximity; padding: 6px 2px 18px; scrollbar-width: none; }
+.store[data-style="stream"] #cat > .grid::-webkit-scrollbar { display: none; }
+.store[data-style="stream"] #cat > .grid > .pcard { flex: 0 0 clamp(150px, 17vw, 200px); scroll-snap-align: start; }
+.store[data-style="stream"] .how-n { border-radius: 8px; background: var(--accent); color: var(--accent-ink); box-shadow: none; }
+.store[data-style="stream"] .tabbar { background: rgba(21, 21, 28, .95); border-color: var(--line); }
+@media (max-width: 760px) { .store[data-style="stream"] .hero { min-height: 0; padding: 32px 22px; } }
+
+/* ตัวอย่างย่อในหน้าตั้งค่า (4 ธีมใหม่) */
+.store[data-style="noir"].theme-mini { background: #0e0d0b; }
+.store[data-style="noir"].theme-mini .tm-hero { background: radial-gradient(80% 90% at 50% 0%, rgba(212, 175, 106, .25), transparent 70%), #12100c; border: 1px solid rgba(212, 175, 106, .35); border-radius: 3px; color: #e8cc8e; justify-items: center; }
+.store[data-style="clay"].theme-mini { background: linear-gradient(180deg, #fbf4ff, #fff1f6); }
+.store[data-style="clay"].theme-mini .tm-hero { background: #fff; color: #3b2e5a; box-shadow: 0 5px 0 #e7daf5; }
+.store[data-style="arcade"].theme-mini { background: #080918; }
+.store[data-style="arcade"].theme-mini .tm-hero { background: linear-gradient(135deg, #1b1240, #0b1f3a); clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); color: #e879f9; }
+.store[data-style="stream"].theme-mini { background: #0b0b10; }
+.store[data-style="stream"].theme-mini .tm-hero { background: linear-gradient(90deg, #0b0b10 30%, rgba(11, 11, 16, .3)), radial-gradient(70% 100% at 85% 40%, color-mix(in srgb, var(--accent) 55%, #1a0a05), #0b0b10); color: #fff; }
