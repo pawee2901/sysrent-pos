@@ -67,15 +67,9 @@ export function UserMenu({ username, contact, balance, isAdmin, isAgent = false,
             <div><b>{username}</b><small>{contact || `@${username}`}</small>{isAgent && <span className="pill ok umenu-agent">ตัวแทน · เห็นราคาส่ง</span>}</div>
           </div>
           <Link role="menuitem" href={to('/my')}><Icon name="user" />โปรไฟล์ของฉัน</Link>
-          <Link role="menuitem" href={to('/wallet')}><Icon name="wallet" />กระเป๋าเงิน<b className="umenu-amt">{balance}</b></Link>
           <Link role="menuitem" href={to('/orders')}><Icon name="receipt" />ประวัติการซื้อ · ดูรหัส</Link>
-          <Link role="menuitem" href={`${to('/orders')}#app`}><LineIcon icon="📲" size={18} />ดาวน์โหลดแอป · แจ้งเตือน</Link>
-          <Link role="menuitem" href={to('/cart')}><Icon name="bag" />ตะกร้าสินค้า</Link>
-          {otpOn && <Link role="menuitem" href={to('/otp')}><Icon name="lock" />ค้นหา OTP</Link>}
+          <Link role="menuitem" href={to('/renew')}><LineIcon icon="🔁" size={18} />ต่อเมล</Link>
           {mailOn && <button type="button" role="menuitem" onClick={editMail}><Icon name="mail" />{mail ? 'เปลี่ยนอีเมลแจ้งเตือน' : 'เพิ่มอีเมลแจ้งเตือน'}</button>}
-          <button type="button" role="menuitem" disabled={upBusy} onClick={() => pic.current?.click()}><LineIcon icon="📷" size={18} />{avatar ? 'เปลี่ยนรูปโปรไฟล์' : 'ตั้งรูปโปรไฟล์'}</button>
-          {avatar && <button type="button" role="menuitem" onClick={removeAvatar}><LineIcon icon="🗑️" size={18} />เอารูปโปรไฟล์ออก</button>}
-          <Link role="menuitem" href={to('/my/password')}><Icon name="lock" />{username.startsWith('guest_') ? 'ตั้งบัญชีของฉัน (ชื่อ + รหัส)' : 'ตั้งรหัสผ่าน'}</Link>
           {isAdmin && <a role="menuitem" href={to('/admin')}><Icon name="shield" />หลังบ้านร้าน</a>}
           <hr />
           <button type="button" role="menuitem" className="umenu-out" onClick={async () => { await api('/api/auth/logout'); window.location.href = '/'; }}>

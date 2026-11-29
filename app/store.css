@@ -1128,3 +1128,31 @@ a.pf-stat:hover { border-color: var(--accent); }
 .store :is(.perk i, .coupon-ic, .pay-ic, .rd-topic i, .app-install-ic, .hb-flash-ic, .rv-empty > span, .pf-links a > span) { color: var(--accent); }
 .store .dlv-label i { color: var(--muted); }
 .store .umenu svg { color: var(--muted); }
+
+/* ---------- ต่อเมล (ลูกค้า · /renew) ---------- */
+.rw { max-width: 760px; margin: 0 auto; }
+.rw-list { display: grid; gap: 14px; }
+.rw-empty { padding: 22px; text-align: center; display: grid; gap: 4px; }
+.rw-empty p { margin: 0; font-size: 14px; }
+.rw-card { position: relative; padding: 18px; display: grid; gap: 12px; }
+.rw-card::before { content: ''; position: absolute; left: 0; top: 16px; bottom: 16px; width: 4px; border-radius: 0 4px 4px 0; background: var(--ok); }
+.rw-card.t-warn::before { background: var(--warn); } .rw-card.t-bad::before { background: var(--bad); }
+.rw-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.rw-top > div { min-width: 0; display: grid; gap: 2px; }
+.rw-top b { font-size: 16px; overflow-wrap: anywhere; }
+.rw-top small { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.rw-top .pill { flex: none; }
+.rw-info { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); }
+.rw-info dt { font-size: 12px; color: var(--muted); }
+.rw-info dd { margin: 0; font-weight: 700; }
+.rw-fee { margin: 0; font-size: 13.5px; font-weight: 600; color: var(--bad); }
+.rw-choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.rw-choices button { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--surface); font: inherit; color: var(--text); cursor: pointer; text-align: left; }
+.rw-choices button span { display: grid; font-weight: 600; font-size: 14px; }
+.rw-choices button small { font-weight: 400; font-size: 12px; color: var(--muted); }
+.rw-choices button b { font-family: var(--font-head); color: var(--accent); }
+.rw-choices button.on { border-color: var(--accent); background: var(--accent-soft); }
+.rw-link { padding: 18px; display: grid; gap: 6px; }
+.rw-link > div { display: flex; gap: 8px; margin-top: 6px; }
+.rw-link .input { flex: 1; min-width: 0; letter-spacing: .08em; font-weight: 700; }
+@media (max-width: 560px) { .rw-choices { grid-template-columns: 1fr; } .rw-link .input { font-size: 16px; } }

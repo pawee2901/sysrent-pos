@@ -12,7 +12,8 @@
     "/terms": "/rules",
     "/otp": "/code",
     "/page": "/s",
-    "/otp-web": "/getotp"
+    "/otp-web": "/getotp",
+    "/renew": "/extend"
   },
   "admin": {
     "/accounting": "/ledger",
