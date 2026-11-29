@@ -343,8 +343,8 @@ export async function Blocks({ blocks: input, c = '', q = '', topbar = true }: {
     return (<>
       {bar}
       <section className="catpage" id="cat">
+        {img && <div className="catpage-cover"><img src={img} alt={c} /></div>}
         <div className={`catpage-head${img ? ' has-img' : ''}`}>
-          {img && <img className="catpage-bg" src={img} alt="" />}
           <nav className="catpage-crumb" aria-label="ตำแหน่ง"><Link href="/">หน้าแรก</Link><span aria-hidden>›</span><span>{c || 'ค้นหา'}</span></nav>
           <div className="catpage-title">
             {!img && lead && <span className="catpage-ic"><AppLogo image={lead.image} template={lead.template} name={lead.name} /></span>}
