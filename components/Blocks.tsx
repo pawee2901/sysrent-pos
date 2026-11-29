@@ -9,7 +9,7 @@ import { loadProducts, type Product } from '@/lib/catalog';
 import { db } from '@/lib/db';
 import { AppLogo } from '@/components/AppLogo';
 import { HALF_OK, SOCIAL, blockStyle, youtubeId, type Block, richStyle } from '@/lib/home-layout';
-import { CouponBox, Countdown, Slider } from '@/components/HomeBits';
+import { CouponBox, Countdown, FlashTimer, Slider } from '@/components/HomeBits';
 import { shopContacts } from '@/lib/contacts-server';
 import { latestReviews } from '@/lib/reviews';
 import { CONTACT_KINDS, contactHref } from '@/lib/contacts';
@@ -176,6 +176,44 @@ export async function Blocks({ blocks: input, c = '', q = '', topbar = true }: {
         ? <div className="card hb-plist">{list.map((p) => <Link key={p.id} href={to(`/p/${p.id}`)}><AppLogo image={p.image} template={p.template} name={p.name} /><span>{p.name}<small>{p.left === null ? 'พร้อมส่ง' : p.left ? `เหลือ ${p.left}` : 'หมด'}</small></span><b>{p.from !== null ? baht(p.from) : ''}</b></Link>)}</div>
         : <div className={b.variant === 'scroll' ? 'hb-scroll' : 'grid'}>{list.map((p) => <Card key={p.id} p={p} />)}</div>;
       return <section className="hb">{b.title && <div className="sec-head"><h2>{b.title}</h2></div>}{body}</section>;
+    }
+    if (b.type === 'flashsale') {
+      // หมดเวลาแล้ว = ซ่อนทั้งกล่อง
+      if (!b.until || !(new Date(`${b.until}:00+07:00`).getTime() > Date.now())) return null; // ไฟล์นี้เป็นฝั่งเซิร์ฟเวอร์ (untilMs อยู่ในไฟล์ client)
+      const list = pickOf(b);
+      if (!list.length) return null;
+      return (
+        <section className="hb hb-flash">
+          <div className="hb-flash-head"><h2><span aria-hidden>⚡</span>{b.title || 'FLASH SALE'}</h2><FlashTimer until={b.until} /></div>
+          <div className="hb-flash-row">{list.map((p) => {
+            const was = Math.max(0, ...p.options.map((o) => o.compareAt ?? 0));
+            const off = was > (p.from ?? 0) && p.from ? Math.round((1 - p.from / was) * 100) : 0;
+            const total = p.left === null ? 0 : p.sold + p.left;
+            const pct = total ? Math.min(100, Math.round((p.sold / total) * 100)) : Math.min(95, 30 + p.sold);
+            return (
+              <Link key={p.id} href={to(`/p/${p.id}`)} className="card hb-flash-card">
+                {off > 0 && <em className="hb-flash-off">-{off}%</em>}
+                <div className="hb-flash-img"><AppLogo image={p.image} template={p.template} name={p.name} size="xl" /></div>
+                <b className="hb-flash-name">{p.name}</b>
+                <div className="hb-flash-price">{p.from !== null && <b>{p.options.length > 1 && <small>เริ่ม </small>}{baht(p.from)}</b>}{was > (p.from ?? 0) && <s>{baht(was)}</s>}</div>
+                <div className="hb-flash-bar" aria-label={`ขายแล้ว ${p.sold}`}><i style={{ width: `${pct}%` }} /><span>{p.inStock ? `ขายแล้ว ${p.sold.toLocaleString('th-TH')}` : 'หมดแล้ว'}</span></div>
+              </Link>);
+          })}</div>
+        </section>);
+    }
+    if (b.type === 'top10') {
+      const list = [...products].filter((p) => p.sold > 0).sort((a, z) => z.sold - a.sold).slice(0, Math.min(10, Math.max(3, b.limit ?? 10)));
+      if (!list.length) return null;
+      return (
+        <section className="hb hb-top10">
+          {b.title && <div className="sec-head"><h2>{b.title}</h2></div>}
+          <div className="hb-top10-row">{list.map((p, i) => (
+            <Link key={p.id} href={to(`/p/${p.id}`)} className="hb-top10-item" aria-label={`อันดับ ${i + 1} ${p.name}`}>
+              <span className="hb-top10-n" aria-hidden>{i + 1}</span>
+              <span className="card hb-top10-card"><AppLogo image={p.image} template={p.template} name={p.name} size="xl" />
+                <b>{p.name}</b>{p.from !== null && <small>{baht(p.from)}</small>}</span>
+            </Link>))}</div>
+        </section>);
     }
     if (b.type === 'text') return b.title || b.text ? <section className={`card hb hb-text${b.align === 'center' ? ' center' : ''}`}>{b.title && <h2>{b.title}</h2>}{b.text && <p>{b.text}</p>}</section> : null;
     if (b.type === 'richmenu') {

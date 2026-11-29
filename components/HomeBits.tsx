@@ -65,3 +65,21 @@ export function Countdown({ title, until, tone = 'dark', label, link }: { title?
     </div>
   );
 }
+
+/** FLASH SALE: นับถอยหลัง ชม. : นาที : วิ (เกิน 1 วัน = มีวันด้วย) · หมดเวลา = รีเฟรชหน้าให้กล่องหายไป */
+export function FlashTimer({ until }: { until: string }) {
+  const end = untilMs(until);
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => { setNow(Date.now()); const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
+  if (!Number.isFinite(end)) return null;
+  const left = now === null ? null : Math.max(0, end - now);
+  const [d, h, m, s] = splitLeft(left ?? 0);
+  const box = (v: number | null, u: string) => <span><b className="num">{v === null ? '--' : String(v).padStart(2, '0')}</b><small>{u}</small></span>;
+  return (
+    <div className="hb-flash-time" aria-label="เหลือเวลา">
+      <small>จบใน</small>
+      {left !== null && d > 0 && box(d, 'วัน')}
+      {box(left === null ? null : h, 'ชม.')}{box(left === null ? null : m, 'นาที')}{box(left === null ? null : s, 'วิ')}
+    </div>
+  );
+}

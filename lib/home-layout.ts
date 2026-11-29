@@ -5,7 +5,7 @@
 
 export type BlockType =
   | 'hero' | 'promos' | 'live' | 'stats' | 'products' | 'how'
-  | 'featured' | 'cats' | 'text' | 'image' | 'gallery' | 'imgtext' | 'notice' | 'button' | 'contact' | 'faq'
+  | 'featured' | 'flashsale' | 'top10' | 'cats' | 'text' | 'image' | 'gallery' | 'imgtext' | 'notice' | 'button' | 'contact' | 'faq'
   | 'coupon' | 'countdown' | 'video' | 'divider' | 'space'
   | 'heading' | 'slider' | 'cta' | 'features' | 'steps' | 'reviews' | 'pricelist' | 'numbers' | 'marquee' | 'logos' | 'social' | 'spotlight' | 'quote' | 'linkcards' | 'badges' | 'realreviews' | 'richmenu' | 'catrows' | 'content';
 /** รายการย่อยในกล่อง (รูปในแกลเลอรี · คำถามในถาม-ตอบ) */
@@ -116,6 +116,8 @@ export const BLOCK_INFO: Record<BlockType, { icon: string; label: string; desc: 
   products: { icon: '🛍️', label: 'สินค้าทั้งหมด', desc: 'สินค้าทุกชิ้น + ปุ่มหมวด' },
   how: { icon: '🧭', label: 'ซื้อง่าย 3 ขั้นตอน', desc: 'อธิบายวิธีซื้อ' },
   featured: { icon: '⭐', label: 'สินค้าแนะนำ', desc: 'ขายดี / ตามหมวด / เลือกเอง' },
+  flashsale: { icon: '⚡', label: 'FLASH SALE', desc: 'นับถอยหลัง + สินค้าลดราคา ขีดฆ่าราคาเดิม' },
+  top10: { icon: '🏆', label: 'Top 10 ขายดี', desc: 'อันดับขายดีจริง เลขใหญ่ เลื่อนข้าง' },
   cats: { icon: '🗂️', label: 'ปุ่มหมวดสินค้า', desc: 'ไอคอนหมวด กดแล้วไปที่หมวดนั้น' },
   text: { icon: '📝', label: 'ข้อความ', desc: 'หัวข้อ + ข้อความ' },
   image: { icon: '🖼️', label: 'รูปภาพ', desc: 'รูปเดี่ยว ใส่ลิงก์ได้' },
@@ -170,7 +172,7 @@ export const ITEM_SPEC: Partial<Record<BlockType, { fields: ItemField[]; q?: str
 
 /** หมวดในแถบเลือกกล่อง (หน้าจัดหน้าแรก) */
 export const PALETTE: [string, BlockType[]][] = [
-  ['สินค้า', ['catrows', 'featured', 'spotlight', 'cats', 'pricelist', 'products']],
+  ['สินค้า', ['catrows', 'featured', 'flashsale', 'top10', 'spotlight', 'cats', 'pricelist', 'products']],
   ['รูป · วิดีโอ', ['image', 'slider', 'gallery', 'imgtext', 'cta', 'video', 'logos', 'hero', 'promos']],
   ['ข้อความ', ['heading', 'text', 'notice', 'marquee', 'quote', 'faq', 'steps']],
   ['ความน่าเชื่อถือ', ['realreviews', 'reviews', 'features', 'numbers', 'badges']],
@@ -189,6 +191,8 @@ export function newBlock(type: BlockType): Block {
   const base: Block = { id, type, on: true };
   switch (type) {
     case 'featured': return { ...base, title: 'สินค้าแนะนำ', pick: 'best', limit: 4 };
+    case 'flashsale': return { ...base, title: 'FLASH SALE', pick: 'best', limit: 4, until: new Date(Date.now() + 7 * 3_600_000 + 86_400_000).toISOString().slice(0, 16) };
+    case 'top10': return { ...base, title: 'Top 10 ขายดีวันนี้', limit: 10 };
     case 'cats': return { ...base, title: 'เลือกตามหมวด' };
     case 'text': return { ...base, title: 'เกี่ยวกับร้าน', text: 'ร้านเปิดทุกวัน ส่งไว รับประกันตลอดอายุการใช้งาน', align: 'left' };
     case 'gallery': return { ...base, items: [], cols: 3 };

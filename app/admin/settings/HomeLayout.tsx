@@ -32,7 +32,7 @@ type Drag = { kind: 'new'; type: BlockType } | { kind: 'move'; id: string };
 /** สีแนะนำในสไตล์กล่อง */
 const SWATCHES = ['#ffffff', '#f8fafc', '#111827', '#0f172a', '#14532d', '#1e3a8a', '#7c3aed', '#db2777', '#dc2626', '#ea580c', '#f59e0b', '#16a34a', '#0ea5e9', '#fdf2f8', '#ecfdf5', '#fef3c7'];
 /** กล่องที่มีช่อง "หัวข้อ" */
-const TITLED: BlockType[] = ['realreviews', 'featured', 'cats', 'text', 'video', 'imgtext', 'contact', 'faq', 'coupon', 'countdown', 'heading', 'cta', 'features', 'steps', 'reviews', 'pricelist', 'numbers', 'logos', 'social', 'spotlight', 'quote', 'linkcards'];
+const TITLED: BlockType[] = ['realreviews', 'featured', 'flashsale', 'top10', 'cats', 'text', 'video', 'imgtext', 'contact', 'faq', 'coupon', 'countdown', 'heading', 'cta', 'features', 'steps', 'reviews', 'pricelist', 'numbers', 'logos', 'social', 'spotlight', 'quote', 'linkcards'];
 const TONES: [NonNullable<Block['tone']>, string][] = [['accent', 'สีร้าน'], ['dark', 'ดำ'], ['ok', 'เขียว'], ['warn', 'ส้ม'], ['info', 'ฟ้า']];
 
 /** ปุ่มเลือกแบบแถว (segmented) */
@@ -85,6 +85,24 @@ function Preview({ b, d }: { b: Block; d: LayoutInit }) {
       return <>{head(b.title)}{b.variant === 'list' && list.length ? <div className="cv-plist">{list.map((p) => <div key={p.id}><AppLogo image={p.image} template={p.template} name={p.name} /><span>{p.name}</span><b>{p.from !== null ? baht(p.from) : ''}</b></div>)}</div>
         : b.variant === 'scroll' && list.length ? <div className="cv-hscroll">{list.map((p) => <div key={p.id} className="cv-pcard"><AppLogo image={p.image} template={p.template} name={p.name} /><b>{p.name}</b>{p.from !== null && <span>{baht(p.from)}</span>}</div>)}</div>
         : <Cards list={list} />}</>;
+    }
+    case 'flashsale': {
+      const list = pickProducts(b, d.products);
+      const ms = untilMs(b.until) - Date.now(), t = splitLeft(Math.max(0, ms));
+      return <div style={{ borderRadius: 14, padding: 10, background: 'linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 60%, #ff8a00))', color: '#fff', display: 'grid', gap: 8 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}><b style={{ fontSize: 14 }}>⚡ {b.title || 'FLASH SALE'}</b>
+          {ms > 0 ? <span style={{ display: 'flex', gap: 3 }}>{[t[1] + t[0] * 24, t[2], t[3]].map((v, i) => <b key={i} style={{ background: '#111', borderRadius: 5, padding: '2px 5px', fontSize: 11 }}>{String(v).padStart(2, '0')}</b>)}</span> : <small>หมดเวลาแล้ว · หน้าร้านจะซ่อนกล่องนี้</small>}</div>
+        {list.length ? <div style={{ display: 'flex', gap: 6, overflow: 'hidden' }}>{list.map((p) => <div key={p.id} style={{ flex: '0 0 30%', background: '#fff', color: '#222', borderRadius: 10, padding: 6, display: 'grid', justifyItems: 'center', gap: 3 }}>
+          <AppLogo image={p.image} template={p.template} name={p.name} /><small style={{ fontSize: 10, fontWeight: 700, maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name}</small>
+          {p.from !== null && <b style={{ fontSize: 11, color: 'var(--accent)' }}>{baht(p.from)}</b>}<i style={{ width: '100%', height: 4, borderRadius: 4, background: 'linear-gradient(90deg, var(--accent) 60%, #eee 60%)' }} /></div>)}</div> : <Ph>⚡ เลือกสินค้าทางขวา</Ph>}
+      </div>;
+    }
+    case 'top10': {
+      const list = [...d.products].sort((a, z) => z.sold - a.sold).slice(0, Math.min(10, b.limit ?? 10));
+      return <>{head(b.title)}{list.length ? <div style={{ display: 'flex', gap: 4, overflow: 'hidden' }}>{list.slice(0, 5).map((p, i) => <div key={p.id} style={{ flex: 'none', display: 'flex', alignItems: 'flex-end' }}>
+        <b aria-hidden style={{ font: '800 46px/0.8 var(--font-head, sans-serif)', color: 'transparent', WebkitTextStroke: '2px var(--faint, #999)', marginRight: -8 }}>{i + 1}</b>
+        <div style={{ width: 54, height: 76, borderRadius: 8, background: 'var(--surface)', border: '1px solid var(--line)', display: 'grid', placeItems: 'center' }}><AppLogo image={p.image} template={p.template} name={p.name} /></div></div>)}</div>
+        : <Ph>🏆 ยังไม่มีสินค้า</Ph>}<small style={{ fontSize: 10, color: 'var(--muted)' }}>เรียงจากยอดขายจริง · หน้าร้านแสดงเฉพาะสินค้าที่ขายได้แล้ว</small></>;
     }
     case 'catrows': {
       const cs = (b.cats?.length ? b.cats.filter((c) => d.categories.includes(c)) : d.categories);
@@ -607,7 +625,15 @@ export function HomeLayout({ init }: { init: LayoutInit }) {
                   {b.variant === 'cover' && <p className="muted lb-note">ใส่รูปปกของแต่ละหมวดที่ สินค้า → สินค้าทั้งหมด → การ์ดหมวดหมู่ (แนะนำ 1200 × 600 px) · ไม่มีรูปปก = ใช้โลโก้สินค้าในหมวดแทน</p>}
                 </>}
                 {TITLED.includes(b.type) && txt('title', b.type === 'spotlight' ? 'ป้ายเล็กด้านบน (ไม่บังคับ)' : b.type === 'quote' ? 'ผู้พูด / ที่มา (ไม่บังคับ)' : 'หัวข้อ')}
-                {b.type === 'featured' && <>
+                {b.type === 'flashsale' && <>
+                  <label className="field"><span>จบโปรเมื่อ (เวลาไทย)</span><input className="input" type="datetime-local" value={b.until ?? ''} onChange={(e) => patch(b.id, { until: e.target.value })} /></label>
+                  <p className="muted lb-note">⚡ หมดเวลาแล้วกล่องนี้จะหายจากหน้าร้านเอง · ราคาที่ขีดฆ่า = &quot;ราคาเต็ม&quot; ที่ตั้งไว้ในแพ็กเกจ (สินค้า → แพ็กเกจ) · ตั้งราคาลดจริงที่ช่องราคาขาย</p>
+                </>}
+                {b.type === 'top10' && <>
+                  <label className="field"><span>จำนวนอันดับ</span><select className="input" value={b.limit ?? 10} onChange={(e) => patch(b.id, { limit: Number(e.target.value) })}>{[3, 5, 8, 10].map((n) => <option key={n} value={n}>{n} อันดับ</option>)}</select></label>
+                  <p className="muted lb-note">🏆 เรียงจากยอดขายจริงของร้านให้เอง ไม่ต้องเลือกสินค้า</p>
+                </>}
+                {(b.type === 'featured' || b.type === 'flashsale') && <>
                   <div className="field"><span>เลือกสินค้าจาก</span><Seg value={b.pick ?? 'best'} set={(v) => patch(b.id, { pick: v })} opts={[['best', 'ขายดี'], ['cat', 'ตามหมวด'], ['ids', 'เลือกเอง']]} /></div>
                   {b.pick === 'cat' && <label className="field"><span>หมวด</span><select className="input" value={b.category ?? ''} onChange={(e) => patch(b.id, { category: e.target.value })}><option value="">— เลือกหมวด —</option>{init.categories.map((c) => <option key={c}>{c}</option>)}</select></label>}
                   {b.pick === 'ids' && <div className="field"><span>ติ๊กสินค้า (เรียงตามลำดับที่ติ๊ก)</span><div className="lb-picks">{init.products.map((p) => {
