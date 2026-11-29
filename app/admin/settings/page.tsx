@@ -49,7 +49,8 @@ export default async function AdminSettings() {
       when: m < 60 ? `${m} นาทีที่แล้ว` : m < 1440 ? `${Math.round(m / 60)} ชม.ที่แล้ว` : `${Math.round(m / 1440)} วันที่แล้ว`,
     };
   });
-  const layout = { sys, recent, pages, ready: !hl.error, blocks: parseLayout(hl.data?.home_layout), products: plist,
+  const homeBackup = Array.isArray(plMap._home_backup) && (plMap._home_backup as unknown[]).length > 0;
+  const layout = { sys, homeBackup, recent, pages, ready: !hl.error, blocks: parseLayout(hl.data?.home_layout), products: plist,
     catImages: (await categoryImages(shop.id)).map,
     design: await shopDesign(shop.id),
     categories: mergeCategories(await shopCategories(shop.id), plist.map((p) => p.category).filter(Boolean)).filter((c) => plist.some((p) => p.category === c)),

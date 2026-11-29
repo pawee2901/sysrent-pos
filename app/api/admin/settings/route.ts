@@ -4,6 +4,7 @@ import { db } from '@/lib/db';
 import { body, fail, requireAdmin } from '@/lib/api';
 import { adminKind, hashPassword } from '@/lib/auth';
 import { canUseTheme, ownedThemes, themeOf } from '@/lib/themes';
+import { themeLayout } from '@/lib/layout-templates';
 import { can, PLAN_LABEL, minPlan, type Feature } from '@/lib/plan';
 import { HEX, isAccent } from '@/lib/colors';
 import { DISCORD_URL, postDiscord } from '@/lib/notify';
@@ -66,7 +67,8 @@ const schema = z.discriminatedUnion('action', [
     bg_color: z.string().trim().toLowerCase().refine((c) => !c || HEX.test(c), 'สีพื้นหลังไม่ถูกต้อง'),
     card_style: z.enum(['white', 'tint', 'glass']),
   }),
-  z.object({ action: z.literal('theme'), theme: z.string().max(20) }),
+  z.object({ action: z.literal('theme'), theme: z.string().max(20), layout: z.boolean().default(true) }),
+  z.object({ action: z.literal('restore_home') }),
   // Discord: url ว่าง = ไม่เปลี่ยนลิงก์เดิม (หน้าเว็บไม่ได้รับลิงก์เต็มกลับไป) · clear = ล้างลิงก์
   z.object({
     action: z.literal('discord'), url: z.string().trim().max(300).refine((u) => !u || DISCORD_URL.test(u), 'ลิงก์ Webhook ต้องเป็น https://discord.com/api/webhooks/...'),
@@ -180,7 +182,24 @@ export async function POST(req: Request) {
     if (error) return fail('บันทึกไม่สำเร็จ', 500);
     await d.from('shops').update({ palette: {} }).eq('id', a.shop.id).then(() => {}, () => {}); // ยังไม่รัน 0056 = ข้าม
     await d.from('shops').update({ btn_radius: null, box_radius: null }).eq('id', a.shop.id).then(() => {}, () => {}); // ยังไม่รัน 0041 = ข้าม
-    return NextResponse.json({ ok: true });
+    // จัดหน้าแรกตามธีม · หน้าแรกเดิมสำรองไว้ใน page_layouts._home_backup (กดกู้คืนได้ที่หน้าจัดหน้าร้าน)
+    const tpl = b.data.layout ? themeLayout(b.data.theme) : undefined;
+    if (tpl) {
+      const cur = await d.from('shops').select('home_layout, page_layouts').eq('id', a.shop.id).maybeSingle();
+      if (!cur.error && Array.isArray(cur.data?.home_layout) && cur.data.home_layout.length) {
+        const pl = { ...((cur.data.page_layouts ?? {}) as Record<string, unknown>), _home_backup: cur.data.home_layout };
+        await d.from('shops').update({ page_layouts: pl }).eq('id', a.shop.id).then(() => {}, () => {}); // ยังไม่รัน 0060 = ไม่มีสำรอง
+      }
+      await d.from('shops').update({ home_layout: tpl.build() }).eq('id', a.shop.id).then(() => {}, () => {});
+    }
+    return NextResponse.json({ ok: true, layout: tpl?.name ?? null });
+  }
+  if (b.data.action === 'restore_home') {
+    const cur = await d.from('shops').select('page_layouts').eq('id', a.shop.id).maybeSingle();
+    const pl = (cur.data?.page_layouts ?? {}) as Record<string, unknown>;
+    if (cur.error || !Array.isArray(pl._home_backup)) return fail('ไม่มีหน้าแรกเดิมให้กู้คืน', 404);
+    const { error } = await d.from('shops').update({ home_layout: pl._home_backup }).eq('id', a.shop.id);
+    return error ? fail('กู้คืนไม่สำเร็จ', 500) : NextResponse.json({ ok: true });
   }
   if (b.data.action === 'promos') {
     const { error } = await d.from('shops').update({ promo_cards: b.data.cards }).eq('id', a.shop.id);

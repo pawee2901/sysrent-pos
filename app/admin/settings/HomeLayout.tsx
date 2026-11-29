@@ -18,6 +18,8 @@ export type LayoutInit = {
   ready: boolean; blocks: Block[]; products: P[]; categories: string[]; catImages?: Record<string, string>;
   /** กล่องของหน้าระบบ (หน้าหมวด · หน้าสินค้า · ตะกร้า · ประวัติ) */
   sys?: { ready: boolean; map: Record<string, Block[]> };
+  /** มีหน้าแรกเดิม (ก่อนเปลี่ยนธีม) สำรองไว้ */
+  homeBackup?: boolean;
   /** โทนสี + หัว/ท้ายเว็บ (ออกแบบทั้งร้าน) */
   design?: DesignInit;
   shop: { name: string; tagline: string; banner: string; line: boolean; facebook: boolean }; promos: string[];
@@ -373,6 +375,14 @@ export function HomeLayout({ init }: { init: LayoutInit }) {
     notify(`ใช้แม่แบบ "${t.name}" แล้ว · แก้ต่อแล้วกดบันทึก`);
   }
   const slugFrom = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || `page-${pages.length + 1}`;
+  async function restoreHome() {
+    if (!(await ask('กู้หน้าแรกเดิม (ก่อนเปลี่ยนธีม)?', { text: 'หน้าแรกตอนนี้จะถูกแทนที่ด้วยหน้าแรกที่จัดไว้ก่อนเปลี่ยนธีม', ok: 'กู้คืน' }))) return;
+    setBusy(true);
+    const r = await api('/api/admin/settings', { action: 'restore_home' });
+    setBusy(false);
+    if (!r.ok) { notify(r.error, 'error'); return; }
+    notify('กู้หน้าแรกเดิมแล้ว ✓'); setDirty(false); setTimeout(() => location.reload(), 700);
+  }
   async function reset() {
     if (sysKey && sysInfo) {
       if (!(await ask(`ล้างกล่องที่เพิ่มใน${sysInfo.label}?`, { text: 'เหลือแค่เนื้อหาเดิมของหน้า', ok: 'ล้างหน้า', danger: true }))) return;
@@ -467,6 +477,7 @@ export function HomeLayout({ init }: { init: LayoutInit }) {
         <div className="lb-top-acts">
           <button type="button" className="btn sm" onClick={() => { setSel(null); setPalOpen(false); setDesignOpen(true); }}>🎨 สี · หัว/ท้ายเว็บ</button>
           {!sysKey && <button type="button" className="btn sm lb-tpl-btn" onClick={() => setTplOpen(true)}>🧩 แม่แบบ</button>}
+          {page === 'home' && init.homeBackup && <button type="button" className="btn ghost sm" disabled={busy} title="หน้าแรกที่จัดไว้ก่อนเปลี่ยนธีมครั้งล่าสุด" onClick={restoreHome}>↩ หน้าแรกเดิม</button>}
           <Seg value={view} set={setView} opts={[['pc', '🖥 คอม'], ['phone', '📱 มือถือ']]} />
           <button type="button" className="btn ghost sm" disabled={busy || !init.ready} onClick={reset}>{curPage || sysKey ? 'ล้างหน้า' : 'กลับเป็นแบบเดิม'}</button>
           <a href={sysKey === 'cat' ? `/?c=${encodeURIComponent(init.categories[0] ?? '')}#cat` : sysKey === 'product' ? (init.products[0] ? to(`/p/${init.products[0].id}`) : '/') : sysKey === 'cart' ? to('/cart') : sysKey === 'orders' ? to('/orders') : curPage ? `/s/${curPage.slug}` : '/'} target="_blank" rel="noopener" className="btn ghost sm">ดูหน้านี้ ↗</a>

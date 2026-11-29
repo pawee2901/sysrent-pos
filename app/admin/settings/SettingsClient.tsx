@@ -109,13 +109,15 @@ export function SettingsClient({ flow, shape: shapeInit, initial, look: lookInit
   }
   async function saveTheme(key: string) {
     if (key === theme) return;
-    if (!(await ask('เปลี่ยนเป็นธีมนี้?', { text: 'สีร้าน · โทนสีที่ตั้งเอง · พื้นหลัง · ความมนของปุ่ม/กล่อง จะเปลี่ยนเป็นแบบของธีมทั้งหมด (กล่องที่จัดไว้ในหน้าร้านยังอยู่ครบ)', ok: 'ใช้ธีมนี้' }))) return;
+    if (!(await ask('เปลี่ยนเป็นธีมนี้?', { text: 'หน้าร้านจะเปลี่ยนเป็นแบบของธีมทั้งหมด: สี · พื้นหลัง · ความมน และการจัดหน้าแรก (หน้าแรกเดิมสำรองไว้ กดกู้คืนได้ที่ จัดหน้าร้าน)', ok: 'ใช้ธีมนี้' }))) return;
     setBusy(true); setMsg('');
-    const r = await api('/api/admin/settings', { action: 'theme', theme: key });
+    const r = await api<{ layout: string | null }>('/api/admin/settings', { action: 'theme', theme: key });
     setBusy(false);
     if (!r.ok) { setMsg(r.error); return; }
     setTheme(key); setLook({ ...look, bg_style: 'default' });
-    setMsg('เปลี่ยนธีมแล้ว ✓ สี · พื้นหลัง · ความมน เปลี่ยนเป็นแบบของธีมทั้งหมด (ปรับต่อเองได้ที่ จัดหน้าร้าน → สี · หัว/ท้ายเว็บ)'); router.refresh();
+    setMsg(`เปลี่ยนธีมแล้ว ✓ ${r.data.layout ? `จัดหน้าแรกแบบ "${r.data.layout}" ให้แล้ว · ` : ''}แก้ต่อเองได้ที่ จัดหน้าร้าน`);
+    // หน้าจัดร้านโหลดกล่องใหม่ตามธีม
+    setTimeout(() => location.reload(), 900);
   }
   async function saveLook() {
     setBusy(true); setMsg('');

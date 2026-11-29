@@ -83,6 +83,37 @@ export const LAYOUT_TEMPLATES: LayoutTemplate[] = [
       B('products'), B('contact'),
     ],
   },
+  {
+    key: 'stream', name: 'แอปสตรีมมิ่ง', icon: '🎬', kind: 'home', desc: 'สินค้าเด่นแบนเนอร์ใหญ่ · Top 10 เลขใหญ่ · ทุกหมวดเป็นแถวโปสเตอร์เลื่อนข้าง',
+    build: () => [
+      B('spotlight', { title: 'TOP 1 ขายดีวันนี้', label: 'ซื้อเลย' }),
+      B('top10', { title: 'Top 10 ขายดีวันนี้', limit: 10 }),
+      B('catrows', { variant: 'scroll', limit: 12 }),
+      B('how'),
+    ],
+  },
+  {
+    key: 'arcade', name: 'เกมมิ่งนีออน', icon: '🕹️', kind: 'home', desc: 'ตัวหนังสือวิ่ง · FLASH SALE · Top 10 · หมวด · สินค้าเลื่อนข้าง',
+    build: () => [
+      B('marquee', { text: '🎮 ไอเทมใหม่ทุกวัน · ⚡ ได้ของทันที · 💎 ราคาพิเศษ', tone: 'accent' }),
+      B('flashsale'),
+      B('top10', { title: 'Top 10 ไอเทมขายดี', limit: 10 }),
+      B('cats', { title: 'เลือกหมวด' }),
+      B('featured', { title: 'ไอเทมแนะนำ', variant: 'scroll', limit: 10 }),
+      B('products'),
+    ],
+  },
+  {
+    key: 'noir', name: 'ร้านแบรนด์หรู', icon: '✨', kind: 'home', desc: 'หัวข้อใหญ่ · สินค้าเด่น · แถบความมั่นใจ · หมวดรูปปก · รีวิวจริง',
+    build: () => [
+      B('heading', { title: 'Premium Collection', text: 'แอปพรีเมียมคัดคุณภาพ ส่งไว ดูแลตลอดอายุ', size: 'l' }),
+      B('spotlight', { title: 'แนะนำ', label: 'เลือกแพ็กเกจ' }),
+      B('badges'),
+      B('cats', { title: 'หมวดสินค้า', variant: 'cover' }),
+      B('products'),
+      B('realreviews'),
+    ],
+  },
   // ---------- หน้าเพิ่มเติม ----------
   {
     key: 'about', name: 'เกี่ยวกับเรา', icon: '🏪', kind: 'page', desc: 'เล่าเรื่องร้าน · ตัวเลข · จุดเด่น · คำพูด · โซเชียล',
@@ -156,3 +187,13 @@ export const LAYOUT_TEMPLATES: LayoutTemplate[] = [
     ],
   },
 ];
+
+/** ธีม → การจัดหน้าแรกที่เข้ากับธีม (เปลี่ยนธีม = หน้าแรกจัดใหม่ตามนี้ · แก้ต่อเองได้) */
+export const THEME_LAYOUT: Record<string, string> = {
+  modern: 'classic', minimal: 'minimal', luxe: 'minimal',
+  cute: 'premium', candy: 'premium', kitty: 'premium', cloud: 'premium', clay: 'premium', sticker: 'premium',
+  glass: 'visual', pop: 'flash',
+  neon: 'game', carbon: 'game', tactical: 'game', steel: 'game', cyber: 'game',
+  arcade: 'arcade', stream: 'stream', noir: 'noir',
+};
+export const themeLayout = (theme: string) => LAYOUT_TEMPLATES.find((t) => t.key === (THEME_LAYOUT[theme] ?? 'classic'));
