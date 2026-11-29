@@ -4,6 +4,8 @@ import { db } from '@/lib/db';
 import { notifySignup } from '@/lib/notify';
 import { body, fail, requireShop } from '@/lib/api';
 import { isHuman } from '@/lib/turnstile';
+import { shopFlow } from '@/lib/flow-server';
+import { GUEST_PREFIX, isGuest } from '@/lib/flow';
 import { clientIp, endSession, getCustomer, hashPassword, loginFailed, loginLocked, loginOk, startSession, verifyPassword } from '@/lib/auth';
 
 const schema = z.object({
@@ -44,6 +46,19 @@ export async function POST(req: Request, { params }: Ctx) {
     const { error } = await db().from('shop_customers').update({ email: p.data.email }).eq('id', me.id).eq('shop_id', shop.id);
     return error ? fail(/email/.test(error.message) ? 'ร้านยังไม่เปิดระบบอีเมล (ยังไม่ได้รัน SQL 0020)' : 'บันทึกไม่สำเร็จ', 500) : NextResponse.json({ ok: true });
   }
+  // บัญชีชั่วคราว (ซื้อแบบไม่สมัคร) → ตั้งชื่อผู้ใช้ + รหัสผ่านของตัวเอง ไม่ต้องใส่รหัสเดิม
+  if (action === 'claim') {
+    const me = await getCustomer();
+    if (!me) return fail('กรุณาเข้าสู่ระบบ', 401);
+    if (!isGuest(me.username)) return fail('บัญชีนี้ตั้งชื่อผู้ใช้ไว้แล้ว', 400);
+    const p = await body(req, z.object({ username: schema.shape.username, password: schema.shape.password, contact: z.string().trim().max(60).default('') }));
+    if ('res' in p) return p.res;
+    if (p.data.username.startsWith(GUEST_PREFIX)) return fail('ชื่อผู้ใช้ห้ามขึ้นต้นด้วย guest_', 400);
+    const upd: Record<string, string> = { username: p.data.username, pass_hash: await hashPassword(p.data.password) };
+    if (p.data.contact) upd.contact = p.data.contact;
+    const { error } = await db().from('shop_customers').update(upd).eq('id', me.id).eq('shop_id', shop.id);
+    return error ? (error.code === '23505' ? fail('ชื่อผู้ใช้นี้มีคนใช้แล้ว', 409) : fail('บันทึกไม่สำเร็จ', 500)) : NextResponse.json({ ok: true });
+  }
   if (action === 'password') {
     const me = await getCustomer();
     if (!me) return fail('กรุณาเข้าสู่ระบบ', 401);
@@ -72,6 +87,11 @@ export async function POST(req: Request, { params }: Ctx) {
   if (!(await isHuman(b.data.turnstile, ip))) return fail('กรุณายืนยันว่าคุณเป็นมนุษย์ แล้วลองอีกครั้ง', 403);
 
   if (action === 'register') {
+    if (username.startsWith(GUEST_PREFIX)) return fail('ชื่อผู้ใช้ห้ามขึ้นต้นด้วย guest_', 400);
+    // ช่องที่ร้านตั้งเป็น "บังคับ" (ตั้งค่าร้าน → ขั้นตอนสมัคร · สั่งซื้อ)
+    const fl = await shopFlow(shop.id);
+    if (fl.contact === 'required' && !contact.trim()) return fail('กรุณากรอก LINE ID หรือเบอร์โทร', 400);
+    if (fl.email === 'required' && !email) return fail('กรุณากรอกอีเมล', 400);
     const { count } = await d.from('shop_customers').select('id', { count: 'exact', head: true }).eq('shop_id', shop.id).gte('created_at', new Date(Date.now() - 3_600_000).toISOString());
     if ((count ?? 0) > 200) return fail('มีการสมัครจำนวนมาก กรุณาลองใหม่ภายหลัง', 429);
     const { data, error } = await d.from('shop_customers').insert({ shop_id: shop.id, username, pass_hash: await hashPassword(password), contact }).select('id').single();

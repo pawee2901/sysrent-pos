@@ -73,7 +73,7 @@ export function UserMenu({ username, contact, balance, isAdmin, isAgent = false,
           {mailOn && <button type="button" role="menuitem" onClick={editMail}><Icon name="mail" />{mail ? 'เปลี่ยนอีเมลแจ้งเตือน' : 'เพิ่มอีเมลแจ้งเตือน'}</button>}
           <button type="button" role="menuitem" disabled={upBusy} onClick={() => pic.current?.click()}><span aria-hidden style={{ width: 20, textAlign: 'center' }}>📷</span>{avatar ? 'เปลี่ยนรูปโปรไฟล์' : 'ตั้งรูปโปรไฟล์'}</button>
           {avatar && <button type="button" role="menuitem" onClick={removeAvatar}><span aria-hidden style={{ width: 20, textAlign: 'center' }}>🗑️</span>เอารูปโปรไฟล์ออก</button>}
-          <Link role="menuitem" href={to('/my/password')}><Icon name="lock" />ตั้งรหัสผ่าน</Link>
+          <Link role="menuitem" href={to('/my/password')}><Icon name="lock" />{username.startsWith('guest_') ? 'ตั้งบัญชีของฉัน (ชื่อ + รหัส)' : 'ตั้งรหัสผ่าน'}</Link>
           {isAdmin && <a role="menuitem" href={to('/admin')}><Icon name="shield" />หลังบ้านร้าน</a>}
           <hr />
           <button type="button" role="menuitem" className="umenu-out" onClick={async () => { await api('/api/auth/logout'); window.location.href = '/'; }}>

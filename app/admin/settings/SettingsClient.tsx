@@ -16,6 +16,7 @@ import { ContactLinks } from './ContactLinks';
 import { PushCard } from './PushCard';
 import type { ContactLink } from '@/lib/contacts';
 import { shapeAttrs } from '@/lib/shape';
+import { FlowCard, type FlowInit } from './FlowCard';
 import { festOf } from '@/lib/appearance';
 
 /** ตัวแปร CSS ของชั้นพื้นหลัง (รูป / สี) สำหรับตัวอย่าง */
@@ -55,7 +56,7 @@ function RadiusField({ label, value, set, presets, max }: { label: string; value
   );
 }
 
-export function SettingsClient({ shape: shapeInit, initial, look: lookInit, theme: themeInit, owned, slug, admin, discord, mail, appearance, promos, layout, contacts, push }: { shape: Shape; initial: S; look: Look; theme: string; owned: string[]; slug: string; admin: string; discord: DiscordInit; mail: MailInit; appearance: AppearanceInit; promos: { ready: boolean; cards: Promo[] }; layout: LayoutInit; contacts: { ready: boolean; list: ContactLink[] }; push: { ready: boolean; devices: number; eventsReady: boolean; events: string[] } }) {
+export function SettingsClient({ flow, shape: shapeInit, initial, look: lookInit, theme: themeInit, owned, slug, admin, discord, mail, appearance, promos, layout, contacts, push }: { flow: FlowInit; shape: Shape; initial: S; look: Look; theme: string; owned: string[]; slug: string; admin: string; discord: DiscordInit; mail: MailInit; appearance: AppearanceInit; promos: { ready: boolean; cards: Promo[] }; layout: LayoutInit; contacts: { ready: boolean; list: ContactLink[] }; push: { ready: boolean; devices: number; eventsReady: boolean; events: string[] } }) {
   const router = useRouter();
   const [f, setF] = useState(initial);
   const [look, setLook] = useState(lookInit);
@@ -193,6 +194,7 @@ export function SettingsClient({ shape: shapeInit, initial, look: lookInit, them
               <label className="field"><span>ประกาศแถบบน (ไม่บังคับ)</span><input className="input" value={f.announcement} maxLength={120} placeholder="เช่น 🎉 Netflix ลด 20%" onChange={(e) => setF({ ...f, announcement: e.target.value })} /></label>
               <p className="muted" style={{ margin: 0, fontSize: 13 }}>🔗 เวลาแชร์ลิงก์ร้านใน LINE / Facebook จะแสดงรูปหน้าแรก (ไม่มีรูป = ใช้โลโก้)</p>
             </div></section>}
+          {tab === 'shop' && <FlowCard init={flow} />}
           {tab === 'shop' && <ContactLinks init={contacts.list.length ? contacts.list : ([['line', initial.line_url], ['facebook', lookInit.facebook_url]] as const).filter(([, u]) => u).map(([kind, url]): ContactLink => ({ kind, url, label: '', note: '' }))} ready={contacts.ready} onSaved={(line, facebook) => { setF((x) => ({ ...x, line_url: line })); setLook((x) => ({ ...x, facebook_url: facebook })); }} />}
 
           {tab === 'look' && <>

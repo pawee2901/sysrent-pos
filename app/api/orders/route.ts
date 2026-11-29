@@ -3,6 +3,8 @@ import { z } from 'zod';
 import { db } from '@/lib/db';
 import { shopOpen } from '@/lib/shop';
 import { body, dbFail, fail, requireCustomer } from '@/lib/api';
+import { guestCustomer } from '@/lib/flow-server';
+import { getShop } from '@/lib/shop';
 
 const schema = z.object({
   lines: z.array(z.object({ optionId: z.string().uuid(), qty: z.number().int().min(1).max(20), info: z.string().trim().max(300).optional() })).min(1, 'ตะกร้ายังว่างอยู่').max(20),
@@ -11,8 +13,14 @@ const schema = z.object({
 
 /** สร้างออเดอร์จากตะกร้า — ราคา / สต็อก / ข้อมูลที่ร้านขอ / คูปอง ตรวจในฐานข้อมูลทั้งหมด */
 export async function POST(req: Request) {
-  const a = await requireCustomer();
-  if ('res' in a) return a.res;
+  let a = await requireCustomer();
+  if ('res' in a) {
+    // ร้านเปิด "ซื้อได้เลยไม่ต้องสมัคร" → สร้างบัญชีชั่วคราวให้ แล้วสั่งต่อได้ทันที
+    const g = await guestCustomer();
+    if (!g) return a.res;
+    if ('error' in g) return fail(g.error, g.status);
+    a = { shop: (await getShop())!, me: g.me };
+  }
   if (!shopOpen(a.shop)) return fail('ร้านปิดรับออเดอร์ชั่วคราว', 403);
   const b = await body(req, schema);
   if ('res' in b) return b.res;
