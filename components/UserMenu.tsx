@@ -65,6 +65,7 @@ export function UserMenu({ username, contact, balance, isAdmin, isAgent = false,
               {avatar ? <img src={avatar} alt="" /> : initial}<i aria-hidden>{upBusy ? '…' : '📷'}</i></button>
             <div><b>{username}</b><small>{contact || `@${username}`}</small>{isAgent && <span className="pill ok umenu-agent">🤝 ตัวแทน · เห็นราคาส่ง</span>}</div>
           </div>
+          <Link role="menuitem" href={to('/my')}><Icon name="user" />โปรไฟล์ของฉัน</Link>
           <Link role="menuitem" href={to('/wallet')}><Icon name="wallet" />กระเป๋าเงิน<b className="umenu-amt">{balance}</b></Link>
           <Link role="menuitem" href={to('/orders')}><Icon name="receipt" />ประวัติการซื้อ · ดูรหัส</Link>
           <Link role="menuitem" href={`${to('/orders')}#app`}><span aria-hidden style={{ width: 20, textAlign: 'center' }}>📲</span>ดาวน์โหลดแอป · แจ้งเตือน</Link>

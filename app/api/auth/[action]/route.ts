@@ -46,6 +46,15 @@ export async function POST(req: Request, { params }: Ctx) {
     const { error } = await db().from('shop_customers').update({ email: p.data.email }).eq('id', me.id).eq('shop_id', shop.id);
     return error ? fail(/email/.test(error.message) ? 'ร้านยังไม่เปิดระบบอีเมล (ยังไม่ได้รัน SQL 0020)' : 'บันทึกไม่สำเร็จ', 500) : NextResponse.json({ ok: true });
   }
+  // โปรไฟล์: แก้ช่องทางติดต่อ (อีเมลใช้ action email · รูปใช้ /api/auth/avatar)
+  if (action === 'profile') {
+    const me = await getCustomer();
+    if (!me) return fail('กรุณาเข้าสู่ระบบ', 401);
+    const p = await body(req, z.object({ contact: z.string().trim().max(60) }));
+    if ('res' in p) return p.res;
+    const { error } = await db().from('shop_customers').update({ contact: p.data.contact }).eq('id', me.id).eq('shop_id', shop.id);
+    return error ? fail('บันทึกไม่สำเร็จ', 500) : NextResponse.json({ ok: true });
+  }
   // บัญชีชั่วคราว (ซื้อแบบไม่สมัคร) → ตั้งชื่อผู้ใช้ + รหัสผ่านของตัวเอง ไม่ต้องใส่รหัสเดิม
   if (action === 'claim') {
     const me = await getCustomer();
