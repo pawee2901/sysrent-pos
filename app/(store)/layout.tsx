@@ -24,6 +24,9 @@ import { shopContacts } from '@/lib/contacts-server';
 import { CONTACT_KINDS, contactHref } from '@/lib/contacts';
 import { shopDesign } from '@/lib/palette-server';
 import { paletteVars } from '@/lib/palette';
+import { parseLayout } from '@/lib/home-layout';
+import { mergeCategories, shopCategories } from '@/lib/categories';
+import { Blocks } from '@/components/Blocks';
 import '../store.css';
 
 /** โครงหน้าร้าน: หัวเว็บ · เนื้อหา · ท้ายเว็บ · ปุ่ม LINE · เมนูล่าง (มือถือ) */
@@ -45,6 +48,15 @@ export default async function StoreLayout({ children }: { children: React.ReactN
   // โทนสีทั้งร้าน + หัวเว็บ/ท้ายเว็บ (ตั้งในหน้าจัดหน้าร้าน · ยังไม่รัน 0056 = ตามธีม)
   const design = await shopDesign(shop.id);
   const frame = design.frame;
+  // กล่องที่ตั้ง "แสดงทุกหน้า" (บนสุด / ล่างสุด) + เมนูหมวดใต้หัวเว็บ — หน้าตาเดียวกันทั้งร้าน
+  const [{ data: hl }, catRows] = await Promise.all([
+    db().from('shops').select('home_layout').eq('id', shop.id).maybeSingle(),
+    frame.catnav ? Promise.all([shopCategories(shop.id), db().from('shop_products').select('category').eq('shop_id', shop.id).eq('active', true).limit(2000)]) : Promise.resolve(null),
+  ]);
+  const every = parseLayout(hl?.home_layout).filter((b) => b.on && b.every);
+  const siteTop = every.filter((b) => b.every === 'top'), siteBottom = every.filter((b) => b.every === 'bottom');
+  const usedCats = catRows ? new Set(((catRows[1].data ?? []) as { category: string }[]).map((r) => r.category).filter(Boolean)) : null;
+  const navCats = catRows && usedCats ? mergeCategories(catRows[0], [...usedCats]).filter((c) => usedCats.has(c)) : [];
   const [isAdmin, agent, email, av] = me ? await Promise.all([isShopAdmin(), getAgent(shop, me.id), customerEmail(me.id),
     db().from('shop_customers').select('avatar_url').eq('id', me.id).maybeSingle()]) : [false, null, '', null]; // ยังไม่รัน 0043 = ไม่มีรูป
   const look = apErr || !can(shop.plan, 'appearance') ? null : ap;
@@ -86,13 +98,22 @@ export default async function StoreLayout({ children }: { children: React.ReactN
               : <Link href={to('/login')} className="btn primary sm">เข้าสู่ระบบ</Link>}
           </div>
         </div>
+        {navCats.length > 0 && (
+          <nav className="wrap cat-nav" aria-label="หมวดสินค้า">
+            <Link href="/">หน้าแรก</Link>{navCats.map((c) => <Link key={c} href={`/?c=${encodeURIComponent(c)}#cat`}>{c}</Link>)}
+          </nav>
+        )}
         {pages.length > 0 && (
           <nav className="wrap page-nav" aria-label="หน้าของร้าน">
             <Link href="/">หน้าแรก</Link>{pages.map((p) => <Link key={p.slug} href={to(`/page/${p.slug}`)}>{p.title}</Link>)}
           </nav>
         )}
       </header>
-      <main className="wrap">{children}</main>
+      <main className="wrap">
+        {siteTop.length > 0 && <div className="site-top"><Blocks blocks={siteTop} /></div>}
+        {children}
+        {siteBottom.length > 0 && <div className="site-bottom"><Blocks blocks={siteBottom} topbar={false} /></div>}
+      </main>
       <footer>
         <div className="wrap">
           <span>{frame.footer ? <span style={{ display: 'block', whiteSpace: 'pre-line', marginBottom: 4 }}>{frame.footer}</span> : null}© {new Date().getFullYear()} {shop.name} · ร้านค้าบน <b>SysRent</b></span>

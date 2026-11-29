@@ -989,3 +989,11 @@ a.hb-rich-cell:hover { filter: brightness(1.05); transform: scale(.985); }
   .catpage-head.has-img { min-height: 150px; }
   .catpage-ic { width: 48px; height: 48px; border-radius: 13px; }
 }
+
+/* กล่องที่แสดงทุกหน้า + เมนูหมวดใต้หัวเว็บ */
+.site-top ~ .hb-row.hb-topbar { margin-top: 0; }
+.site-bottom { margin-top: 12px; }
+.cat-nav { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 10px; }
+.cat-nav::-webkit-scrollbar { display: none; }
+.cat-nav a { flex: none; padding: 6px 14px; border-radius: 99px; font-size: 14px; font-weight: 600; color: var(--muted); background: var(--surface); border: 1px solid var(--line); }
+.cat-nav a:hover { color: var(--accent); border-color: var(--accent); }

@@ -3,7 +3,7 @@
  * palette = ทับตัวแปรสีของธีม (ว่าง = ตามธีม) · frame = หน้าตาหัวเว็บ / ท้ายเว็บ
  */
 export type Palette = { accent?: string; accent2?: string; bg?: string; surface?: string; text?: string };
-export type Frame = { logo?: 'left' | 'center'; search?: boolean; footer?: string; footerLinks?: boolean; tabbar?: boolean };
+export type Frame = { logo?: 'left' | 'center'; search?: boolean; footer?: string; footerLinks?: boolean; tabbar?: boolean; catnav?: boolean };
 
 import { inkOn } from '@/lib/colors';
 

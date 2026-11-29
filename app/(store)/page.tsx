@@ -10,5 +10,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
   const shop = (await getShop())!;
   const { c = '', q = '' } = await searchParams;
   const { data } = await db().from('shops').select('home_layout').eq('id', shop.id).maybeSingle();
-  return <Blocks blocks={parseLayout(data?.home_layout)} c={c} q={q} />;
+  const all = parseLayout(data?.home_layout);
+  // กล่อง "แสดงทุกหน้า" แสดงจากโครงร้าน (layout) อยู่แล้ว
+  return <Blocks blocks={all.filter((b) => !b.every)} c={c} q={q} topbar={!all.some((b) => b.on && b.every === 'top')} />;
 }

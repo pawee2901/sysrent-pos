@@ -20,6 +20,8 @@ export type Block = {
   id: string; type: BlockType; on: boolean;
   /** ครึ่งแถว (จอคอม: วางคู่กับกล่องครึ่งแถวถัดไป · มือถือ: เต็มแถวเสมอ) */
   half?: boolean;
+  /** แสดงทุกหน้าของร้าน (หน้าหมวด · หน้าสินค้า · ตะกร้า ฯลฯ): บนสุด / ล่างสุด · ว่าง = หน้าแรกอย่างเดียว */
+  every?: 'top' | 'bottom';
   title?: string; text?: string; image?: string; link?: string; label?: string;
   /** สินค้าแนะนำ: ขายดี / ตามหมวด / เลือกเอง */
   pick?: 'best' | 'cat' | 'ids'; category?: string; ids?: string[]; limit?: number;

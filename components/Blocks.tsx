@@ -37,7 +37,7 @@ function Card({ p }: { p: Product }) {
 const Stars = ({ n = 5 }: { n?: number }) => <span className="hb-stars" aria-label={`${n} ดาว`}>{'★'.repeat(n)}<i>{'★'.repeat(5 - n)}</i></span>;
 
 /** แสดงกล่องที่ร้านจัดไว้ (หน้าแรก + หน้าเพิ่มเติม) · c / q = หมวด / คำค้นของกล่องสินค้าทั้งหมด */
-export async function Blocks({ blocks: input, c = '', q = '' }: { blocks: Block[]; c?: string; q?: string }) {
+export async function Blocks({ blocks: input, c = '', q = '', topbar = true }: { blocks: Block[]; c?: string; q?: string; topbar?: boolean }) {
   const shop = (await getShop())!;
   const d = db();
   // กล่องกิจกรรม: คนสมัครสมาชิกใหม่ (เฉพาะเมื่อมีกล่องที่ต้องแสดงคนสมัคร)
@@ -337,7 +337,7 @@ export async function Blocks({ blocks: input, c = '', q = '' }: { blocks: Block[
   // ลูกค้ากดหมวด / ค้นหา = หน้าหมวดเต็ม ๆ (หัวหมวด + รูปปก · ปุ่มหมวด · สินค้า) ไม่ดันหน้าแรกที่ร้านออกแบบไว้ลงไปข้างล่าง
   if (term || c) {
     const first = layout[0];
-    const bar = first && (first.type === 'notice' || first.type === 'marquee') ? <div className="hb-row hb-topbar">{styled(first)}</div> : null;
+    const bar = topbar && first && (first.type === 'notice' || first.type === 'marquee') ? <div className="hb-row hb-topbar">{styled(first)}</div> : null;
     const img = c ? catImgs.map[c] : '';
     const lead = shown.find((p) => p.image) ?? shown[0];
     return (<>
@@ -374,7 +374,7 @@ export async function Blocks({ blocks: input, c = '', q = '' }: { blocks: Block[
       rows.push(<div key={b.id} className={`hb-pair${pair.length === 1 ? ' solo' : ''}`}>{pair.map((x) => <div key={x.id} className="hb-cell">{styled(x)}</div>)}</div>);
     } else {
       // แถบประกาศ / ตัวหนังสือวิ่ง เป็นกล่องแรก = ติดขอบบนเต็มความกว้าง (แบบแถบโปรโมชั่น)
-      const top = i === 0 && (b.type === 'notice' || b.type === 'marquee');
+      const top = topbar && i === 0 && (b.type === 'notice' || b.type === 'marquee');
       rows.push(<div key={b.id} className={`hb-row${top ? ' hb-topbar' : ''}`}>{styled(b)}</div>);
     }
   }

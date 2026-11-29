@@ -509,7 +509,7 @@ export function HomeLayout({ init }: { init: LayoutInit }) {
                   <div key={b.id} id={`cv-${b.id}`} data-idx={i} data-half={half ? '1' : '0'}
                     className={`cv-block${half ? ' half' : ''}${top ? ' cv-top' : ''}${sel === b.id ? ' sel' : ''}${b.on ? '' : ' off'}${press.current?.d.kind === 'move' && press.current.d.id === b.id && ghost ? ' moving' : ''}`}
                     onPointerDown={(e) => { if ((e.target as HTMLElement).closest('.cv-tools')) return; startPress(e, { kind: 'move', id: b.id }, `${BLOCK_INFO[b.type].icon} ${BLOCK_INFO[b.type].label}`, () => setSel(b.id), e.pointerType === 'mouse'); }}>
-                    <span className="cv-tag">{BLOCK_INFO[b.type].icon} {BLOCK_INFO[b.type].label}{!b.on && ' · ซ่อนอยู่'}</span>
+                    <span className="cv-tag">{BLOCK_INFO[b.type].icon} {BLOCK_INFO[b.type].label}{b.every && ` · ทุกหน้า (${b.every === 'top' ? 'บนสุด' : 'ล่างสุด'})`}{!b.on && ' · ซ่อนอยู่'}</span>
                     {sel === b.id && (
                       <div className="cv-tools">
                         <span className="cv-grip" title="ลากเพื่อย้าย" onPointerDown={(e) => { e.stopPropagation(); startPress(e, { kind: 'move', id: b.id }, `${BLOCK_INFO[b.type].icon} ${BLOCK_INFO[b.type].label}`, () => {}); }}>⠿</span>
@@ -659,8 +659,10 @@ export function HomeLayout({ init }: { init: LayoutInit }) {
                 {ITEM_SPEC[b.type] && renderItems(b)}
                 {b.type === 'space' && <div className="field"><span>ขนาด</span><Seg value={b.size ?? 'm'} set={(v) => patch(b.id, { size: v })} opts={[['s', 'เล็ก'], ['m', 'กลาง'], ['l', 'ใหญ่']]} /></div>}
                 {b.type !== 'space' && b.type !== 'divider' && styleEditor(b)}
+                {b.type !== 'products' && <div className="field"><span>แสดงที่หน้า</span><Seg value={b.every ?? ''} set={(v) => patch(b.id, { every: v || undefined })} opts={[['', 'หน้าแรก'], ['top', 'ทุกหน้า · บนสุด'], ['bottom', 'ทุกหน้า · ล่างสุด']]} />
+                  <small className="faint">ทุกหน้า = ขึ้นทั้งหน้าแรก หน้าหมวด หน้าสินค้า ตะกร้า ประวัติ (เช่น แถบโปรโมชั่น · แถบความมั่นใจ)</small></div>}
                 {HALF_OK.includes(b.type) && <div className="field"><span>ความกว้าง</span><Seg value={!!b.half} set={(v) => patch(b.id, { half: v })} opts={[[false, 'เต็มแถว'], [true, 'ครึ่งแถว']]} />
-                  <small className="faint">ครึ่งแถว 2 กล่องติดกัน = วางคู่กันบนจอคอม (มือถือเรียงลงมา)</small></div>}
+                  <small className="faint">ครึ่งแถว 2 กล่องติดกัน = วางคู่กัน ทั้งจอคอมและมือถือ</small></div>}
                 <div className="lb-row lb-props-foot">
                   <button type="button" className="btn ghost sm" onClick={() => patch(b.id, { on: !b.on })}>{b.on ? '👁 ซ่อนกล่องนี้' : '👁 แสดงกล่องนี้'}</button>
                   {!builtin && <button type="button" className="btn ghost sm" onClick={() => duplicate(selIdx)}>⧉ ทำซ้ำ</button>}

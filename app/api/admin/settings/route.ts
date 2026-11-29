@@ -23,7 +23,7 @@ const link = z.string().trim().max(300).refine((u) => !u || /^https:\/\//.test(u
 const color = z.string().trim().refine((c) => !c || HEX6.test(c), 'สีไม่ถูกต้อง').optional();
 /** กล่องหน้าแรก 1 กล่อง (เก็บเฉพาะช่องที่รู้จัก) */
 const block = z.object({
-  id: z.string().regex(/^[a-z0-9]{1,24}$/), type: z.enum(Object.keys(BLOCK_INFO) as [BlockType, ...BlockType[]]), on: z.boolean(), half: z.boolean().optional(),
+  id: z.string().regex(/^[a-z0-9]{1,24}$/), type: z.enum(Object.keys(BLOCK_INFO) as [BlockType, ...BlockType[]]), on: z.boolean(), half: z.boolean().optional(), every: z.enum(['top', 'bottom']).optional(),
   title: z.string().trim().max(80).optional(), text: z.string().trim().max(1000).optional(), image: https(500).optional(), link: link.optional(), label: z.string().trim().max(40).optional(),
   pick: z.enum(['best', 'cat', 'ids']).optional(), category: z.string().trim().max(60).optional(), ids: z.array(z.string().uuid()).max(24).optional(), limit: z.number().int().min(1).max(24).optional(),
   tone: z.enum(['accent', 'ok', 'warn', 'info', 'dark']).optional(), align: z.enum(['left', 'center']).optional(), size: z.enum(['s', 'm', 'l']).optional(),
@@ -46,7 +46,7 @@ const hexOpt = z.string().trim().refine((c) => !c || HEX6.test(c), 'สีไม
 const design = z.object({
   action: z.literal('design'),
   palette: z.object({ accent: hexOpt, accent2: hexOpt, bg: hexOpt, surface: hexOpt, text: hexOpt }),
-  frame: z.object({ logo: z.enum(['left', 'center']).optional(), search: z.boolean().optional(), footer: z.string().trim().max(300).optional(), footerLinks: z.boolean().optional(), tabbar: z.boolean().optional() }),
+  frame: z.object({ logo: z.enum(['left', 'center']).optional(), search: z.boolean().optional(), footer: z.string().trim().max(300).optional(), footerLinks: z.boolean().optional(), tabbar: z.boolean().optional(), catnav: z.boolean().optional() }),
 });
 const schema = z.discriminatedUnion('action', [
   design,
