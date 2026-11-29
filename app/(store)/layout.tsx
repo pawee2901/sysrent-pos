@@ -7,6 +7,7 @@ import { FloatingFx } from '@/components/FloatingFx';
 import { FestivalFx } from '@/components/FestivalFx';
 import { festOf } from '@/lib/appearance';
 import { shapeAttrs } from '@/lib/shape';
+import { HoverFx } from '@/components/HoverFx';
 import { PageLoader } from '@/components/PageLoader';
 import { MusicPlayer } from '@/components/MusicPlayer';
 import { fontHref, fontOf, fontStack } from '@/lib/appearance';
@@ -34,6 +35,8 @@ export default async function StoreLayout({ children }: { children: React.ReactN
     db().from('shops').select('font, effect, loader, music_url').eq('id', shop.id).maybeSingle(),
     db().from('shops').select('btn_radius, box_radius').eq('id', shop.id).maybeSingle(), // ยังไม่รัน 0041 = null = ตามธีม
   ]);
+  const { data: hv } = await db().from('shops').select('hover_fx').eq('id', shop.id).maybeSingle(); // ยังไม่รัน 0059 = ตามธีม
+  const hover = hv?.hover_fx && hv.hover_fx !== 'theme' ? hv.hover_fx : undefined;
   const shape = shapeAttrs(sh?.btn_radius, sh?.box_radius);
   // หน้าเพิ่มเติมที่ร้านเปิดไว้ในเมนู (ยังไม่รัน 0035 = ไม่มีเมนู)
   const { data: pageRows } = await db().from('shop_pages').select('slug, title').eq('shop_id', shop.id).eq('in_menu', true).order('sort').order('created_at').limit(20);
@@ -52,7 +55,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
   const bg = (shop.bg_style === 'image' && !shop.bg_image) || (shop.bg_style === 'color' && !shop.bg_color) ? 'default' : shop.bg_style;
   return (
     <CartProvider shop={shop.slug}>
-    <div className="store" data-style={theme} data-card={shop.card_style ?? 'white'} data-fest={fest ?? undefined} {...shape.attrs} style={{ ...paletteVars(design.palette), ...shape.vars, ...(bg === 'color' ? { ['--tint' as string]: shop.bg_color } : {}), ...(font ? { ['--font' as string]: fontStack(font.family), ['--font-head' as string]: fontStack(font.family) } : {}) }}>
+    <div className="store" data-style={theme} data-card={shop.card_style ?? 'white'} data-fest={fest ?? undefined} data-hover={hover} {...shape.attrs} style={{ ...paletteVars(design.palette), ...shape.vars, ...(bg === 'color' ? { ['--tint' as string]: shop.bg_color } : {}), ...(font ? { ['--font' as string]: fontStack(font.family), ['--font-head' as string]: fontStack(font.family) } : {}) }}>
       {font && <link rel="stylesheet" href={fontHref(font.key)} precedence="default" />}
       <PageLoader kind={look?.loader ?? 'none'} logo={shop.logo_url} />
       {!fest && <FloatingFx effect={look?.effect ?? 'none'} />}
@@ -62,6 +65,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
       )}
       {/* ร้านเลือกพื้นหลังเอง = ใช้พื้นหลังนั้นแทนฉากเทศกาล (เหลือแค่เอฟเฟกต์ขยับ) */}
       {fest && <FestivalFx code={fest} scene={bg === 'default'} />}
+      {hover && <HoverFx kind={hover} />}
       {shop.announcement && <div className="announce">{shop.announcement}</div>}
       <header className={`top${frame.logo === 'center' ? ' top-center' : ''}`}>
         <div className="wrap top-row">

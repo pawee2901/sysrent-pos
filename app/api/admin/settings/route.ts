@@ -10,6 +10,7 @@ import { DISCORD_URL, postDiscord } from '@/lib/notify';
 import { sendMail, shopSmtp, verifyGmail } from '@/lib/mail';
 import { encConfigured, encrypt } from '@/lib/secret';
 import { fontOf, isEffect, isLoader } from '@/lib/appearance';
+import { isHoverFx } from '@/lib/hover-fx';
 import { parseMusic } from '@/lib/music';
 import { CONTACTS_MAX, contactError, isContactKind } from '@/lib/contacts';
 import { pushShop } from '@/lib/push';
@@ -80,6 +81,8 @@ const schema = z.discriminatedUnion('action', [
   }),
   // ความมนของปุ่ม / กล่องทั้งร้าน (null = ตามธีม)
   z.object({ action: z.literal('shape'), btn_radius: z.number().int().min(0).max(99).nullable(), box_radius: z.number().int().min(0).max(48).nullable() }),
+  // เอฟเฟกต์ตอนชี้เมาส์ที่กล่อง (lib/hover-fx.ts)
+  z.object({ action: z.literal('hover'), hover_fx: z.string().refine(isHoverFx, 'ไม่มีเอฟเฟกต์นี้') }),
   z.object({ action: z.literal('mail_test') }),
   // กล่องรูปใต้รูปหน้าแรก (สูงสุด 8 · [] = ไม่แสดง)
   z.object({ action: z.literal('promos'), cards: z.array(z.object({ image: https(500).refine(Boolean, 'ใส่รูปก่อน'), link })).max(8) }),
@@ -121,6 +124,10 @@ export async function POST(req: Request) {
     if (bad) return fail(bad);
     const { error } = await d.from('shops').update({ smtp_user: b.data.email, smtp_pass_enc: encrypt(pass) }).eq('id', a.shop.id);
     return error ? fail(/smtp_/.test(error.message) ? 'ยังไม่ได้รัน SQL 0021_shop_mail.sql' : 'บันทึกไม่สำเร็จ', 500) : NextResponse.json({ ok: true });
+  }
+  if (b.data.action === 'hover') {
+    const { error } = await d.from('shops').update({ hover_fx: b.data.hover_fx }).eq('id', a.shop.id);
+    return error ? fail(/hover_fx/.test(error.message) ? 'ยังไม่ได้รัน SQL 0059_hover_fx.sql' : 'บันทึกไม่สำเร็จ', 500) : NextResponse.json({ ok: true });
   }
   if (b.data.action === 'appearance') {
     const { action: _a, ...upd } = b.data;

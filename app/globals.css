@@ -322,3 +322,42 @@ body.swal2-toast-shown .swal2-container .swal2-popup { pointer-events: auto; }
 @keyframes pl-hourf { 0%, 40% { transform: rotate(0); } 60%, 100% { transform: rotate(180deg); } }
 .pl-bounce { animation: pl-bnc .6s cubic-bezier(.5, 0, .5, 1) infinite alternate; }
 @keyframes pl-bnc { from { transform: translateY(0) scale(1.05, .95); } to { transform: translateY(-22px); } }
+
+/* ---------- เอฟเฟกต์ตอนชี้เมาส์ที่กล่อง (shops.hover_fx · lib/hover-fx.ts · components/HoverFx.tsx) ----------
+   .store.store[data-hover] ชนะลูกเล่นของธีม · มือถือไม่มีเมาส์ = ไม่มีผล */
+@property --hv-ang { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@media (hover: hover) {
+  .store.store[data-hover] :is(.pcard, .hb-catcard, .hb-cat, .hb-link, .promo, .hv-demo-card) { transition: transform .3s cubic-bezier(.2, .8, .2, 1), box-shadow .3s, border-color .3s, filter .3s; will-change: transform; }
+  .store.store[data-hover] :is(.pcard, .hb-catcard, .hb-cat, .hb-link, .promo, .hv-demo-card):hover :is(img, .applogo) { transform: none; }
+  .store.store[data-hover="none"] :is(.pcard, .hb-catcard, .hb-cat, .hb-link, .promo, .hv-demo-card):hover { transform: none; box-shadow: var(--shadow); filter: none; }
+  .store.store[data-hover="lift"] :is(.pcard, .hb-catcard, .hb-cat, .hb-link, .promo, .hv-demo-card):hover { transform: translateY(-8px); box-shadow: 0 24px 44px -18px color-mix(in srgb, var(--accent) 45%, rgba(0, 0, 0, .35)); }
+  .store.store[data-hover="grow"] :is(.pcard, .hb-catcard, .hb-cat, .hb-link, .promo, .hv-demo-card):hover { transform: scale(1.05); z-index: 2; box-shadow: var(--shadow-lg); }
+  .store.store[data-hover="tilt"] :is(.pcard, .hb-catcard, .hb-cat, .hb-link, .promo, .hv-demo-card) { transition: transform .12s ease-out, box-shadow .3s; transform-style: preserve-3d; }
+  .store.store[data-hover="tilt"] :is(.pcard, .hb-catcard, .hb-cat, .hb-link, .promo, .hv-demo-card):hover { transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.03); box-shadow: 0 26px 46px -20px rgba(0, 0, 0, .4); }
+  .store.store[data-hover="glow"] :is(.pcard, .hb-catcard, .hb-cat, .hb-link, .promo, .hv-demo-card):hover { transform: translateY(-3px); box-shadow: 0 0 0 2px var(--accent), 0 0 30px 6px color-mix(in srgb, var(--accent) 50%, transparent); }
+  .store.store[data-hover="ring"] :is(.pcard, .hb-catcard, .hb-cat, .hb-link, .promo, .hv-demo-card):hover { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent); }
+  .store.store[data-hover="shine"] :is(.pcard, .hb-catcard, .hb-cat, .hb-link, .promo, .hv-demo-card) { position: relative; overflow: hidden; }
+  .store.store[data-hover="shine"]:not([data-style="kitty"]) :is(.pcard, .hb-catcard, .hb-cat, .hb-link, .promo, .hv-demo-card)::after { content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none; transform: translateX(-120%);
+    background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, .6) 48%, rgba(255, 255, 255, .15) 55%, transparent 70%); }
+  .store.store[data-hover="shine"]:not([data-style="kitty"]) :is(.pcard, .hb-catcard, .hb-cat, .hb-link, .promo, .hv-demo-card):hover::after { transform: translateX(120%); transition: transform .8s ease; }
+  .store.store[data-hover="shine"] :is(.pcard, .hb-catcard, .hb-cat, .hb-link, .promo, .hv-demo-card):hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+  .store.store[data-hover="spotlight"] :is(.pcard, .hb-catcard, .hb-cat, .hb-link, .promo, .hv-demo-card):hover { border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+    background-image: radial-gradient(240px circle at var(--hx, 50%) var(--hy, 50%), color-mix(in srgb, var(--accent) 22%, transparent), transparent 65%); box-shadow: var(--shadow-lg); }
+  .store.store[data-hover="bounce"] :is(.pcard, .hb-catcard, .hb-cat, .hb-link, .promo, .hv-demo-card):hover { animation: hv-bounce .65s cubic-bezier(.3, 1.6, .5, 1); }
+  .store.store[data-hover="wiggle"] :is(.pcard, .hb-catcard, .hb-cat, .hb-link, .promo, .hv-demo-card):hover { animation: hv-wiggle .55s ease-in-out; }
+  .store.store[data-hover="float"] :is(.pcard, .hb-catcard, .hb-cat, .hb-link, .promo, .hv-demo-card):hover { animation: hv-float 1.4s ease-in-out infinite alternate; box-shadow: var(--shadow-lg); }
+  .store.store[data-hover="pop"] :is(.pcard, .hb-catcard, .hb-cat, .hb-link, .promo, .hv-demo-card):hover { transform: translate(-4px, -4px); box-shadow: 6px 6px 0 var(--accent); border-color: var(--accent); }
+  .store.store[data-hover="rainbow"] :is(.pcard, .hb-catcard, .hb-cat, .hb-link, .promo, .hv-demo-card):hover { border: 2px solid transparent; box-shadow: var(--shadow-lg);
+    background: linear-gradient(var(--surface), var(--surface)) padding-box, conic-gradient(from var(--hv-ang), #ff5e7e, #ffb347, #ffe66d, #6ee7b7, #60a5fa, #a78bfa, #ff5e7e) border-box;
+    animation: hv-spin 2.4s linear infinite; }
+  .store.store[data-hover="zoomimg"] :is(.pcard, .hb-catcard, .hb-cat, .hb-link, .promo, .hv-demo-card):hover { transform: none; }
+  .store.store[data-hover="zoomimg"] :is(.pcard, .hb-catcard, .hb-cat, .hb-link, .promo, .hv-demo-card) :is(.pcard-img, .hb-catcard-img, .hv-demo-img) { overflow: hidden; }
+  .store.store[data-hover="zoomimg"] :is(.pcard, .hb-catcard, .hb-cat, .hb-link, .promo, .hv-demo-card) :is(img, .applogo, .hv-demo-img > *) { transition: transform .45s cubic-bezier(.2, .8, .2, 1); }
+  .store.store[data-hover="zoomimg"] :is(.pcard, .hb-catcard, .hb-cat, .hb-link, .promo, .hv-demo-card):hover :is(img, .applogo) { transform: scale(1.14); }
+  .store.store[data-hover="press"] :is(.pcard, .hb-catcard, .hb-cat, .hb-link, .promo, .hv-demo-card):hover { transform: translateY(3px) scale(.98); box-shadow: inset 0 3px 10px rgba(0, 0, 0, .12); filter: brightness(.98); }
+}
+@keyframes hv-bounce { 0% { transform: translateY(0); } 35% { transform: translateY(-14px); } 60% { transform: translateY(0); } 80% { transform: translateY(-5px); } 100% { transform: translateY(0); } }
+@keyframes hv-wiggle { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-3deg); } 40% { transform: rotate(3deg); } 60% { transform: rotate(-2deg); } 80% { transform: rotate(1.5deg); } }
+@keyframes hv-float { from { transform: translateY(-4px); } to { transform: translateY(-14px); } }
+@keyframes hv-spin { to { --hv-ang: 360deg; } }
+@media (prefers-reduced-motion: reduce) { .store.store[data-hover] :is(.pcard, .hb-catcard, .hb-cat, .hb-link, .promo, .hv-demo-card), .store.store[data-hover] :is(.pcard, .hb-catcard, .hb-cat, .hb-link, .promo, .hv-demo-card):hover { animation: none !important; transition: none !important; } }
