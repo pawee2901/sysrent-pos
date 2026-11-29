@@ -48,3 +48,14 @@ export async function otpSiteBrand(shopId: string): Promise<{ name: string; logo
   if (error || !data) return { name: '', logo: '' };
   return { name: String(data.site_name ?? ''), logo: /^https:\/\//.test(String(data.site_logo ?? '')) ? String(data.site_logo) : '' };
 }
+
+/**
+ * ลูกค้าค้นหา OTP ที่ไหน: site = ในเว็บร้าน · page = เว็บรับ OTP แยก · link = เว็บ OTP อื่น
+ * href = ที่ปุ่มรับ OTP พาไป ('' = เปิดค้นในเว็บร้าน) · page / link = ไม่โชว์เมนู OTP ในเว็บร้าน
+ */
+export async function otpWhere(shopId: string, pagePath: string): Promise<{ mode: 'site' | 'page' | 'link'; href: string }> {
+  const [link, pub] = await Promise.all([otpLink(shopId), otpPublic(shopId)]);
+  if (link) return { mode: 'link', href: link };
+  if (pub) return { mode: 'page', href: pagePath };
+  return { mode: 'site', href: '' };
+}

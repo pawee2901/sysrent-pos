@@ -1,6 +1,6 @@
-import { otpLink } from '@/lib/otp-link';
+import { otpWhere } from '@/lib/otp-link';
 import { latestAsks } from '@/lib/otp-quota';
-import { loginUrl } from '@/lib/routes';
+import { loginUrl, to } from '@/lib/routes';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getShop } from '@/lib/shop';
@@ -33,7 +33,7 @@ export default async function Orders() {
   const productIds = [...new Set(items.map((i) => i.product_id))];
 
   // ข้อมูลประกอบ (แต่ละอย่างพังได้โดยไม่ทำให้หน้าล่ม — เช่น ยังไม่รัน SQL ของฟีเจอร์นั้น)
-  const oLink = await otpLink(shop.id);
+  const oLink = (await otpWhere(shop.id, to('/otp-web'))).href; // เว็บรับ OTP แยก / เว็บอื่น = ปุ่มพาไปที่นั่น
   const asks = await latestAsks(items.map((i) => i.id));
   const [opts, subs, usage, reports, otp, otpMail, revs] = await Promise.all([
     d.from('shop_options').select('id, duration_days').in('id', [...new Set(items.map((i) => i.option_id))]),

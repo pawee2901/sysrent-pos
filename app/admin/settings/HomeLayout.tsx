@@ -10,11 +10,14 @@ import { ask, notify } from '@/components/dialog';
 import { AppLogo } from '@/components/AppLogo';
 import { splitLeft, untilMs } from '@/components/HomeBits';
 import { LAYOUT_TEMPLATES, type LayoutTemplate } from '@/lib/layout-templates';
-import { blockStyle, hasStyle, type BlockStyle, BLOCK_INFO, BUILTIN, DEFAULT_LAYOUT, HALF_OK, ITEMS_MAX, ITEM_SPEC, LAYOUT_MAX, PAGES_MAX, PAGE_SLUG, PALETTE, SOCIAL, newBlock, newBlockId, youtubeId, type Block, type BlockItem, type BlockType, type SocialKind, RICH_GRIDS, RICH_KEYS, richStyle } from '@/lib/home-layout';
+import { blockStyle, hasStyle, type BlockStyle, BLOCK_INFO, BUILTIN, DEFAULT_LAYOUT, HALF_OK, ITEMS_MAX, ITEM_SPEC, LAYOUT_MAX, PAGES_MAX, PAGE_SLUG, PALETTE, SOCIAL, newBlock, newBlockId, youtubeId, type Block, type BlockItem, type BlockType, type SocialKind, RICH_GRIDS, RICH_KEYS, richStyle, SYS_PAGES, contentBlock, type SysPage } from '@/lib/home-layout';
+import { to } from '@/lib/routes';
 
 type P = { id: string; name: string; category: string; image: string; template: string; from: number | null; sold: number };
 export type LayoutInit = {
   ready: boolean; blocks: Block[]; products: P[]; categories: string[]; catImages?: Record<string, string>;
+  /** กล่องของหน้าระบบ (หน้าหมวด · หน้าสินค้า · ตะกร้า · ประวัติ) */
+  sys?: { ready: boolean; map: Record<string, Block[]> };
   /** โทนสี + หัว/ท้ายเว็บ (ออกแบบทั้งร้าน) */
   design?: DesignInit;
   shop: { name: string; tagline: string; banner: string; line: boolean; facebook: boolean }; promos: string[];
@@ -155,6 +158,7 @@ export function HomeLayout({ init }: { init: LayoutInit }) {
   const [page, setPage] = useState('home');
   const [pages, setPages] = useState<PageRow[]>(init.pages.list);
   const [homeSaved, setHomeSaved] = useState<Block[]>(init.blocks);
+  const [sysSaved, setSysSaved] = useState<Record<string, Block[]>>(init.sys?.map ?? {});
   const [newPage, setNewPage] = useState<{ title: string; slug: string; tpl: string } | null>(null);
   const [tplOpen, setTplOpen] = useState(false);
   const [designOpen, setDesignOpen] = useState(false); // แผงออกแบบทั้งร้าน (สี · หัว/ท้ายเว็บ)
@@ -163,6 +167,10 @@ export function HomeLayout({ init }: { init: LayoutInit }) {
   const tplShapes = useMemo(() => Object.fromEntries(LAYOUT_TEMPLATES.map((t) => [t.key, t.build()])), []);
   const [meta, setMeta] = useState<{ title: string; slug: string; in_menu: boolean } | null>(null);
   const curPage = pages.find((x) => x.id === page) ?? null;
+  /** หน้าของระบบที่กำลังจัด (page = 'sys:cat' ฯลฯ) */
+  const sysKey = page.startsWith('sys:') ? page.slice(4) as SysPage : null;
+  const sysInfo = sysKey ? SYS_PAGES.find((x) => x.key === sysKey)! : null;
+  const globals = homeSaved.filter((b) => b.on && b.every);
   const [sel, setSel] = useState<string | null>(null);
   const [palOpen, setPalOpen] = useState(false); // มือถือ: แผงเลือกกล่องเลื่อนขึ้นจากล่าง
   const [view, setView] = useState<'pc' | 'phone'>('pc');
@@ -210,11 +218,11 @@ export function HomeLayout({ init }: { init: LayoutInit }) {
   const step = (i: number, dir: -1 | 1) => { const j = i + dir; if (j < 0 || j >= blocks.length) return; const a = [...blocks]; [a[i], a[j]] = [a[j], a[i]]; update(a); };
   function duplicate(i: number) {
     const b = blocks[i];
-    if (BUILTIN.includes(b.type)) { notify('กล่องของระบบมีได้กล่องเดียว', 'info'); return; }
+    if (BUILTIN.includes(b.type) || b.type === 'content') { notify('กล่องของระบบมีได้กล่องเดียว', 'info'); return; }
     const c = { ...structuredClone(b), id: newBlockId() }, a = [...blocks];
     a.splice(i + 1, 0, c); update(a); setSel(c.id);
   }
-  const remove = (i: number) => { update(blocks.filter((_, k) => k !== i)); setSel(null); };
+  const remove = (i: number) => { if (blocks[i]?.type === 'content') { notify('เนื้อหาของหน้าลบไม่ได้ (ย้ายตำแหน่งได้)', 'info'); return; } update(blocks.filter((_, k) => k !== i)); setSel(null); };
 
   // ---------- ลากวาง (เมาส์ + นิ้ว) ----------
   function dropAt(x: number, y: number): number | null {
@@ -283,12 +291,13 @@ export function HomeLayout({ init }: { init: LayoutInit }) {
     if (urls.length) onFiles.current(urls);
   }
 
-  async function save(list = blocks, done = curPage ? `บันทึกหน้า "${curPage.title}" แล้ว ✓` : 'บันทึกหน้าแรกแล้ว ✓'): Promise<boolean> {
+  async function save(list = blocks, done = sysInfo ? `บันทึก${sysInfo.label}แล้ว ✓` : curPage ? `บันทึกหน้า "${curPage.title}" แล้ว ✓` : 'บันทึกหน้าแรกแล้ว ✓'): Promise<boolean> {
     setBusy(true);
-    const r = await api('/api/admin/settings', curPage ? { action: 'layout', page_id: curPage.id, blocks: list } : { action: 'layout', blocks: list });
+    const r = await api('/api/admin/settings', sysKey ? { action: 'layout', sys_page: sysKey, blocks: list } : curPage ? { action: 'layout', page_id: curPage.id, blocks: list } : { action: 'layout', blocks: list });
     setBusy(false);
     if (!r.ok) { notify(r.error, 'error'); return false; }
-    if (curPage) setPages((ps) => ps.map((x) => (x.id === curPage.id ? { ...x, blocks: list } : x))); else setHomeSaved(list.length ? list : DEFAULT_LAYOUT);
+    if (sysKey) setSysSaved((m) => ({ ...m, [sysKey]: list }));
+    else if (curPage) setPages((ps) => ps.map((x) => (x.id === curPage.id ? { ...x, blocks: list } : x))); else setHomeSaved(list.length ? list : DEFAULT_LAYOUT);
     setDirty(false); notify(done); router.refresh();
     return true;
   }
@@ -298,7 +307,7 @@ export function HomeLayout({ init }: { init: LayoutInit }) {
     if (dirty && !(await save())) return;
     const target = pages.find((x) => x.id === id);
     setPage(id); setSel(null); setDirty(false); setNewPage(null);
-    setBlocks(target ? target.blocks : homeSaved);
+    setBlocks(id.startsWith('sys:') ? (sysSaved[id.slice(4)] ?? [contentBlock()]) : target ? target.blocks : homeSaved);
     setMeta(target ? { title: target.title, slug: target.slug, in_menu: target.in_menu } : null);
   }
   async function createPage() {
@@ -347,6 +356,11 @@ export function HomeLayout({ init }: { init: LayoutInit }) {
   }
   const slugFrom = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || `page-${pages.length + 1}`;
   async function reset() {
+    if (sysKey && sysInfo) {
+      if (!(await ask(`ล้างกล่องที่เพิ่มใน${sysInfo.label}?`, { text: 'เหลือแค่เนื้อหาเดิมของหน้า', ok: 'ล้างหน้า', danger: true }))) return;
+      const base = [contentBlock()]; setBlocks(base); setSel(null); save(base, 'ล้างหน้าแล้ว ✓');
+      return;
+    }
     if (curPage) {
       if (!(await ask(`ล้างกล่องทั้งหมดในหน้า "${curPage.title}"?`, { ok: 'ล้างหน้า', danger: true }))) return;
       setBlocks([]); setSel(null); save([], 'ล้างหน้าแล้ว ✓');
@@ -434,10 +448,10 @@ export function HomeLayout({ init }: { init: LayoutInit }) {
         <div><h2>จัดหน้าร้าน</h2><small className="muted">ลากกล่องจากด้านซ้ายไปวางบนหน้าร้าน · กดกล่องเพื่อแก้ไข · ลากกล่องบนหน้าร้านเพื่อย้ายที่</small></div>
         <div className="lb-top-acts">
           <button type="button" className="btn sm" onClick={() => { setSel(null); setPalOpen(false); setDesignOpen(true); }}>🎨 สี · หัว/ท้ายเว็บ</button>
-          <button type="button" className="btn sm lb-tpl-btn" onClick={() => setTplOpen(true)}>🧩 แม่แบบ</button>
+          {!sysKey && <button type="button" className="btn sm lb-tpl-btn" onClick={() => setTplOpen(true)}>🧩 แม่แบบ</button>}
           <Seg value={view} set={setView} opts={[['pc', '🖥 คอม'], ['phone', '📱 มือถือ']]} />
-          <button type="button" className="btn ghost sm" disabled={busy || !init.ready} onClick={reset}>{curPage ? 'ล้างหน้า' : 'กลับเป็นแบบเดิม'}</button>
-          <a href={curPage ? `/s/${curPage.slug}` : '/'} target="_blank" rel="noopener" className="btn ghost sm">ดูหน้านี้ ↗</a>
+          <button type="button" className="btn ghost sm" disabled={busy || !init.ready} onClick={reset}>{curPage || sysKey ? 'ล้างหน้า' : 'กลับเป็นแบบเดิม'}</button>
+          <a href={sysKey === 'cat' ? `/?c=${encodeURIComponent(init.categories[0] ?? '')}#cat` : sysKey === 'product' ? (init.products[0] ? to(`/p/${init.products[0].id}`) : '/') : sysKey === 'cart' ? to('/cart') : sysKey === 'orders' ? to('/orders') : curPage ? `/s/${curPage.slug}` : '/'} target="_blank" rel="noopener" className="btn ghost sm">ดูหน้านี้ ↗</a>
           <button type="button" className="btn primary sm" disabled={busy || !init.ready} onClick={() => save()}>{busy ? 'กำลังบันทึก…' : dirty ? 'บันทึก •' : 'บันทึก'}</button>
         </div>
       </div>
@@ -445,9 +459,12 @@ export function HomeLayout({ init }: { init: LayoutInit }) {
       <div className="lb-pages">
         <div className="lb-page-tabs" role="tablist" aria-label="หน้าที่จัด">
           <button type="button" role="tab" aria-selected={page === 'home'} className={page === 'home' ? 'on' : ''} onClick={() => openPage('home')}>🏠 หน้าแรก</button>
+          {init.sys && SYS_PAGES.map((x) => <button key={x.key} type="button" role="tab" aria-selected={page === `sys:${x.key}`} className={page === `sys:${x.key}` ? 'on' : ''} title={x.desc} onClick={() => openPage(`sys:${x.key}`)}>{x.icon} {x.label}</button>)}
           {pages.map((x) => <button key={x.id} type="button" role="tab" aria-selected={page === x.id} className={page === x.id ? 'on' : ''} onClick={() => openPage(x.id)}>📄 {x.title}</button>)}
           {init.pages.ready && pages.length < PAGES_MAX && <button type="button" className="add" onClick={() => setNewPage(newPage ? null : { title: '', slug: '', tpl: '' })}>＋ สร้างหน้าใหม่</button>}
         </div>
+        {sysInfo && <small className="muted" style={{ margin: 0 }}>{sysInfo.icon} <b>{sysInfo.label}</b> — กล่อง &quot;เนื้อหาของหน้า&quot; = {sysInfo.desc} (ระบบแสดงให้เอง) · ลากกล่องอื่นมาวางเหนือ / ใต้ได้{globals.length > 0 && ' · กล่องที่ตั้ง "ทุกหน้า" แก้ที่แท็บหน้าแรก'}</small>}
+        {sysKey && init.sys && !init.sys.ready && <small className="lb-warn" style={{ margin: 0 }}>ต้องรัน SQL <code>0060_page_layouts.sql</code> ใน Supabase ก่อน ถึงจะบันทึกหน้านี้ได้</small>}
         {!init.pages.ready && <small className="lb-warn" style={{ margin: 0 }}>อยากสร้างหลายหน้า: รัน SQL <code>0035_shop_pages.sql</code> ใน Supabase ก่อน</small>}
         {newPage && (
           <div className="lb-page-form">
@@ -501,6 +518,7 @@ export function HomeLayout({ init }: { init: LayoutInit }) {
         <div className="lb-stage" onPointerDown={(e) => { if (e.target === e.currentTarget) setSel(null); }}>
           <div className={`lb-canvas ${view}`} style={paletteVars(live) as React.CSSProperties}>
             <div className="cv-topbar"><b>{init.shop.name}</b><span /><span /></div>
+            {page !== 'home' && globals.filter((b) => b.every === 'top').map((b) => <div key={b.id} className="cv-global">{BLOCK_INFO[b.type].icon} {BLOCK_INFO[b.type].label} · ทุกหน้า (แก้ที่หน้าแรก)</div>)}
             <div ref={canvas} className="cv-flow">
               {blocks.flatMap((b, i) => {
                 const half = !!b.half && HALF_OK.includes(b.type);
@@ -520,13 +538,14 @@ export function HomeLayout({ init }: { init: LayoutInit }) {
                         <button type="button" aria-label="ลบ" title="ลบ" onClick={() => remove(i)}>🗑</button>
                       </div>
                     )}
-                    <div className="cv-body">{(() => { const st = blockStyle(b.style); return st ? <div className={st.className} style={st.style as React.CSSProperties}><Preview b={b} d={init} /></div> : <Preview b={b} d={init} />; })()}</div>
+                    <div className="cv-body">{b.type === 'content' ? <div className="cv-content"><b>📄 {sysInfo?.label ?? 'เนื้อหาของหน้า'}</b><small>{sysInfo?.desc ?? 'ส่วนที่ระบบแสดงเอง'}</small></div> : (() => { const st = blockStyle(b.style); return st ? <div className={st.className} style={st.style as React.CSSProperties}><Preview b={b} d={init} /></div> : <Preview b={b} d={init} />; })()}</div>
                   </div>
                 )];
               })}
               {dropLine(blocks.length)}
               {!blocks.length && <div className="cv-start"><span className="lb-pc-only">ลากกล่องจากด้านซ้ายมาวางตรงนี้</span><span className="lb-m-only">กด ＋ เพิ่มกล่อง ด้านล่าง</span></div>}
             </div>
+            {page !== 'home' && globals.filter((b) => b.every === 'bottom').map((b) => <div key={b.id} className="cv-global">{BLOCK_INFO[b.type].icon} {BLOCK_INFO[b.type].label} · ทุกหน้า (แก้ที่หน้าแรก)</div>)}
           </div>
         </div>
 
@@ -658,15 +677,16 @@ export function HomeLayout({ init }: { init: LayoutInit }) {
                 {b.type === 'quote' && <>{txt('text', 'ข้อความ', { rows: 3, max: 300 })}<div className="field"><span>จัดข้อความ</span><Seg value={b.align ?? 'center'} set={(v) => patch(b.id, { align: v })} opts={[['left', 'ชิดซ้าย (มีเส้นข้าง)'], ['center', 'กึ่งกลาง']]} /></div></>}
                 {ITEM_SPEC[b.type] && renderItems(b)}
                 {b.type === 'space' && <div className="field"><span>ขนาด</span><Seg value={b.size ?? 'm'} set={(v) => patch(b.id, { size: v })} opts={[['s', 'เล็ก'], ['m', 'กลาง'], ['l', 'ใหญ่']]} /></div>}
-                {b.type !== 'space' && b.type !== 'divider' && styleEditor(b)}
-                {b.type !== 'products' && <div className="field"><span>แสดงที่หน้า</span><Seg value={b.every ?? ''} set={(v) => patch(b.id, { every: v || undefined })} opts={[['', 'หน้าแรก'], ['top', 'ทุกหน้า · บนสุด'], ['bottom', 'ทุกหน้า · ล่างสุด']]} />
+                {b.type !== 'space' && b.type !== 'divider' && b.type !== 'content' && styleEditor(b)}
+                {b.type === 'content' && <p className="muted lb-note">ส่วนนี้ระบบแสดงเองตามหน้าจริง ลากขึ้น / ลงเพื่อวางกล่องอื่นไว้เหนือหรือใต้เนื้อหา</p>}
+                {page === 'home' && b.type !== 'products' && <div className="field"><span>แสดงที่หน้า</span><Seg value={b.every ?? ''} set={(v) => patch(b.id, { every: v || undefined })} opts={[['', 'หน้าแรก'], ['top', 'ทุกหน้า · บนสุด'], ['bottom', 'ทุกหน้า · ล่างสุด']]} />
                   <small className="faint">ทุกหน้า = ขึ้นทั้งหน้าแรก หน้าหมวด หน้าสินค้า ตะกร้า ประวัติ (เช่น แถบโปรโมชั่น · แถบความมั่นใจ)</small></div>}
                 {HALF_OK.includes(b.type) && <div className="field"><span>ความกว้าง</span><Seg value={!!b.half} set={(v) => patch(b.id, { half: v })} opts={[[false, 'เต็มแถว'], [true, 'ครึ่งแถว']]} />
                   <small className="faint">ครึ่งแถว 2 กล่องติดกัน = วางคู่กัน ทั้งจอคอมและมือถือ</small></div>}
                 <div className="lb-row lb-props-foot">
-                  <button type="button" className="btn ghost sm" onClick={() => patch(b.id, { on: !b.on })}>{b.on ? '👁 ซ่อนกล่องนี้' : '👁 แสดงกล่องนี้'}</button>
-                  {!builtin && <button type="button" className="btn ghost sm" onClick={() => duplicate(selIdx)}>⧉ ทำซ้ำ</button>}
-                  <button type="button" className="btn ghost sm danger" onClick={() => remove(selIdx)}>🗑 ลบ</button>
+                  {b.type !== 'content' && <button type="button" className="btn ghost sm" onClick={() => patch(b.id, { on: !b.on })}>{b.on ? '👁 ซ่อนกล่องนี้' : '👁 แสดงกล่องนี้'}</button>}
+                  {!builtin && b.type !== 'content' && <button type="button" className="btn ghost sm" onClick={() => duplicate(selIdx)}>⧉ ทำซ้ำ</button>}
+                  {b.type !== 'content' && <button type="button" className="btn ghost sm danger" onClick={() => remove(selIdx)}>🗑 ลบ</button>}
                 </div>
               </div>
             );

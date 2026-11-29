@@ -18,7 +18,9 @@ export default async function OtpPage() {
   if (link) redirect(link);
   const me = await getCustomer();
   // ยังไม่ล็อกอิน + ร้านเปิดหน้ารับ OTP → ไปเว็บรับ OTP (แยกจากหน้าร้าน)
-  if (!me) redirect((await otpPublic(shop.id)) ? to('/otp-web') : loginUrl('/otp'));
+  // ร้านใช้เว็บรับ OTP แยก = ไปที่เว็บนั้นเสมอ (ไม่ค้นในเว็บร้าน)
+  if (await otpPublic(shop.id)) redirect(to('/otp-web'));
+  if (!me) redirect(loginUrl('/otp'));
   const [accounts, apps] = await Promise.all([otpAccounts(shop.id, me.id), otpAppTiles(shop.id)]);
   return (
     <div style={{ maxWidth: 560, margin: '0 auto', display: 'grid', gap: 14 }}>

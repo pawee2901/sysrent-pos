@@ -992,3 +992,6 @@ a.hb-rich-cell:hover { filter: brightness(1.05); transform: scale(.985); }
 .cat-nav::-webkit-scrollbar { display: none; }
 .cat-nav a { flex: none; padding: 6px 14px; border-radius: 99px; font-size: 14px; font-weight: 600; color: var(--muted); background: var(--surface); border: 1px solid var(--line); }
 .cat-nav a:hover { color: var(--accent); border-color: var(--accent); }
+
+/* กล่องที่ร้านจัดไว้ใต้เนื้อหาของหน้าระบบ */
+.page-after { margin-top: 8px; }

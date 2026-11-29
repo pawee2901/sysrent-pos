@@ -1,4 +1,4 @@
-import { otpLink } from '@/lib/otp-link';
+import { otpWhere } from '@/lib/otp-link';
 import { latestAsks } from '@/lib/otp-quota';
 import { OtpAskStatus } from '@/components/OtpAskStatus';
 import { loginUrl } from '@/lib/routes';
@@ -33,7 +33,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   const items = (o.shop_order_items ?? []) as I[];
   // วิธีการใช้งานของสินค้า (ยังไม่รัน 0011 = ไม่แสดง)
   const ids = [...new Set(items.map((i) => i.product_id))];
-  const oLink = await otpLink(shop.id);
+  const oLink = (await otpWhere(shop.id, to('/otp-web'))).href; // เว็บรับ OTP แยก / เว็บอื่น = ปุ่มพาไปที่นั่น
   const asks = await latestAsks(items.map((i) => i.id));
   const [media, otp, otpMail] = await Promise.all([productMedia({ ids }).then((m) => m.map), otpApps(shop, ids), otpEmails(items.filter((i) => i.status === 'delivered').map((i) => i.id))]);
   const usage: Record<string, string> = Object.fromEntries([...media].map(([id, m]) => [id, m.usage]));

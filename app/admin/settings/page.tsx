@@ -3,7 +3,7 @@ import { can } from '@/lib/plan';
 import { ownedThemes } from '@/lib/themes';
 import { adminShop } from '@/lib/admin-page';
 import { SettingsClient } from './SettingsClient';
-import { parseLayout } from '@/lib/home-layout';
+import { parseLayout, parseSysLayout, SYS_KEYS } from '@/lib/home-layout';
 import { loadProducts } from '@/lib/catalog';
 import { parseContacts } from '@/lib/contacts';
 import { PUSH_EVENT_KEYS } from '@/lib/push-events';
@@ -21,6 +21,9 @@ export default async function AdminSettings() {
   const sm = await d.from('shops').select('smtp_user').eq('id', shop.id).maybeSingle(); // ยังไม่รัน 0021 = error
   const pc = await d.from('shops').select('promo_cards').eq('id', shop.id).maybeSingle(); // ยังไม่รัน 0031 = error
   const hl = await d.from('shops').select('home_layout').eq('id', shop.id).maybeSingle(); // ยังไม่รัน 0034 = error
+  const pl = await d.from('shops').select('page_layouts').eq('id', shop.id).maybeSingle(); // ยังไม่รัน 0060 = error
+  const plMap = (pl.data?.page_layouts ?? {}) as Record<string, unknown>;
+  const sys = { ready: !pl.error, map: Object.fromEntries(SYS_KEYS.map((k) => [k, parseSysLayout(plMap[k])])) };
   const sh = await d.from('shops').select('btn_radius, box_radius').eq('id', shop.id).maybeSingle(); // ยังไม่รัน 0041 = error
   const prods = await loadProducts(shop.id);
   const plist = prods.map((p) => ({ id: p.id, name: p.name, category: p.category, image: p.image, template: p.template, from: p.from, sold: p.sold }));
@@ -44,7 +47,7 @@ export default async function AdminSettings() {
       when: m < 60 ? `${m} นาทีที่แล้ว` : m < 1440 ? `${Math.round(m / 60)} ชม.ที่แล้ว` : `${Math.round(m / 1440)} วันที่แล้ว`,
     };
   });
-  const layout = { recent, pages, ready: !hl.error, blocks: parseLayout(hl.data?.home_layout), products: plist,
+  const layout = { sys, recent, pages, ready: !hl.error, blocks: parseLayout(hl.data?.home_layout), products: plist,
     catImages: (await categoryImages(shop.id)).map,
     design: await shopDesign(shop.id),
     categories: mergeCategories(await shopCategories(shop.id), plist.map((p) => p.category).filter(Boolean)).filter((c) => plist.some((p) => p.category === c)),

@@ -7,7 +7,7 @@ export type BlockType =
   | 'hero' | 'promos' | 'live' | 'stats' | 'products' | 'how'
   | 'featured' | 'cats' | 'text' | 'image' | 'gallery' | 'imgtext' | 'notice' | 'button' | 'contact' | 'faq'
   | 'coupon' | 'countdown' | 'video' | 'divider' | 'space'
-  | 'heading' | 'slider' | 'cta' | 'features' | 'steps' | 'reviews' | 'pricelist' | 'numbers' | 'marquee' | 'logos' | 'social' | 'spotlight' | 'quote' | 'linkcards' | 'badges' | 'realreviews' | 'richmenu' | 'catrows';
+  | 'heading' | 'slider' | 'cta' | 'features' | 'steps' | 'reviews' | 'pricelist' | 'numbers' | 'marquee' | 'logos' | 'social' | 'spotlight' | 'quote' | 'linkcards' | 'badges' | 'realreviews' | 'richmenu' | 'catrows' | 'content';
 /** รายการย่อยในกล่อง (รูปในแกลเลอรี · คำถามในถาม-ตอบ) */
 export type BlockItem = { image?: string; link?: string; q?: string; a?: string; icon?: string; stars?: number; kind?: SocialKind };
 export type SocialKind = 'line' | 'facebook' | 'instagram' | 'tiktok' | 'youtube' | 'x' | 'discord' | 'telegram' | 'web';
@@ -146,6 +146,7 @@ export const BLOCK_INFO: Record<BlockType, { icon: string; label: string; desc: 
   linkcards: { icon: '🗃️', label: 'การ์ดลิงก์', desc: 'รูป + หัวข้อ กดไปหน้าอื่น' },
   badges: { icon: '✅', label: 'แถบความมั่นใจ', desc: 'ส่งไว · ปลอดภัย · มีประกัน' },
   realreviews: { icon: '🌟', label: 'รีวิวจากผู้ซื้อจริง', desc: 'ดึงรีวิว + คะแนนจริงของลูกค้าอัตโนมัติ' },
+  content: { icon: '📄', label: 'เนื้อหาของหน้า', desc: 'ส่วนที่ระบบแสดงเอง (ย้ายตำแหน่งได้ ลบไม่ได้)' },
   catrows: { icon: '🗂️', label: 'หมวดหมู่แบบยาว', desc: 'ทุกหมวดเรียงเป็นแถบยาว หัวหมวด + แถวสินค้าในหมวด' },
   richmenu: { icon: '🔲', label: 'ป้ายเมนู', desc: 'รูปหลายช่อง กดแต่ละช่องไปคนละหน้า (แบบ Rich menu LINE)' },
 };
@@ -238,4 +239,23 @@ export function youtubeId(raw: string | undefined): string | null {
   if (host === 'youtu.be') id = u.pathname.slice(1).split('/')[0];
   else if (host === 'youtube.com' || host === 'youtube-nocookie.com') id = u.searchParams.get('v') ?? u.pathname.match(/^\/(?:shorts|embed|live)\/([^/?#]+)/)?.[1] ?? '';
   return /^[A-Za-z0-9_-]{6,20}$/.test(id) ? id : null;
+}
+
+/* ---------- หน้าของระบบที่จัดกล่องเพิ่มได้ (0060) ---------- */
+export const SYS_PAGES = [
+  { key: 'cat', icon: '🗂', label: 'หน้าหมวด', desc: 'หัวหมวด + รูปปก · ปุ่มหมวด · สินค้าในหมวด (และผลค้นหา)' },
+  { key: 'product', icon: '🛍', label: 'หน้าสินค้า', desc: 'รูปสินค้า · เลือกแพ็กเกจ · ปุ่มซื้อ · รายละเอียด' },
+  { key: 'cart', icon: '🧺', label: 'ตะกร้า', desc: 'รายการในตะกร้า · ยอดรวม · ปุ่มชำระเงิน' },
+  { key: 'orders', icon: '🧾', label: 'ประวัติการซื้อ', desc: 'ออเดอร์ของลูกค้า · ข้อมูลบัญชีที่ได้ · ปุ่มรับ OTP' },
+] as const;
+export type SysPage = (typeof SYS_PAGES)[number]['key'];
+export const SYS_KEYS = SYS_PAGES.map((p) => p.key) as [SysPage, ...SysPage[]];
+export const contentBlock = (): Block => ({ id: 'content', type: 'content', on: true });
+/** กล่องของหน้าระบบ: ต้องมี "เนื้อหาของหน้า" 1 กล่องเสมอ (ไม่มี = ต่อท้ายให้) */
+export function parseSysLayout(raw: unknown): Block[] {
+  const types = Object.keys(BLOCK_INFO);
+  const list = Array.isArray(raw) ? (raw as Block[]).filter((b) => b && typeof b === 'object' && types.includes(b.type) && typeof b.id === 'string').slice(0, LAYOUT_MAX) : [];
+  const seen = list.filter((b) => b.type === 'content');
+  const clean = seen.length > 1 ? list.filter((b) => b.type !== 'content' || b === seen[0]) : list;
+  return seen.length ? clean.map((b) => (b.type === 'content' ? { ...b, on: true } : b)) : [...clean, contentBlock()];
 }

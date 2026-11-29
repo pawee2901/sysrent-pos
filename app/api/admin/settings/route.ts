@@ -15,7 +15,7 @@ import { parseMusic } from '@/lib/music';
 import { CONTACTS_MAX, contactError, isContactKind } from '@/lib/contacts';
 import { pushShop } from '@/lib/push';
 import { PUSH_EVENT_KEYS, type PushEvent } from '@/lib/push-events';
-import { BLOCK_INFO, BUILTIN, HEX6, RICH_KEYS, type RichGrid, ITEMS_MAX, LAYOUT_MAX, PAGES_MAX, PAGE_SLUG, SOCIAL, youtubeId, type BlockType, type SocialKind } from '@/lib/home-layout';
+import { BLOCK_INFO, BUILTIN, HEX6, RICH_KEYS, type RichGrid, ITEMS_MAX, LAYOUT_MAX, PAGES_MAX, PAGE_SLUG, SOCIAL, youtubeId, type BlockType, type SocialKind, SYS_KEYS } from '@/lib/home-layout';
 
 const https = (max: number) => z.string().trim().max(max).refine((u) => !u || /^https:\/\//.test(u), 'ลิงก์ต้องขึ้นต้นด้วย https://');
 /** ลิงก์ในร้าน (/p/...) หรือ https:// */
@@ -87,7 +87,7 @@ const schema = z.discriminatedUnion('action', [
   // กล่องรูปใต้รูปหน้าแรก (สูงสุด 8 · [] = ไม่แสดง)
   z.object({ action: z.literal('promos'), cards: z.array(z.object({ image: https(500).refine(Boolean, 'ใส่รูปก่อน'), link })).max(8) }),
   // จัดหน้าแรก ([] = กลับเป็นแบบเดิม) · กล่องของระบบมีได้อย่างละ 1
-  z.object({ action: z.literal('layout'), page_id: z.string().uuid().optional(), blocks: z.array(block).max(LAYOUT_MAX)
+  z.object({ action: z.literal('layout'), page_id: z.string().uuid().optional(), sys_page: z.enum(SYS_KEYS).optional(), blocks: z.array(block).max(LAYOUT_MAX)
     .refine((a) => BUILTIN.every((t) => a.filter((x) => x.type === t).length <= 1), 'กล่องของระบบใส่ได้อย่างละ 1 กล่อง')
     .refine((a) => new Set(a.map((x) => x.id)).size === a.length, 'รหัสกล่องซ้ำ') }),
   // หน้าเพิ่มเติม (/s/ชื่อ)
@@ -186,6 +186,15 @@ export async function POST(req: Request) {
     const line = links.find((c) => c.kind === 'line')?.url ?? '', facebook = links.find((c) => c.kind === 'facebook')?.url ?? '';
     const { error } = await d.from('shops').update({ contact_links: links, line_url: line, facebook_url: facebook }).eq('id', a.shop.id);
     return error ? fail(/contact_links/.test(error.message) ? 'ยังไม่ได้รัน SQL 0037_shop_contact_links.sql' : 'บันทึกไม่สำเร็จ', 500) : NextResponse.json({ ok: true });
+  }
+  if (b.data.action === 'layout' && b.data.sys_page) {
+    // หน้าของระบบ: ต้องมีกล่อง "เนื้อหาของหน้า" 1 กล่อง
+    if (b.data.blocks.filter((x) => x.type === 'content').length !== 1) return fail('ต้องมีกล่อง "เนื้อหาของหน้า" 1 กล่อง');
+    const cur = await d.from('shops').select('page_layouts').eq('id', a.shop.id).maybeSingle();
+    if (cur.error) return fail(/page_layouts/.test(cur.error.message) ? 'ยังไม่ได้รัน SQL 0060_page_layouts.sql' : 'บันทึกไม่สำเร็จ', 500);
+    const map = { ...((cur.data?.page_layouts ?? {}) as Record<string, unknown>), [b.data.sys_page]: b.data.blocks };
+    const { error } = await d.from('shops').update({ page_layouts: map }).eq('id', a.shop.id);
+    return error ? fail('บันทึกไม่สำเร็จ', 500) : NextResponse.json({ ok: true });
   }
   if (b.data.action === 'layout' && b.data.page_id) {
     const { data, error } = await d.from('shop_pages').update({ blocks: b.data.blocks, updated_at: new Date().toISOString() }).eq('id', b.data.page_id).eq('shop_id', a.shop.id).select('id');

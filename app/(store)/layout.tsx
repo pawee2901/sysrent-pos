@@ -25,6 +25,7 @@ import { CONTACT_KINDS, contactHref } from '@/lib/contacts';
 import { shopDesign } from '@/lib/palette-server';
 import { paletteVars } from '@/lib/palette';
 import { parseLayout } from '@/lib/home-layout';
+import { otpWhere } from '@/lib/otp-link';
 import { mergeCategories, shopCategories } from '@/lib/categories';
 import { Blocks } from '@/components/Blocks';
 import '../store.css';
@@ -53,6 +54,8 @@ export default async function StoreLayout({ children }: { children: React.ReactN
     db().from('shops').select('home_layout').eq('id', shop.id).maybeSingle(),
     frame.catnav ? Promise.all([shopCategories(shop.id), db().from('shop_products').select('category').eq('shop_id', shop.id).eq('active', true).limit(2000)]) : Promise.resolve(null),
   ]);
+  // OTP แบบเว็บแยก / ลิงก์เว็บอื่น = ไม่โชว์เมนู OTP ในเว็บร้าน
+  const otpInStore = can(shop.plan, 'otp') && (await otpWhere(shop.id, to('/otp-web'))).mode === 'site';
   const every = parseLayout(hl?.home_layout).filter((b) => b.on && b.every);
   const siteTop = every.filter((b) => b.every === 'top'), siteBottom = every.filter((b) => b.every === 'bottom');
   const usedCats = catRows ? new Set(((catRows[1].data ?? []) as { category: string }[]).map((r) => r.category).filter(Boolean)) : null;
@@ -94,7 +97,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
             {me && <Link href={to('/wallet')} className="wallet-chip" title="เติมเงิน"><Icon name="wallet" size={18} />{baht(me.balance)}</Link>}
             <Link href={to('/cart')} className="icon-btn" aria-label="ตะกร้า"><Icon name="bag" size={22} /><CartCount /></Link>
             {me
-              ? <UserMenu username={me.username} contact={me.contact} balance={baht(me.balance)} isAdmin={isAdmin} isAgent={!!agent} email={email} mailOn={can(shop.plan, 'mail')} otpOn={can(shop.plan, 'otp')} avatar={av?.data?.avatar_url ?? ''} />
+              ? <UserMenu username={me.username} contact={me.contact} balance={baht(me.balance)} isAdmin={isAdmin} isAgent={!!agent} email={email} mailOn={can(shop.plan, 'mail')} otpOn={otpInStore} avatar={av?.data?.avatar_url ?? ''} />
               : <Link href={to('/login')} className="btn primary sm">เข้าสู่ระบบ</Link>}
           </div>
         </div>
@@ -123,7 +126,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
       </footer>
       <ContactFab links={contacts} />
       {(shop.popup_text || shop.popup_image) && <Popup shop={shop.slug} text={shop.popup_text} image={shop.popup_image} link={shop.popup_link} />}
-      {frame.tabbar !== false && <TabBar loggedIn={!!me} otp={can(shop.plan, 'otp')} />}
+      {frame.tabbar !== false && <TabBar loggedIn={!!me} otp={otpInStore} />}
     </div>
     </CartProvider>
   );
