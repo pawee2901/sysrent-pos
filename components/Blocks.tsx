@@ -62,7 +62,7 @@ export async function Blocks({ blocks: input, c = '', q = '' }: { blocks: Block[
   const used = new Set(products.map((p) => p.category).filter(Boolean));
   const cats = mergeCategories(await shopCategories(shop.id), [...used]).filter((x) => used.has(x));
   // รูปปกหมวด (เฉพาะเมื่อมีกล่องหมวดแบบรูปปกใหญ่ · ยังไม่รัน 0055 = ใช้โลโก้สินค้าแทน)
-  const catImgs = input.some((b) => b.on && ((b.type === 'cats' && b.variant === 'cover') || b.type === 'catrows')) ? await categoryImages(shop.id) : { ready: false, map: {} as Record<string, string> };
+  const catImgs = c || input.some((b) => b.on && ((b.type === 'cats' && b.variant === 'cover') || b.type === 'catrows')) ? await categoryImages(shop.id) : { ready: false, map: {} as Record<string, string> };
   const term = q.trim().toLowerCase();
   const shown = products.filter((p) => (!c || p.category === c) && (!term || p.name.toLowerCase().includes(term)));
   const sold = products.reduce((s, p) => s + p.sold, 0);
@@ -333,6 +333,35 @@ export async function Blocks({ blocks: input, c = '', q = '' }: { blocks: Block[
     const out = render(b);
     const st = out ? blockStyle(b.style) : null;
     return st ? <div className={st.className} style={st.style as React.CSSProperties}>{out}</div> : out;
+  }
+  // ลูกค้ากดหมวด / ค้นหา = หน้าหมวดเต็ม ๆ (หัวหมวด + รูปปก · ปุ่มหมวด · สินค้า) ไม่ดันหน้าแรกที่ร้านออกแบบไว้ลงไปข้างล่าง
+  if (term || c) {
+    const first = layout[0];
+    const bar = first && (first.type === 'notice' || first.type === 'marquee') ? <div className="hb-row hb-topbar">{styled(first)}</div> : null;
+    const img = c ? catImgs.map[c] : '';
+    const lead = shown.find((p) => p.image) ?? shown[0];
+    return (<>
+      {bar}
+      <section className="catpage" id="cat">
+        <div className={`catpage-head${img ? ' has-img' : ''}`}>
+          {img && <img className="catpage-bg" src={img} alt="" />}
+          <nav className="catpage-crumb" aria-label="ตำแหน่ง"><Link href="/">หน้าแรก</Link><span aria-hidden>›</span><span>{c || 'ค้นหา'}</span></nav>
+          <div className="catpage-title">
+            {!img && lead && <span className="catpage-ic"><AppLogo image={lead.image} template={lead.template} name={lead.name} /></span>}
+            <div><h1>{c || `ผลการค้นหา "${q}"`}</h1><small>{shown.length} รายการ{c && term ? ` · ค้นหา "${q}"` : ''}</small></div>
+          </div>
+        </div>
+        {cats.length > 1 && (
+          <div className="chips catpage-chips">
+            <Link href="/" className="chip">หน้าแรก</Link>
+            {cats.map((x) => <Link key={x} href={`/?c=${encodeURIComponent(x)}#cat`} className={`chip${x === c ? ' on' : ''}`}>{x}</Link>)}
+          </div>
+        )}
+        {shown.length ? <div className="grid">{shown.map((p) => <Card key={p.id} p={p} />)}</div>
+          : <div className="card catpage-empty"><p className="muted">{products.length ? 'ไม่พบสินค้าที่ค้นหา' : 'ร้านกำลังเตรียมสินค้า แวะมาใหม่เร็ว ๆ นี้นะ'}</p></div>}
+        <div className="catpage-foot"><Link href="/" className="btn">← กลับหน้าแรก</Link></div>
+      </section>
+    </>);
   }
   // กล่องครึ่งแถวที่อยู่ติดกัน = จับคู่วางข้างกัน (จอคอม)
   const rows: React.ReactNode[] = [];

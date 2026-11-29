@@ -960,3 +960,32 @@ a.hb-rich-cell:hover { filter: brightness(1.05); transform: scale(.985); }
 .hb-topbar > *, .hb-topbar .hb { margin-top: 0 !important; border-radius: 0 !important; box-shadow: none !important; border-left: 0 !important; border-right: 0 !important; }
 .hb-topbar .hb-notice { padding: 11px 16px; }
 .hb-topbar .hb-marquee { padding: 10px 0; }
+
+/* หน้าหมวด / ผลค้นหา: หัวหมวด (รูปปกถ้ามี) · ปุ่มหมวด · สินค้า */
+.catpage { display: grid; gap: 18px; margin-top: 8px; scroll-margin-top: 90px; }
+.catpage-head { position: relative; overflow: hidden; display: grid; gap: 14px; padding: 22px 24px; border-radius: var(--hb-r, 22px); border: 1px solid var(--line);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 14%, var(--surface)), var(--surface)); box-shadow: var(--shadow); }
+.catpage-head.has-img { min-height: 190px; align-content: space-between; border: 0; color: #fff; }
+.catpage-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
+.catpage-head.has-img::after { content: ''; position: absolute; inset: 0; z-index: 0; background: linear-gradient(180deg, rgba(0,0,0,.05) 30%, rgba(0,0,0,.62)); }
+.catpage-head > :not(.catpage-bg) { position: relative; z-index: 1; }
+.catpage-crumb { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+.catpage-crumb a { color: var(--accent); font-weight: 600; }
+.has-img .catpage-crumb { color: rgba(255,255,255,.85); }
+.has-img .catpage-crumb a { color: #fff; }
+.catpage-title { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.catpage-title h1 { margin: 0; font-size: clamp(24px, 4vw, 34px); line-height: 1.15; overflow-wrap: anywhere; }
+.catpage-title small { color: var(--muted); font-size: 14px; }
+.has-img .catpage-title small { color: rgba(255,255,255,.85); }
+.catpage-ic { flex: none; width: 60px; height: 60px; border-radius: 16px; overflow: hidden; }
+.catpage-ic .applogo { width: 100%; height: 100%; border-radius: 0; }
+.catpage-chips { margin: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.catpage-chips::-webkit-scrollbar { display: none; }
+.catpage-chips .chip { flex: none; }
+.catpage-empty { padding: 28px; text-align: center; }
+.catpage-foot { display: flex; justify-content: center; padding-top: 6px; }
+@media (max-width: 560px) {
+  .catpage-head { padding: 16px; }
+  .catpage-head.has-img { min-height: 150px; }
+  .catpage-ic { width: 48px; height: 48px; border-radius: 13px; }
+}
