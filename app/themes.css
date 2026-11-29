@@ -932,9 +932,9 @@
 .store[data-style="stream"] .sec-head h2 { font-size: 24px; }
 .store[data-style="stream"] .chip { border-radius: 999px; background: transparent; border: 1px solid #3a3a46; color: var(--muted); }
 .store[data-style="stream"] .chip.on { background: #fff; color: #0b0b10; border-color: #fff; box-shadow: none; }
-.store[data-style="stream"] .pcard { border: 0; background: transparent; padding: 0; box-shadow: none; border-radius: 12px; }
+.store[data-style="stream"] .pcard { border: 1px solid var(--line); background: var(--surface); padding: 8px; box-shadow: none; border-radius: 14px; }
 .store[data-style="stream"] .pcard:hover { transform: scale(1.06); box-shadow: none; z-index: 2; }
-.store[data-style="stream"] .pcard-img { border-radius: 12px; aspect-ratio: 2 / 3; height: auto; background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 35%, #1a1a22), #0b0b10 120%); }
+.store[data-style="stream"] .pcard-img { border-radius: 10px; background: #0b0b10; }
 .store[data-style="stream"] .pcard-img .tag { background: var(--accent); color: var(--accent-ink); border-radius: 4px; }
 .store[data-style="stream"] .pcard-price, .store[data-style="stream"] .stat b { background: none; color: var(--accent); -webkit-text-fill-color: currentColor; font-family: var(--font-head); }
 /* หน้าแรก: สินค้าทั้งหมดเรียงเป็นแถวโปสเตอร์ เลื่อนซ้ายขวา (หน้าหมวดยังเป็นตารางปกติ) */
