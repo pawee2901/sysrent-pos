@@ -1,4 +1,5 @@
 'use client';
+import { ask } from '@/components/dialog';
 import { ImgHint } from '@/components/ImgHint';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -107,12 +108,13 @@ export function SettingsClient({ shape: shapeInit, initial, look: lookInit, them
   }
   async function saveTheme(key: string) {
     if (key === theme) return;
+    if (!(await ask('เปลี่ยนเป็นธีมนี้?', { text: 'สีร้าน · โทนสีที่ตั้งเอง · พื้นหลัง · ความมนของปุ่ม/กล่อง จะเปลี่ยนเป็นแบบของธีมทั้งหมด (กล่องที่จัดไว้ในหน้าร้านยังอยู่ครบ)', ok: 'ใช้ธีมนี้' }))) return;
     setBusy(true); setMsg('');
     const r = await api('/api/admin/settings', { action: 'theme', theme: key });
     setBusy(false);
     if (!r.ok) { setMsg(r.error); return; }
     setTheme(key); setLook({ ...look, bg_style: 'default' });
-    setMsg(look.bg_style !== 'default' ? 'เปลี่ยนธีมแล้ว ✓ พื้นหลังเปลี่ยนเป็นแบบของธีมด้วย' : 'เปลี่ยนธีมแล้ว ✓ เปิดหน้าร้านดูได้เลย'); router.refresh();
+    setMsg('เปลี่ยนธีมแล้ว ✓ สี · พื้นหลัง · ความมน เปลี่ยนเป็นแบบของธีมทั้งหมด (ปรับต่อเองได้ที่ จัดหน้าร้าน → สี · หัว/ท้ายเว็บ)'); router.refresh();
   }
   async function saveLook() {
     setBusy(true); setMsg('');

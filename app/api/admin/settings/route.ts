@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { db } from '@/lib/db';
 import { body, fail, requireAdmin } from '@/lib/api';
 import { adminKind, hashPassword } from '@/lib/auth';
-import { canUseTheme, ownedThemes } from '@/lib/themes';
+import { canUseTheme, ownedThemes, themeOf } from '@/lib/themes';
 import { can, PLAN_LABEL, minPlan, type Feature } from '@/lib/plan';
 import { HEX, isAccent } from '@/lib/colors';
 import { DISCORD_URL, postDiscord } from '@/lib/notify';
@@ -164,9 +164,14 @@ export async function POST(req: Request) {
   }
   if (b.data.action === 'theme') {
     if (!canUseTheme(b.data.theme, ownedThemes(a.shop.plan, a.shop.themes_owned))) return fail('ธีมนี้ต้องปลดล็อกที่ sysrent.shop ก่อน', 403);
-    // เปลี่ยนธีม = พื้นหลังกลับเป็น "ตามธีม" (รูปพื้นหลังที่อัปไว้ยังเก็บอยู่ เลือกกลับได้)
-    const { error } = await d.from('shops').update({ theme: b.data.theme, bg_style: 'default' }).eq('id', a.shop.id);
-    return error ? fail('บันทึกไม่สำเร็จ', 500) : NextResponse.json({ ok: true });
+    // เปลี่ยนธีม = หน้าตากลับเป็นแบบของธีมทั้งหมด: พื้นหลัง · สีร้าน (สีแนะนำของธีม) · โทนสีที่ตั้งเอง · ความมนปุ่ม/กล่อง
+    // (รูปพื้นหลังที่อัปไว้ยังเก็บอยู่ เลือกกลับได้)
+    const t = themeOf(b.data.theme);
+    const { error } = await d.from('shops').update({ theme: b.data.theme, bg_style: 'default', ...(t ? { accent: t.accent } : {}) }).eq('id', a.shop.id);
+    if (error) return fail('บันทึกไม่สำเร็จ', 500);
+    await d.from('shops').update({ palette: {} }).eq('id', a.shop.id).then(() => {}, () => {}); // ยังไม่รัน 0056 = ข้าม
+    await d.from('shops').update({ btn_radius: null, box_radius: null }).eq('id', a.shop.id).then(() => {}, () => {}); // ยังไม่รัน 0041 = ข้าม
+    return NextResponse.json({ ok: true });
   }
   if (b.data.action === 'promos') {
     const { error } = await d.from('shops').update({ promo_cards: b.data.cards }).eq('id', a.shop.id);
