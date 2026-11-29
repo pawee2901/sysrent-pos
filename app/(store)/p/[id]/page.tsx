@@ -1,3 +1,4 @@
+import { LineIcon } from '@/components/LineIcon';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getShop, baht, shopOpen } from '@/lib/shop';
@@ -31,12 +32,12 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
         {gallery.length ? <ProductGallery cover={cover} images={gallery} name={p.name} /> : <div className="card pd-media">{cover}</div>}
         <div>
           {p.badge && <span className="pill accent plain">{p.badge}</span>}
-          {agent && <span className="pill ok" style={{ marginLeft: p.badge ? 6 : 0 }}>🤝 ราคาตัวแทน</span>}
+          {agent && <span className="pill ok" style={{ marginLeft: p.badge ? 6 : 0 }}>ราคาตัวแทน</span>}
           <h1>{p.name}</h1>
           <div className="pd-sub">
             {p.rating && <a href="#reviews" className="pd-rate">★ {p.rating.avg.toFixed(1)} <small>({p.rating.count} รีวิว)</small></a>}
             <span>ขายแล้ว {p.sold.toLocaleString('th-TH')}</span>
-            {p.inStock ? <span className="pill ok">{p.left === null ? 'พร้อมส่ง' : `พร้อมส่ง ${p.left}`}</span> : p.preorder ? <span className="pill warn">📦 เปิดพรีออเดอร์</span> : <span className="pill bad">หมดชั่วคราว</span>}
+            {p.inStock ? <span className="pill ok">{p.left === null ? 'พร้อมส่ง' : `พร้อมส่ง ${p.left}`}</span> : p.preorder ? <span className="pill warn">เปิดพรีออเดอร์</span> : <span className="pill bad">หมดชั่วคราว</span>}
             {p.from !== null && <span>เริ่ม {baht(p.from)}</span>}
           </div>
           <BuyBox open={shopOpen(shop)} product={{ id: p.id, name: p.name, image: p.image, template: p.template, fulfillment: p.fulfillment, askInfo: p.askInfo }} options={p.options} preorder={p.preorder ? { note: p.preorderNote } : null}>
@@ -44,9 +45,9 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
             {p.description && <div className="card desc"><h3>รายละเอียด</h3><p className="muted" style={{ margin: 0, whiteSpace: 'pre-line' }}>{p.description}</p></div>}
           </BuyBox>
           <div className="perks">
-            <div className="card perk"><i>⚡</i><span>{p.fulfillment === 'manual' ? 'สินค้าสั่งทำ: จ่ายแล้วร้านทำให้ รับของได้ที่หน้าประวัติการซื้อ' : !p.inStock && p.preorder ? 'พรีออเดอร์: จองแล้วระบบส่งรหัสให้เองทันทีที่ร้านเติมของ (จองก่อนได้ก่อน)' : 'จ่ายแล้วได้รหัสทันที ไม่ต้องรอแอดมิน'}</span></div>
-            <div className="card perk"><i>🛡️</i><span>รับประกันตลอดอายุแพ็กเกจ</span></div>
-            <div className="card perk"><i>🔑</i><span>ดูรหัสได้เองที่ &quot;บัญชีของฉัน&quot;</span></div>
+            <div className="card perk"><i><LineIcon icon="⚡" size={20} /></i><span>{p.fulfillment === 'manual' ? 'สินค้าสั่งทำ: จ่ายแล้วร้านทำให้ รับของได้ที่หน้าประวัติการซื้อ' : !p.inStock && p.preorder ? 'พรีออเดอร์: จองแล้วระบบส่งรหัสให้เองทันทีที่ร้านเติมของ (จองก่อนได้ก่อน)' : 'จ่ายแล้วได้รหัสทันที ไม่ต้องรอแอดมิน'}</span></div>
+            <div className="card perk"><i><LineIcon icon="🛡️" size={20} /></i><span>รับประกันตลอดอายุแพ็กเกจ</span></div>
+            <div className="card perk"><i><LineIcon icon="🔑" size={20} /></i><span>ดูรหัสได้เองที่ &quot;บัญชีของฉัน&quot;</span></div>
           </div>
         </div>
       </div>
@@ -67,10 +68,10 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
               <article key={r.id} className="card rv-item">
                 <div className="rv-top"><span className="rv-av">{r.who.slice(0, 1).toUpperCase()}</span><b>{r.who}</b><span className="rv-st">{'★'.repeat(r.stars)}<i>{'★'.repeat(5 - r.stars)}</i></span><small className="muted">{r.when}</small></div>
                 {r.body && <p>{r.body}</p>}
-                {r.reply && <div className="rv-reply"><b>💬 ร้านตอบ</b><p>{r.reply}</p></div>}
+                {r.reply && <div className="rv-reply"><b>ร้านตอบกลับ</b><p>{r.reply}</p></div>}
               </article>))}</div>
           </div>
-        ) : <div className="card rv-empty"><span>⭐</span><p className="muted">ยังไม่มีรีวิว · ซื้อแล้วให้คะแนนได้ที่หน้าประวัติการซื้อ</p></div>}
+        ) : <div className="card rv-empty"><span><LineIcon icon="⭐" size={30} /></span><p className="muted">ยังไม่มีรีวิว · ซื้อแล้วให้คะแนนได้ที่หน้าประวัติการซื้อ</p></div>}
       </section>
     </>
   );

@@ -1,4 +1,5 @@
 'use client';
+import { LineIcon } from '@/components/LineIcon';
 import { loginUrl } from '@/lib/routes';
 import { to } from '@/lib/routes';
 import Link from 'next/link';
@@ -29,7 +30,7 @@ export default function CartPage() {
 
   if (!cart.ready) return null;
   if (!cart.lines.length) {
-    return <div className="card success"><div className="success-ic" style={{ background: 'var(--surface-2)', color: 'var(--muted)' }}>🛒</div><h2>ตะกร้ายังว่าง</h2><p className="muted">เลือกแอปที่ชอบแล้วกดใส่ตะกร้าได้เลย</p><Link href="/" className="btn primary">ไปเลือกสินค้า</Link></div>;
+    return <div className="card success"><div className="success-ic" style={{ background: 'var(--surface-2)', color: 'var(--muted)' }}><LineIcon icon="🛒" size={30} /></div><h2>ตะกร้ายังว่าง</h2><p className="muted">เลือกแอปที่ชอบแล้วกดใส่ตะกร้าได้เลย</p><Link href="/" className="btn primary">ไปเลือกสินค้า</Link></div>;
   }
   return (
     <>
@@ -51,7 +52,7 @@ export default function CartPage() {
               <b className="num">{baht(l.price * l.qty)}</b>
               <button type="button" className="icon-btn" aria-label={`ลบ ${l.name}`} onClick={() => cart.remove(l.optionId)}>✕</button>
               {l.ask && (
-                <label className="field line-info"><span>📝 {l.ask} <b style={{ color: 'var(--bad)' }}>*</b></span>
+                <label className="field line-info"><span>{l.ask} <b style={{ color: 'var(--bad)' }}>*</b></span>
                   <input className="input" value={l.info ?? ''} maxLength={300} placeholder={`กรอก${l.ask}`} onChange={(e) => cart.setInfo(l.optionId, e.target.value)} /></label>
               )}
             </div>

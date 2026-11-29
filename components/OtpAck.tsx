@@ -16,7 +16,7 @@ export function OtpAck({ need, onOk, onCancel }: { need: NeedAck; onOk: () => vo
     <Layer>
       <div className="rd-bg" onClick={(e) => { if (e.target === e.currentTarget) onCancel(); }}>
         <div className="rd" role="dialog" aria-modal="true" aria-labelledby="otpack-title" style={{ maxWidth: 440 }}>
-          <div className="rd-head"><div><h2 id="otpack-title">⚠️ อ่านก่อนกดค้นหา</h2>{need.name && <span className="muted">{need.name}</span>}</div>
+          <div className="rd-head"><div><h2 id="otpack-title">อ่านก่อนกดค้นหา</h2>{need.name && <span className="muted">{need.name}</span>}</div>
             <button type="button" className="icon-btn" onClick={onCancel} aria-label="ปิด">✕</button></div>
           <div className="rd-body" style={{ display: 'grid', gap: 12 }}>
             {need.text ? (
@@ -38,7 +38,7 @@ export function OtpAck({ need, onOk, onCancel }: { need: NeedAck; onOk: () => vo
           </div>
           <div className="rd-foot" style={{ display: 'flex', gap: 8 }}>
             <button type="button" className="btn" onClick={onCancel}>ยกเลิก</button>
-            <button type="button" className="btn primary" disabled={!ok} onClick={onOk} style={{ flex: 1 }}>🔍 ค้นหารหัส</button>
+            <button type="button" className="btn primary" disabled={!ok} onClick={onOk} style={{ flex: 1 }}>ค้นหารหัส</button>
           </div>
         </div>
       </div>

@@ -18,7 +18,7 @@ export function TopupBox() {
     if (!r.ok) { setMsg(r.error); return; }
     setQr(r.data);
   }
-  if (qr) return <PromptPayPanel qr={qr} onRenew={create} onPaid={(p) => { setQr(null); setMsg(`เติมเงิน ${baht(p.amount)} สำเร็จ 🎉`); router.refresh(); }} />;
+  if (qr) return <PromptPayPanel qr={qr} onRenew={create} onPaid={(p) => { setQr(null); setMsg(`เติมเงิน ${baht(p.amount)} สำเร็จ`); router.refresh(); }} />;
   return (
     <>
       <div className="chips" style={{ flexWrap: 'wrap' }}>

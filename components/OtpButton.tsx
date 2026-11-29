@@ -1,4 +1,5 @@
 'use client';
+import { LineIcon } from '@/components/LineIcon';
 import { useState } from 'react';
 import { api } from '@/components/Cart';
 import { notify } from '@/components/dialog';
@@ -42,15 +43,15 @@ export function OtpButton({ otp, label }: { otp: Btn; label?: string }) {
   const h = hits?.[0];
 
   // ร้านตั้งให้ค้นที่เว็บ OTP อื่น → ปุ่มเปิดลิงก์นั้น
-  if (otp.link) return <a href={otp.link} target="_blank" rel="noopener noreferrer" className="btn otp-btn">🔐 {label ?? 'รับรหัส OTP'} ↗</a>;
+  if (otp.link) return <a href={otp.link} target="_blank" rel="noopener noreferrer" className="btn otp-btn"><LineIcon icon="🔐" size={17} /> {label ?? 'รับรหัส OTP'} ↗</a>;
   return (
     <>
-      <button type="button" className="btn otp-btn" onClick={() => setOpen(true)}>🔐 {label ?? 'รับรหัส OTP'}</button>
+      <button type="button" className="btn otp-btn" onClick={() => setOpen(true)}><LineIcon icon="🔐" size={17} /> {label ?? 'รับรหัส OTP'}</button>
       {open && (<Layer>
         <div className="rd-bg" onClick={(e) => { if (e.target === e.currentTarget) close(); }}>
           <div className="rd" role="dialog" aria-modal="true" aria-labelledby="otpb-title">
             <div className="rd-head">
-              <div><h2 id="otpb-title">🔐 รับรหัส OTP</h2><span className="muted">{otp.appName}</span></div>
+              <div><h2 id="otpb-title">รับรหัส OTP</h2><span className="muted">{otp.appName}</span></div>
               <button type="button" className="icon-btn" onClick={close} disabled={busy} aria-label="ปิด">✕</button>
             </div>
             <div className="rd-body">
@@ -64,7 +65,7 @@ export function OtpButton({ otp, label }: { otp: Btn; label?: string }) {
                   ? <select className="input" value={account} onChange={(e) => { setAccount(e.target.value); setHits(null); }}>{otp.emails.map((m) => <option key={m} value={m}>{m}</option>)}</select>
                   : <input className="input" value={account} readOnly />}
               </label>
-              <button type="button" className="btn primary lg block" onClick={() => search()} disabled={busy || !account}>{busy ? 'กำลังค้นหา…' : hits ? '🔍 ค้นหาอีกครั้ง' : '🔍 ค้นหารหัส'}</button>
+              <button type="button" className="btn primary lg block" onClick={() => search()} disabled={busy || !account}>{busy ? 'กำลังค้นหา…' : hits ? 'ค้นหาอีกครั้ง' : 'ค้นหารหัส'}</button>
               {err && <div className="otpf-err" role="alert">{err}</div>}
               {canAsk && <OtpAskBox ask={canAsk} account={account} />}
               {h && (
@@ -73,7 +74,7 @@ export function OtpButton({ otp, label }: { otp: Btn; label?: string }) {
                   {h.code && <button type="button" className="otpf-code" onClick={() => copy(h.code as string)} aria-label={`คัดลอกรหัส ${h.code}`}>{h.code}</button>}
                   {h.code && <button type="button" className="btn primary" onClick={() => copy(h.code as string)}>คัดลอกรหัส</button>}
                   {!h.code && h.link && <a className="btn primary" href={h.link} target="_blank" rel="noopener noreferrer">เปิดลิงก์ยืนยัน</a>}
-                  <small className="muted">⏱️ รหัสมีอายุประมาณ 15 นาที หมดเวลาให้ขอรหัสใหม่ในแอปแล้วค้นหาอีกครั้ง</small>
+                  <small className="muted">รหัสมีอายุประมาณ 15 นาที หมดเวลาให้ขอรหัสใหม่ในแอปแล้วค้นหาอีกครั้ง</small>
                 </div>
               )}
             </div>

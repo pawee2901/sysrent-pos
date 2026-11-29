@@ -1,4 +1,5 @@
 'use client';
+import { LineIcon } from '@/components/LineIcon';
 import { to } from '@/lib/routes';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -33,10 +34,10 @@ export function PayBox({ code, total, balance, expiresAt }: { code: string; tota
       <div className="pay-total"><span>ยอดชำระ</span><b className="num">{baht(total)}</b></div>
       <h3 style={{ fontSize: 16, marginBottom: 10 }}>วิธีชำระเงิน</h3>
       <button type="button" className={`pay-opt${method === 'promptpay' ? ' on' : ''}`} onClick={() => setMethod('promptpay')} style={{ width: '100%', font: 'inherit', background: 'none' }}>
-        <span className="pay-ic">📱</span><span className="grow" style={{ textAlign: 'left' }}><b>พร้อมเพย์ (QR)</b><small>สแกนจ่าย ตรวจสลิปอัตโนมัติ</small></span>
+        <span className="pay-ic"><LineIcon icon="📱" size={20} /></span><span className="grow" style={{ textAlign: 'left' }}><b>พร้อมเพย์ (QR)</b><small>สแกนจ่าย ตรวจสลิปอัตโนมัติ</small></span>
       </button>
       <button type="button" className={`pay-opt${method === 'wallet' ? ' on' : ''}`} disabled={!enough} onClick={() => setMethod('wallet')} style={{ width: '100%', font: 'inherit', background: 'none', opacity: enough ? 1 : .55 }}>
-        <span className="pay-ic">💳</span><span className="grow" style={{ textAlign: 'left' }}><b>กระเป๋าเงิน</b><small>คงเหลือ {baht(balance)}{enough ? ' · จ่ายทันที' : ' · ไม่พอ'}</small></span>
+        <span className="pay-ic"><LineIcon icon="💳" size={20} /></span><span className="grow" style={{ textAlign: 'left' }}><b>กระเป๋าเงิน</b><small>คงเหลือ {baht(balance)}{enough ? ' · จ่ายทันที' : ' · ไม่พอ'}</small></span>
       </button>
       <button type="button" className="btn primary lg block" style={{ marginTop: 6 }} disabled={busy} onClick={() => pay()}>
         {busy ? 'กำลังดำเนินการ…' : method === 'wallet' ? `จ่าย ${baht(total)} ด้วยกระเป๋าเงิน` : 'สร้าง QR พร้อมเพย์'}

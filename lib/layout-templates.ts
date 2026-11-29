@@ -18,17 +18,17 @@ export const LAYOUT_TEMPLATES: LayoutTemplate[] = [
   {
     key: 'premium', name: 'ร้านแอปพรีเมียม', icon: '👑', kind: 'home', desc: 'ตัวหนังสือวิ่ง · แถบความมั่นใจ · ขายดีเลื่อนข้าง · รีวิว · ถาม-ตอบ',
     build: () => [
-      B('marquee', { text: '⚡ ส่งอัตโนมัติภายใน 1 นาที · 🛡️ รับประกันตลอดอายุ · 💬 แอดมินตอบไว ทุกวัน' }),
+      B('marquee', { text: 'ส่งอัตโนมัติภายใน 1 นาที · รับประกันตลอดอายุ · แอดมินตอบไว ทุกวัน' }),
       B('hero'), B('badges'),
       B('live', { variant: 'feed', limit: 5 }),
-      B('featured', { title: '🔥 ขายดีประจำสัปดาห์', variant: 'scroll', limit: 8 }),
+      B('featured', { title: 'ขายดีประจำสัปดาห์', variant: 'scroll', limit: 8 }),
       B('cats'), B('products'), B('realreviews'), B('faq'), B('contact'),
     ],
   },
   {
     key: 'flash', name: 'โปรแรง Flash Sale', icon: '⚡', kind: 'home', desc: 'นับถอยหลัง · แบนเนอร์ชวนซื้อ · โค้ดส่วนลด เร่งให้ลูกค้าตัดสินใจ',
     build: () => [
-      B('countdown', { title: '⚡ Flash Sale จะหมดใน', until: days(2), tone: 'accent' }),
+      B('countdown', { title: 'Flash Sale จะหมดใน', until: days(2), tone: 'accent' }),
       B('cta', { title: 'ลดทุกแอป สูงสุด 50%', text: 'เฉพาะช่วงโปรนี้เท่านั้น', label: 'ช้อปเลย', link: '/#cat', tone: 'dark' }),
       B('coupon', { title: 'ใส่โค้ดลดเพิ่มอีก', code: 'FLASH10', text: 'ลด 10% ตอนชำระเงิน' }),
       B('featured', { title: 'ดีลเด็ดวันนี้', limit: 8 }),
@@ -67,7 +67,7 @@ export const LAYOUT_TEMPLATES: LayoutTemplate[] = [
     key: 'game', name: 'สายเกม โทนเข้ม', icon: '🎮', kind: 'home', desc: 'แบนเนอร์ดำ · ไอคอนหมวด · สินค้าเลื่อนข้าง ดูมีพลัง',
     build: () => [
       B('cta', { title: 'เติมเกม ซื้อไอดี ครบจบที่เดียว', text: 'ส่งไว 24 ชม. ราคาถูกกว่าใคร', label: 'เริ่มเลย', link: '/#cat', tone: 'dark' }),
-      B('marquee', { text: '🎮 โปรประจำวัน · 💎 ราคาพิเศษ · ⚡ ได้ของทันที', tone: 'accent' }),
+      B('marquee', { text: 'โปรประจำวัน · ราคาพิเศษ · ได้ของทันที', tone: 'accent' }),
       B('cats', { title: 'เลือกหมวด' }),
       B('featured', { title: 'ยอดนิยม', variant: 'scroll', limit: 10 }),
       B('products'), B('how'),
@@ -95,7 +95,7 @@ export const LAYOUT_TEMPLATES: LayoutTemplate[] = [
   {
     key: 'arcade', name: 'เกมมิ่งนีออน', icon: '🕹️', kind: 'home', desc: 'ตัวหนังสือวิ่ง · FLASH SALE · Top 10 · หมวด · สินค้าเลื่อนข้าง',
     build: () => [
-      B('marquee', { text: '🎮 ไอเทมใหม่ทุกวัน · ⚡ ได้ของทันที · 💎 ราคาพิเศษ', tone: 'accent' }),
+      B('marquee', { text: 'ไอเทมใหม่ทุกวัน · ได้ของทันที · ราคาพิเศษ', tone: 'accent' }),
       B('flashsale'),
       B('top10', { title: 'Top 10 ไอเทมขายดี', limit: 10 }),
       B('cats', { title: 'เลือกหมวด' }),

@@ -74,7 +74,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
               })()}
               {asks.get(i.id) && <div style={{ width: '100%' }}><OtpAskStatus ask={asks.get(i.id)!} /></div>}
               {i.status === 'delivered' && (usage[i.product_id] || usageImg[i.product_id]?.length) && (
-                <details className="usage-box" open><summary>📖 วิธีการใช้งาน</summary>
+                <details className="usage-box" open><summary>วิธีการใช้งาน</summary>
                   {usage[i.product_id] && <p>{usage[i.product_id]}</p>}
                   {(usageImg[i.product_id] ?? []).map((src, k, all) => {
                     const label = `วิธีใช้งาน ${i.name}${all.length > 1 ? ` (${k + 1})` : ''}`;

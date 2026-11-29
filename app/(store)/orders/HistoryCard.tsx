@@ -50,9 +50,9 @@ export function HistoryCard({ o, canReport }: { o: HOrder; canReport: boolean })
   const preWait = o.items.filter((i) => i.queued && i.pre).length;
   const ready = o.items.some((i) => i.delivered || i.sub);
   const state = pending ? ['รอชำระเงิน', 'warn'] : o.status === 'cancelled' ? ['ยกเลิกแล้ว', 'muted'] : o.status === 'refunded' ? ['คืนเงินแล้ว', 'muted']
-    : preWait && preWait === waiting ? [`📦 พรีออเดอร์ ${preWait} รายการ — ร้านเติมของเมื่อไหร่ ได้รหัสที่นี่ทันที`, 'warn']
-    : waiting === o.items.length ? ['⏳ ร้านกำลังทำให้ — ทำเสร็จแล้วรับของได้ที่นี่', 'warn']
-    : waiting > 0 ? [`⏳ ได้รับแล้วบางรายการ · รอร้านทำอีก ${waiting} รายการ`, 'warn']
+    : preWait && preWait === waiting ? [`พรีออเดอร์ ${preWait} รายการ — ร้านเติมของเมื่อไหร่ ได้รหัสที่นี่ทันที`, 'warn']
+    : waiting === o.items.length ? ['ร้านกำลังทำให้ — ทำเสร็จแล้วรับของได้ที่นี่', 'warn']
+    : waiting > 0 ? [`ได้รับแล้วบางรายการ · รอร้านทำอีก ${waiting} รายการ`, 'warn']
     : o.expired ? ['หมดอายุแล้ว', 'bad'] : ['ยังไม่หมดอายุ', 'ok'];
 
   /** คัดลอกไอดีที่ได้ (คลังโค้ด = ข้อความที่ส่ง · แบ่งจอ = ดึงอีเมล / รหัส / โปรไฟล์ / PIN จากเซิร์ฟเวอร์) */
@@ -101,9 +101,9 @@ export function HistoryCard({ o, canReport }: { o: HOrder; canReport: boolean })
 
       {o.report && (
         <div className={`hcard-report ${o.report.status}`}>
-          <b>⚠️ แจ้งปัญหา: {o.report.topic}</b> <span>· {o.report.status === 'resolved' ? 'ร้านแก้ไขแล้ว' : 'รอร้านตอบกลับ'}</span>
+          <b>แจ้งปัญหา: {o.report.topic}</b> <span>· {o.report.status === 'resolved' ? 'ร้านแก้ไขแล้ว' : 'รอร้านตอบกลับ'}</span>
           {o.report.image && <a href={o.report.image} target="_blank" rel="noopener noreferrer"><img src={o.report.image} alt="รูปที่แนบ" className="hcard-report-img" /></a>}
-          {o.report.reply && <p>💬 ร้านตอบ: {o.report.reply}</p>}
+          {o.report.reply && <p>ร้านตอบ: {o.report.reply}</p>}
         </div>
       )}
 
@@ -113,12 +113,12 @@ export function HistoryCard({ o, canReport }: { o: HOrder; canReport: boolean })
         {pending ? <Link href={to(`/checkout/${o.code}`)} className="btn primary">ไปจ่ายเงิน</Link>
           : paid && ready && <button type="button" className="btn hcard-show" onClick={() => setShow(!show)}>{show ? 'ซ่อนไอดี' : 'แสดงไอดี'}</button>}
         {paid && o.items.filter((i) => i.otp).map((i, _k, all) => <OtpButton key={`otp${i.id}`} otp={i.otp!} label={all.length > 1 ? `รับรหัส OTP · ${i.name}` : undefined} />)}
-        {paid && guides.length > 0 && <button type="button" className="btn" aria-expanded={howto} onClick={() => setHowto(!howto)}>{howto ? 'ซ่อนวิธีใช้งาน' : '📖 ดูวิธีการใช้งาน'}</button>}
+        {paid && guides.length > 0 && <button type="button" className="btn" aria-expanded={howto} onClick={() => setHowto(!howto)}>{howto ? 'ซ่อนวิธีใช้งาน' : 'ดูวิธีการใช้งาน'}</button>}
         {paid && toReview.map((i) => {
           const r = reviews[i.id];
-          return <button key={`rv${i.id}`} type="button" className={`btn hcard-review${r ? ' done' : ''}`} onClick={() => setReviewing(i)}>{r ? <>{'★'.repeat(r.stars)} แก้รีวิว</> : '⭐ ให้คะแนน'}{toReview.length > 1 ? ` · ${i.name.split(' · ')[0]}` : ''}</button>;
+          return <button key={`rv${i.id}`} type="button" className={`btn hcard-review${r ? ' done' : ''}`} onClick={() => setReviewing(i)}>{r ? <>{'★'.repeat(r.stars)} แก้รีวิว</> : 'ให้คะแนน'}{toReview.length > 1 ? ` · ${i.name.split(' · ')[0]}` : ''}</button>;
         })}
-        {paid && canReport && (!o.report || o.report.status === 'resolved') && <button type="button" className="btn hcard-report-btn" onClick={report}>⚠️ แจ้งปัญหา</button>}
+        {paid && canReport && (!o.report || o.report.status === 'resolved') && <button type="button" className="btn hcard-report-btn" onClick={report}>แจ้งปัญหา</button>}
       </div>
 
       {show && (
@@ -137,7 +137,7 @@ export function HistoryCard({ o, canReport }: { o: HOrder; canReport: boolean })
         <div className="hcard-detail">
           {guides.map((i) => (
             <div key={i.id} className="hcard-item usage-box">
-              <b>📖 วิธีการใช้งาน{guides.length > 1 ? ` · ${i.name}` : ''}</b>
+              <b>วิธีการใช้งาน{guides.length > 1 ? ` · ${i.name}` : ''}</b>
               {i.usage && <p>{i.usage}</p>}
               {i.usageImages.map((src, k) => {
                 const label = `วิธีใช้งาน ${i.name}${i.usageImages.length > 1 ? ` (${k + 1})` : ''}`;
@@ -147,7 +147,7 @@ export function HistoryCard({ o, canReport }: { o: HOrder; canReport: boolean })
           ))}
         </div>
       )}
-      {reviewing && <ReviewDialog item={reviewing} init={reviews[reviewing.id] ?? null} onClose={() => setReviewing(null)} onSaved={(r) => { setReviews({ ...reviews, [reviewing.id]: r }); setReviewing(null); notify('ขอบคุณสำหรับรีวิว ⭐'); }} />}
+      {reviewing && <ReviewDialog item={reviewing} init={reviews[reviewing.id] ?? null} onClose={() => setReviewing(null)} onSaved={(r) => { setReviews({ ...reviews, [reviewing.id]: r }); setReviewing(null); notify('ขอบคุณสำหรับรีวิว'); }} />}
       {reporting && <Layer><ReportDialog code={o.code} onClose={() => setReporting(false)} onSent={() => { setReporting(false); notify('ส่งเรื่องให้ร้านแล้ว ร้านจะตอบกลับในหน้านี้'); router.refresh(); }} /></Layer>}
     </article>
   );

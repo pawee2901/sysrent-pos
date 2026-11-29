@@ -1,4 +1,5 @@
 'use client';
+import { LineIcon } from '@/components/LineIcon';
 import { useEffect, useState } from 'react';
 import { api } from '@/components/Cart';
 import { notify } from '@/components/dialog';
@@ -55,7 +56,7 @@ export function AppInstall({ shopName, compact = false }: { shopName: string; co
       if (!r.ok) { await sub.unsubscribe().catch(() => {}); notify(r.error, 'error'); return; }
       setPush('on');
       await api('/api/push/subscribe', { action: 'test' });
-      notify('เปิดรับแจ้งเตือนแล้ว 🔔');
+      notify('เปิดรับแจ้งเตือนแล้ว');
     } catch { notify('เปิดแจ้งเตือนไม่สำเร็จ ลองใหม่อีกครั้ง', 'error'); } finally { setBusy(false); }
   }
   async function turnOff() {
@@ -72,14 +73,14 @@ export function AppInstall({ shopName, compact = false }: { shopName: string; co
 
   return (
     <section className={`card app-install${compact ? ' compact' : ''}`}>
-      <div className="app-install-ic" aria-hidden>📲</div>
+      <div className="app-install-ic" aria-hidden><LineIcon icon="📲" size={26} /></div>
       <div className="app-install-txt">
         <b>{installed ? `แอป ${shopName}` : `ดาวน์โหลดแอป ${shopName}`}</b>
         <span>{push === 'on' ? 'เปิดรับแจ้งเตือนแล้ว · แจ้งทันทีเมื่อได้ของ คืนเงิน หรือร้านตอบกลับ' : 'ติดตั้งไว้ที่หน้าจอ เปิดง่าย และรับแจ้งเตือนเมื่อได้ของ / ร้านตอบกลับ'}</span>
       </div>
       <div className="app-install-acts">
         {!installed && <button type="button" className="btn sm" onClick={install}>⬇️ ติดตั้งแอป</button>}
-        {push === 'off' && !iosNeedsInstall && <button type="button" className="btn primary sm" disabled={busy} onClick={turnOn}>{busy ? 'กำลังเปิด…' : '🔔 เปิดแจ้งเตือน'}</button>}
+        {push === 'off' && !iosNeedsInstall && <button type="button" className="btn primary sm" disabled={busy} onClick={turnOn}>{busy ? 'กำลังเปิด…' : 'เปิดแจ้งเตือน'}</button>}
         {push === 'on' && <button type="button" className="btn ghost sm" disabled={busy} onClick={turnOff}>ปิดแจ้งเตือน</button>}
         {push === 'denied' && <small className="muted">เบราว์เซอร์บล็อกการแจ้งเตือนไว้ · เปิดได้ที่ตั้งค่าเว็บไซต์ (รูปแม่กุญแจข้างลิงก์)</small>}
         {push === 'unsupported' && !iosNeedsInstall && <small className="muted">เบราว์เซอร์นี้ยังไม่รองรับการแจ้งเตือน · ลองใช้ Chrome</small>}

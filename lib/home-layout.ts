@@ -197,7 +197,7 @@ export function newBlock(type: BlockType): Block {
     case 'text': return { ...base, title: 'เกี่ยวกับร้าน', text: 'ร้านเปิดทุกวัน ส่งไว รับประกันตลอดอายุการใช้งาน', align: 'left' };
     case 'gallery': return { ...base, items: [], cols: 3 };
     case 'imgtext': return { ...base, title: 'ทำไมต้องซื้อกับเรา', text: 'ส่งอัตโนมัติภายในไม่กี่วินาที มีปัญหาทักร้านได้ตลอด', label: 'เลือกซื้อเลย', link: '/#cat' };
-    case 'notice': return { ...base, text: '🎉 โปรพิเศษ ลด 10% ทุกแอป', tone: 'accent' };
+    case 'notice': return { ...base, text: 'โปรพิเศษ ลด 10% ทุกแอป', tone: 'accent' };
     case 'button': return { ...base, label: 'เลือกซื้อเลย', link: '/#cat' };
     case 'contact': return { ...base, title: 'มีคำถาม? ทักร้านได้เลย' };
     case 'faq': return { ...base, title: 'คำถามที่พบบ่อย', items: [{ q: 'ซื้อแล้วได้ของเมื่อไหร่?', a: 'ระบบส่งให้อัตโนมัติทันทีหลังตรวจสลิป' }, { q: 'มีประกันไหม?', a: 'รับประกันตลอดอายุแพ็กเกจ' }] };
@@ -212,7 +212,7 @@ export function newBlock(type: BlockType): Block {
     case 'reviews': return { ...base, title: 'รีวิวจากลูกค้า', items: [{ q: 'คุณเอ', a: 'ส่งไวมาก ใช้ได้จริง', stars: 5 }, { q: 'คุณบี', a: 'แอดมินตอบไว ประทับใจ', stars: 5 }, { q: 'คุณซี', a: 'ราคาดี จะกลับมาซื้ออีก', stars: 5 }] };
     case 'pricelist': return { ...base, title: 'ราคา', items: [{ q: 'Netflix 1 เดือน', a: '฿99' }, { q: 'YouTube Premium 1 เดือน', a: '฿59' }] };
     case 'numbers': return { ...base, items: [{ icon: '👥', q: '1,000+', a: 'ลูกค้า' }, { icon: '📦', q: '5,000+', a: 'ออเดอร์' }, { icon: '⭐', q: '4.9', a: 'คะแนนรีวิว' }] };
-    case 'marquee': return { ...base, text: '🔥 โปรแรง ลดทุกแอป · ส่งไวภายใน 1 นาที · รับประกันตลอดอายุ 🔥', tone: 'dark' };
+    case 'marquee': return { ...base, text: 'โปรแรง ลดทุกแอป · ส่งไวภายใน 1 นาที · รับประกันตลอดอายุ', tone: 'dark' };
     case 'logos': return { ...base, items: [] };
     case 'social': return { ...base, title: 'ติดตามเรา', items: [{ kind: 'tiktok', link: '' }, { kind: 'instagram', link: '' }] };
     case 'spotlight': return { ...base, label: 'ซื้อเลย', text: '' };
@@ -220,7 +220,7 @@ export function newBlock(type: BlockType): Block {
     case 'linkcards': return { ...base, title: 'ลิงก์ที่น่าสนใจ', cols: 3, items: [{ q: 'ประวัติการซื้อ', a: 'ดูไอดีที่ซื้อไว้', link: '/history' }, { q: 'เติมเงิน', a: 'เติมเข้ากระเป๋า', link: '/balance' }] };
     case 'realreviews': return { ...base, title: 'รีวิวจากผู้ซื้อจริง', limit: 6, minStars: 4 };
     case 'catrows': return { ...base, variant: 'scroll', limit: 8 };
-    case 'richmenu': return { ...base, grid: '2x2', items: [{ q: '💰 เติมเงิน', link: '/balance' }, { q: '🛍️ สินค้าทั้งหมด', link: '/#cat' }, { q: '🧾 ประวัติการซื้อ', link: '/history' }, { q: '💬 ติดต่อร้าน', link: '' }] };
+    case 'richmenu': return { ...base, grid: '2x2', items: [{ q: 'เติมเงิน', link: '/balance' }, { q: 'สินค้าทั้งหมด', link: '/#cat' }, { q: 'ประวัติการซื้อ', link: '/history' }, { q: 'ติดต่อร้าน', link: '' }] };
     case 'badges': return { ...base, items: [{ icon: '⚡', q: 'ส่งอัตโนมัติ' }, { icon: '🔒', q: 'จ่ายปลอดภัย' }, { icon: '🛡️', q: 'มีประกัน' }, { icon: '💬', q: 'ทักได้ทุกวัน' }] };
     default: return base;
   }

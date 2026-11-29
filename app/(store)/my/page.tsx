@@ -1,3 +1,4 @@
+import { LineIcon } from '@/components/LineIcon';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { loginUrl, to } from '@/lib/routes';
@@ -32,7 +33,7 @@ export default async function Profile() {
   return (
     <div className="pf">
       <ProfileClient username={me.username} contact={me.contact} email={email} mailOn={mailOn} guest={guest} since={since}
-        avatar={(av.error ? '' : av.data?.avatar_url) ?? ''} badges={[...(admin ? ['🛡️ แอดมินร้าน'] : []), ...(agent ? ['🤝 ตัวแทน · ราคาส่ง'] : []), ...(guest ? ['บัญชีชั่วคราว'] : [])]} />
+        avatar={(av.error ? '' : av.data?.avatar_url) ?? ''} badges={[...(admin ? ['แอดมินร้าน'] : []), ...(agent ? ['ตัวแทน · ราคาส่ง'] : []), ...(guest ? ['บัญชีชั่วคราว'] : [])]} />
 
       <div className="pf-stats">
         <Link href={to('/wallet')} className="card pf-stat"><small>กระเป๋าเงิน</small><b className="num">{baht(me.balance)}</b><span>เติมเงิน ›</span></Link>
@@ -41,11 +42,11 @@ export default async function Profile() {
       </div>
 
       <section className="card pf-links">
-        <Link href={to('/orders')}><span aria-hidden>🧾</span>ประวัติการซื้อ · ดูรหัส<i>›</i></Link>
-        <Link href={to('/cart')}><span aria-hidden>🛍️</span>ตะกร้าสินค้า<i>›</i></Link>
-        <Link href={`${to('/orders')}#app`}><span aria-hidden>📲</span>ดาวน์โหลดแอป · แจ้งเตือน<i>›</i></Link>
-        <Link href={to('/my/password')}><span aria-hidden>🔒</span>{guest ? 'ตั้งบัญชีของฉัน (ชื่อ + รหัส)' : 'ตั้งรหัสผ่าน'}<i>›</i></Link>
-        {admin && <a href={to('/admin')}><span aria-hidden>🛡️</span>หลังบ้านร้าน<i>›</i></a>}
+        <Link href={to('/orders')}><span aria-hidden><LineIcon icon="🧾" size={18} /></span>ประวัติการซื้อ · ดูรหัส<i>›</i></Link>
+        <Link href={to('/cart')}><span aria-hidden><LineIcon icon="🛍️" size={18} /></span>ตะกร้าสินค้า<i>›</i></Link>
+        <Link href={`${to('/orders')}#app`}><span aria-hidden><LineIcon icon="📲" size={18} /></span>ดาวน์โหลดแอป · แจ้งเตือน<i>›</i></Link>
+        <Link href={to('/my/password')}><span aria-hidden><LineIcon icon="🔒" size={18} /></span>{guest ? 'ตั้งบัญชีของฉัน (ชื่อ + รหัส)' : 'ตั้งรหัสผ่าน'}<i>›</i></Link>
+        {admin && <a href={to('/admin')}><span aria-hidden><LineIcon icon="🛡️" size={18} /></span>หลังบ้านร้าน<i>›</i></a>}
       </section>
       <div className="pf-out"><LogoutButton /></div>
     </div>

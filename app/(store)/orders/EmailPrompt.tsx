@@ -19,7 +19,7 @@ export function EmailPrompt() {
   }
   return (
     <form className="card email-prompt" onSubmit={save}>
-      <div><b>📧 รับแจ้งเตือนทางอีเมล</b><small className="muted">ร้านทำเสร็จหรือคืนเงินเมื่อไหร่ เราจะแจ้งให้ทันที</small></div>
+      <div><b>รับแจ้งเตือนทางอีเมล</b><small className="muted">ร้านทำเสร็จหรือคืนเงินเมื่อไหร่ เราจะแจ้งให้ทันที</small></div>
       <input className="input" type="email" required maxLength={120} placeholder="อีเมลของคุณ" value={email} onChange={(e) => setEmail(e.target.value)} />
       <button type="submit" className="btn primary" disabled={busy}>{busy ? 'กำลังบันทึก…' : 'บันทึก'}</button>
     </form>

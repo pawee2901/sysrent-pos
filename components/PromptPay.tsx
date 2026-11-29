@@ -63,7 +63,7 @@ export function PromptPayPanel({ qr, onPaid, onRenew }: { qr: Qr; onPaid: (p: Pa
       {qr.auto && <p className="muted" style={{ textAlign: 'center', fontSize: 13, margin: '14px 0 6px' }}>ผ่านไป 2–3 นาทีแล้วยังไม่เข้า? อัปสลิปได้</p>}
       <input ref={ref} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => { setFile(e.target.files?.[0] ?? null); setErr(''); }} />
       <button type="button" className="drop" onClick={() => ref.current?.click()} style={{ width: '100%', font: 'inherit' }}>
-        {file ? <>✅ <b>{file.name}</b><br /><span className="muted" style={{ fontSize: 13 }}>แตะเพื่อเปลี่ยนรูป</span></> : <>📎 <b>แตะเพื่อเลือกรูปสลิป</b><br /><span className="muted" style={{ fontSize: 13 }}>ระบบตรวจสลิปอัตโนมัติ ใช้รูปสลิปเต็มใบที่เห็น QR</span></>}
+        {file ? <><b>{file.name}</b><br /><span className="muted" style={{ fontSize: 13 }}>แตะเพื่อเปลี่ยนรูป</span></> : <><b>แตะเพื่อเลือกรูปสลิป</b><br /><span className="muted" style={{ fontSize: 13 }}>ระบบตรวจสลิปอัตโนมัติ ใช้รูปสลิปเต็มใบที่เห็น QR</span></>}
       </button>
       <button type="button" className="btn primary lg block" style={{ marginTop: 14 }} disabled={busy || sLeft <= 0} onClick={send}>{busy ? 'กำลังตรวจสลิป…' : file ? 'ยืนยันสลิป' : 'เลือกรูปสลิป'}</button>
       </>}
@@ -103,7 +103,7 @@ function SaveQr({ svg, amount }: { svg: string; amount: number }) {
   }
   return (
     <div className="qr-save">
-      <button type="button" className="btn soft block" disabled={busy} onClick={save}>{busy ? 'กำลังเตรียมรูป…' : '💾 บันทึกรูป QR'}</button>
+      <button type="button" className="btn soft block" disabled={busy} onClick={save}>{busy ? 'กำลังเตรียมรูป…' : 'บันทึกรูป QR'}</button>
       <small className="muted">จ่ายในมือถือเครื่องนี้: บันทึกรูป → เปิดแอปธนาคาร → สแกนจากรูปในเครื่อง</small>
     </div>
   );

@@ -1,4 +1,5 @@
 'use client';
+import { LineIcon } from '@/components/LineIcon';
 import { to } from '@/lib/routes';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -62,18 +63,18 @@ export function UserMenu({ username, contact, balance, isAdmin, isAgent = false,
         <div className="umenu-pop" role="menu">
           <div className="umenu-head">
             <button type="button" className="avatar lg umenu-pic" onClick={() => pic.current?.click()} disabled={upBusy} aria-label="เปลี่ยนรูปโปรไฟล์" title="เปลี่ยนรูปโปรไฟล์">
-              {avatar ? <img src={avatar} alt="" /> : initial}<i aria-hidden>{upBusy ? '…' : '📷'}</i></button>
-            <div><b>{username}</b><small>{contact || `@${username}`}</small>{isAgent && <span className="pill ok umenu-agent">🤝 ตัวแทน · เห็นราคาส่ง</span>}</div>
+              {avatar ? <img src={avatar} alt="" /> : initial}<i aria-hidden>{upBusy ? '…' : <LineIcon icon="📷" size={14} />}</i></button>
+            <div><b>{username}</b><small>{contact || `@${username}`}</small>{isAgent && <span className="pill ok umenu-agent">ตัวแทน · เห็นราคาส่ง</span>}</div>
           </div>
           <Link role="menuitem" href={to('/my')}><Icon name="user" />โปรไฟล์ของฉัน</Link>
           <Link role="menuitem" href={to('/wallet')}><Icon name="wallet" />กระเป๋าเงิน<b className="umenu-amt">{balance}</b></Link>
           <Link role="menuitem" href={to('/orders')}><Icon name="receipt" />ประวัติการซื้อ · ดูรหัส</Link>
-          <Link role="menuitem" href={`${to('/orders')}#app`}><span aria-hidden style={{ width: 20, textAlign: 'center' }}>📲</span>ดาวน์โหลดแอป · แจ้งเตือน</Link>
+          <Link role="menuitem" href={`${to('/orders')}#app`}><LineIcon icon="📲" size={18} />ดาวน์โหลดแอป · แจ้งเตือน</Link>
           <Link role="menuitem" href={to('/cart')}><Icon name="bag" />ตะกร้าสินค้า</Link>
           {otpOn && <Link role="menuitem" href={to('/otp')}><Icon name="lock" />ค้นหา OTP</Link>}
           {mailOn && <button type="button" role="menuitem" onClick={editMail}><Icon name="mail" />{mail ? 'เปลี่ยนอีเมลแจ้งเตือน' : 'เพิ่มอีเมลแจ้งเตือน'}</button>}
-          <button type="button" role="menuitem" disabled={upBusy} onClick={() => pic.current?.click()}><span aria-hidden style={{ width: 20, textAlign: 'center' }}>📷</span>{avatar ? 'เปลี่ยนรูปโปรไฟล์' : 'ตั้งรูปโปรไฟล์'}</button>
-          {avatar && <button type="button" role="menuitem" onClick={removeAvatar}><span aria-hidden style={{ width: 20, textAlign: 'center' }}>🗑️</span>เอารูปโปรไฟล์ออก</button>}
+          <button type="button" role="menuitem" disabled={upBusy} onClick={() => pic.current?.click()}><LineIcon icon="📷" size={18} />{avatar ? 'เปลี่ยนรูปโปรไฟล์' : 'ตั้งรูปโปรไฟล์'}</button>
+          {avatar && <button type="button" role="menuitem" onClick={removeAvatar}><LineIcon icon="🗑️" size={18} />เอารูปโปรไฟล์ออก</button>}
           <Link role="menuitem" href={to('/my/password')}><Icon name="lock" />{username.startsWith('guest_') ? 'ตั้งบัญชีของฉัน (ชื่อ + รหัส)' : 'ตั้งรหัสผ่าน'}</Link>
           {isAdmin && <a role="menuitem" href={to('/admin')}><Icon name="shield" />หลังบ้านร้าน</a>}
           <hr />

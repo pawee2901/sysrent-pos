@@ -1120,3 +1120,11 @@ a.pf-stat:hover { border-color: var(--accent); }
   .pf-out { padding-bottom: 8px; }
   .pf-out .pf-logout { width: 100%; height: 48px; color: var(--bad); border: 1px solid var(--line); background: var(--surface); }
 }
+
+/* ไอคอนเส้น (แทนอีโมจิ) ในหน้าร้าน: สีตามสีร้าน · จัดกลางในช่องไอคอน */
+.store svg { flex: none; }
+.store .btn > svg { margin-right: 2px; }
+.store :is(.perk i, .coupon-ic, .pay-ic, .rd-topic i, .dlv-label i, .app-install-ic, .hb-flash-ic, .rv-empty > span, .pf-links a > span, .pf-av i) { display: inline-grid; place-items: center; font-style: normal; }
+.store :is(.perk i, .coupon-ic, .pay-ic, .rd-topic i, .app-install-ic, .hb-flash-ic, .rv-empty > span, .pf-links a > span) { color: var(--accent); }
+.store .dlv-label i { color: var(--muted); }
+.store .umenu svg { color: var(--muted); }

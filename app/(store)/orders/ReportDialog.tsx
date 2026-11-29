@@ -1,4 +1,5 @@
 'use client';
+import { LineIcon } from '@/components/LineIcon';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { api } from '@/components/Cart';
@@ -61,7 +62,7 @@ export function ReportDialog({ code, onClose, onSent }: { code: string; onClose:
           <div className="rd-topics" role="radiogroup">
             {REPORT_TOPICS.map((t) => (
               <button key={t} type="button" role="radio" aria-checked={topic === t} className={`rd-topic${topic === t ? ' on' : ''}`} onClick={() => { setTopic(t); setErr(''); }}>
-                <i>{ICON[t] ?? '•'}</i><span>{t}</span>
+                <i>{ICON[t] ? <LineIcon icon={ICON[t]} size={18} /> : '•'}</i><span>{t}</span>
               </button>
             ))}
           </div>
@@ -84,7 +85,7 @@ export function ReportDialog({ code, onClose, onSent }: { code: string; onClose:
           ) : (
             <button type="button" className="rd-drop" onClick={() => pickRef.current?.click()}
               onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); choose(e.dataTransfer.files?.[0]); }}>
-              <span>🖼️</span><b>แตะเพื่อเลือกรูป</b><small className="muted">หรือลากรูปมาวางตรงนี้ · ไม่เกิน 8MB</small>
+              <span><LineIcon icon="🖼️" size={26} /></span><b>แตะเพื่อเลือกรูป</b><small className="muted">หรือลากรูปมาวางตรงนี้ · ไม่เกิน 8MB</small>
             </button>
           )}
           {err && <p className="rd-err" role="alert">{err}</p>}

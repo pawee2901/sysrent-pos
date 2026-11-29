@@ -1,4 +1,5 @@
 'use client';
+import { LineIcon } from '@/components/LineIcon';
 import { loginUrl } from '@/lib/routes';
 import { to } from '@/lib/routes';
 import { useState } from 'react';
@@ -64,13 +65,13 @@ export function BuyBox({ product, options, open, preorder = null, children }: { 
         })}
       </div>
       {children}
-      {isPre(o) && <div className="preorder-note" role="note"><b>📦 สินค้านี้เปิดพรีออเดอร์</b><span>จ่ายตอนนี้เพื่อจองคิว · ร้านเติมของเมื่อไหร่ ระบบส่งรหัสให้เองทันที (จองก่อนได้ก่อน) · ยังไม่ได้ของ ร้านคืนเงินเข้ากระเป๋าได้</span>{preorder?.note && <span>⏱ {preorder.note}</span>}</div>}
+      {isPre(o) && <div className="preorder-note" role="note"><b>สินค้านี้เปิดพรีออเดอร์</b><span>จ่ายตอนนี้เพื่อจองคิว · ร้านเติมของเมื่อไหร่ ระบบส่งรหัสให้เองทันที (จองก่อนได้ก่อน) · ยังไม่ได้ของ ร้านคืนเงินเข้ากระเป๋าได้</span>{preorder?.note && <span>{preorder.note}</span>}</div>}
       <div className="buy-panel">
         {!couponOpen ? (
-          <button type="button" className="coupon-toggle" onClick={() => setCouponOpen(true)}>🏷️ มีโค้ดส่วนลด?</button>
+          <button type="button" className="coupon-toggle" onClick={() => setCouponOpen(true)}>มีโค้ดส่วนลด?</button>
         ) : (
           <div className="coupon-row">
-            <span className="coupon-ic" aria-hidden>🏷️</span>
+            <span className="coupon-ic" aria-hidden><LineIcon icon="🏷️" size={18} /></span>
             <input className="input" autoFocus aria-label="โค้ดส่วนลด" value={coupon} maxLength={20} placeholder="กรอกโค้ด เช่น NEW10" onChange={(e) => { setCoupon(e.target.value.toUpperCase()); setMsg(''); }} />
             {coupon && <button type="button" className="coupon-clear" aria-label="ล้างโค้ด" onClick={() => setCoupon('')}>✕</button>}
           </div>
@@ -78,14 +79,14 @@ export function BuyBox({ product, options, open, preorder = null, children }: { 
         {coupon.trim() && <small className="faint coupon-hint">โค้ดใช้กับปุ่ม &quot;ซื้อเลย&quot; · ถ้าใส่ตะกร้า ให้กรอกอีกครั้งที่หน้าตะกร้า</small>}
         {/* มือถือ: แถบนี้ติดล่างจอระหว่างอ่านรายละเอียด (ไม่ต้องเลื่อนหาปุ่มซื้อ) */}
         <div className="buy-bar">
-          <button type="button" className="btn lg cart-btn" disabled={max < 1} aria-label="ใส่ตะกร้า" onClick={() => { if (put()) { setMsg(''); setAdded(true); } }}>🛒<span className="cart-lbl"> ใส่ตะกร้า</span></button>
+          <button type="button" className="btn lg cart-btn" disabled={max < 1} aria-label="ใส่ตะกร้า" onClick={() => { if (put()) { setMsg(''); setAdded(true); } }}><LineIcon icon="🛒" size={18} /><span className="cart-lbl"> ใส่ตะกร้า</span></button>
           <button type="button" className="btn primary lg buy-btn" disabled={max < 1 || buying} onClick={buyNow}>
             {buying ? 'กำลังสร้างออเดอร์…' : <><span>{isPre(o) ? 'จองเลย' : 'ซื้อเลย'}{o && options.length > 1 && <small className="buy-opt">{o.name}</small>}</span>{o && <b>{baht(o.price)}</b>}</>}
           </button>
         </div>
       </div>
-      {product.askInfo && <p className="muted" style={{ fontSize: 13, marginTop: 10 }}>📝 ร้านจะขอ <b>{product.askInfo}</b> ก่อนจ่ายเงิน</p>}
-      {added && <div className="added-note" role="status"><span>✅ ใส่ตะกร้าแล้ว</span><Link href={to('/cart')} className="btn sm primary">ดูตะกร้า · จ่ายเงิน</Link></div>}
+      {product.askInfo && <p className="muted" style={{ fontSize: 13, marginTop: 10 }}>ร้านจะขอ <b>{product.askInfo}</b> ก่อนจ่ายเงิน</p>}
+      {added && <div className="added-note" role="status"><span>✓ ใส่ตะกร้าแล้ว</span><Link href={to('/cart')} className="btn sm primary">ดูตะกร้า · จ่ายเงิน</Link></div>}
       {msg && <p className="muted" role="status" style={{ marginTop: 10 }}>{msg}</p>}
     </>
   );

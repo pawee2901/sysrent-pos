@@ -20,11 +20,11 @@ export function OtpAskBox({ ask, account }: { ask: CanAsk; account: string }) {
     else if (r.status === 409) setDone(r.error); else setErr(r.error);
   }
 
-  if (done) return <div style={{ padding: '12px 14px', borderRadius: 12, background: 'var(--accent-soft)', fontSize: 14 }}>📨 {done}</div>;
-  if (!open) return <button type="button" className="btn block" onClick={() => setOpen(true)}>📝 ขอรหัส OTP เพิ่ม</button>;
+  if (done) return <div style={{ padding: '12px 14px', borderRadius: 12, background: 'var(--accent-soft)', fontSize: 14 }}>{done}</div>;
+  if (!open) return <button type="button" className="btn block" onClick={() => setOpen(true)}>ขอรหัส OTP เพิ่ม</button>;
   return (
     <div style={{ display: 'grid', gap: 8, padding: 12, borderRadius: 14, border: '1px solid var(--line)', background: 'var(--surface)' }}>
-      <b style={{ fontSize: 14.5 }}>📝 ขอรหัส OTP เพิ่ม{ask.name ? ` · ${ask.name}` : ''}</b>
+      <b style={{ fontSize: 14.5 }}>ขอรหัส OTP เพิ่ม{ask.name ? ` · ${ask.name}` : ''}</b>
       <textarea className="input" rows={3} maxLength={500} autoFocus value={note} onChange={(e) => setNote(e.target.value)}
         placeholder="บอกแอดมินว่าทำไมต้องขอเพิ่ม เช่น กดขอรหัสแล้วแต่เข้าแอปไม่ทัน / ออกจากระบบเอง" />
       {err && <small style={{ color: 'var(--bad)' }}>{err}</small>}

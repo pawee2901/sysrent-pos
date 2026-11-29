@@ -25,7 +25,7 @@ function Card({ p }: { p: Product }) {
   const compare = Math.max(0, ...p.options.map((o) => o.compareAt ?? 0));
   return (
     <Link href={to(`/p/${p.id}`)} className={`card pcard${p.inStock || p.preorder ? '' : ' out'}`} data-tier={p.tier || undefined}>
-      <div className="pcard-img"><AppLogo image={p.image} template={p.template} name={p.name} size="xl" />{!p.inStock && p.preorder ? <span className="pill warn tag">📦 พรีออเดอร์</span> : p.badge && <span className="pill accent plain tag">{p.badge}</span>}</div>
+      <div className="pcard-img"><AppLogo image={p.image} template={p.template} name={p.name} size="xl" />{!p.inStock && p.preorder ? <span className="pill warn tag">พรีออเดอร์</span> : p.badge && <span className="pill accent plain tag">{p.badge}</span>}</div>
       <div className="pcard-body">
         <span className="pcard-name">{p.name}</span>
         <span className="pcard-price">{p.from !== null && <>{p.options.length > 1 && <small>เริ่ม </small>}{baht(p.from)}</>}{compare > (p.from ?? 0) && <s className="faint" style={{ fontSize: 13, marginLeft: 6, fontWeight: 400 }}>{baht(compare)}</s>}</span>
@@ -97,7 +97,7 @@ export async function Blocks({ blocks: input, c = '', q = '', topbar = true }: {
   }));
   /** รายการของกล่องกิจกรรม: ซื้อ / สมัคร เรียงใหม่สุดก่อน */
   const liveOf = (ev: Block['events']) => (ev === 'buy' ? buys : ev === 'join' ? joins : [...buys, ...joins].sort((a, z) => z.at.localeCompare(a.at)));
-  const act = (l: { kind: 'buy' | 'join'; full: string; what: string }, short = false) => (l.kind === 'join' ? 'สมัครสมาชิก 🎉' : `ซื้อ ${short ? l.what : l.full}`);
+  const act = (l: { kind: 'buy' | 'join'; full: string; what: string }, short = false) => (l.kind === 'join' ? 'สมัครสมาชิก' : `ซื้อ ${short ? l.what : l.full}`);
 
   const builtin: Record<string, React.ReactNode> = {
     hero: (shop.banner_url ? (shop.banner_link
@@ -105,7 +105,7 @@ export async function Blocks({ blocks: input, c = '', q = '', topbar = true }: {
         : <div className="banner"><img src={shop.banner_url} alt={shop.name} /></div>) : (
       <section className={`hero${products.length ? '' : ' solo'}`}>
         <div>
-          <span className="pill accent plain">✨ ส่งอัตโนมัติ 24 ชั่วโมง</span>
+          <span className="pill accent plain">ส่งอัตโนมัติ 24 ชั่วโมง</span>
           <h1 style={{ marginTop: 12 }}>{shop.tagline.includes(' ') ? <>{shop.tagline.split(' ').slice(0, -1).join(' ')}<br /><em>{shop.tagline.split(' ').slice(-1)}</em></> : shop.tagline}</h1>
           <p>สแกนจ่ายพร้อมเพย์ ระบบตรวจสลิปและส่งรหัสให้เองภายในไม่กี่วินาที มีปัญหาทักร้านได้ตลอด</p>
           <div className="hero-acts"><a href="#cat" className="btn primary lg">เลือกซื้อเลย</a><Link href={to('/orders')} className="btn lg">ประวัติการซื้อ</Link></div>
@@ -166,7 +166,7 @@ export async function Blocks({ blocks: input, c = '', q = '', topbar = true }: {
           <ul>{list.map((l, i) => <li key={i}><span className="hb-feed-av">{l.avatar ? <img src={l.avatar} alt="" loading="lazy" /> : l.initial}</span><span className="hb-feed-txt"><b>{l.dots}</b> {act(l)}</span><time>{l.when}</time></li>)}</ul>
         </section>);
       if (b.variant === 'ticker') return (
-        <div className="hb hb-marquee hb-ticker" aria-label="ลูกค้าที่เพิ่งซื้อ"><div aria-hidden>{[0, 1].map((k) => <span key={k}>{list.map((l) => `${l.kind === 'join' ? '🎉' : '🟢'} ${l.who} ${act(l, true)} · ${l.when}`).join('     ')}</span>)}</div></div>);
+        <div className="hb hb-marquee hb-ticker" aria-label="ลูกค้าที่เพิ่งซื้อ"><div aria-hidden>{[0, 1].map((k) => <span key={k}>{list.map((l) => `•  ${l.who} ${act(l, true)} · ${l.when}`).join('     ')}</span>)}</div></div>);
       return <div className="live"><span className="live-dot" />{list.map((l, i) => <span key={i}>{i > 0 && <span className="faint">• </span>}<b>{l.who}</b> {act(l, true)} · {l.when}</span>)}</div>;
     }
     if (b.type in builtin) return builtin[b.type];
@@ -185,7 +185,7 @@ export async function Blocks({ blocks: input, c = '', q = '', topbar = true }: {
       if (!list.length) return null;
       return (
         <section className="hb hb-flash">
-          <div className="hb-flash-head"><h2><span aria-hidden>⚡</span>{b.title || 'FLASH SALE'}</h2><FlashTimer until={b.until} /></div>
+          <div className="hb-flash-head"><h2><span aria-hidden className="hb-flash-ic"><LineIcon icon="⚡" size={22} /></span>{b.title || 'FLASH SALE'}</h2><FlashTimer until={b.until} /></div>
           <div className="hb-flash-row">{list.map((p) => {
             const was = Math.max(0, ...p.options.map((o) => o.compareAt ?? 0));
             const off = was > (p.from ?? 0) && p.from ? Math.round((1 - p.from / was) * 100) : 0;
@@ -247,7 +247,7 @@ export async function Blocks({ blocks: input, c = '', q = '', topbar = true }: {
               <Stars n={r.stars} />
               {r.body && <blockquote>{r.body}</blockquote>}
               <figcaption><span>{r.who.slice(0, 1).toUpperCase()}</span>{r.who}<small className="muted"> · {r.product.split(' · ')[0] || 'สินค้า'} · {r.when}</small></figcaption>
-              {r.reply && <div className="rv-reply"><b>💬 ร้านตอบ</b><p>{r.reply}</p></div>}
+              {r.reply && <div className="rv-reply"><b>ร้านตอบกลับ</b><p>{r.reply}</p></div>}
             </figure>))}</div>
         </section>);
     }

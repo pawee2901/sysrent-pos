@@ -1,4 +1,5 @@
 'use client';
+import { LineIcon } from '@/components/LineIcon';
 import { useState } from 'react';
 import { fieldIcon, isPlain, parseDelivered, stripPlain } from '@/lib/fields';
 
@@ -43,7 +44,7 @@ export function Delivered({ content: raw, warranty }: { content: string; warrant
 function Row({ icon, label, value, action }: { icon: string; label: string; value: string; action?: React.ReactNode }) {
   return (
     <div className="dlv-row">
-      <span className="dlv-label">{icon && <i>{icon}</i>}{label}</span>
+      <span className="dlv-label">{icon && <i><LineIcon icon={icon} size={15} /></i>}{label}</span>
       <div className="dlv-val"><span className="dlv-box">{value}</span>{action}</div>
     </div>
   );

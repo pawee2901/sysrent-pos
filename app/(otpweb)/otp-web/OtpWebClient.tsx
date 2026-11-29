@@ -1,4 +1,5 @@
 'use client';
+import { LineIcon } from '@/components/LineIcon';
 import { useEffect, useRef, useState } from 'react';
 import { api } from '@/components/Cart';
 import { notify } from '@/components/dialog';
@@ -86,7 +87,7 @@ export function OtpWebClient({ name, logo, apps, agent, pinOnly }: { name: strin
           <div className={css.bar}><button type="button" className={css.back} onClick={() => { setApp(null); setErr(''); }}>← ย้อนกลับ</button><span className={css.apTag}>{app.name}</span></div>
           <div className={css.center}><h3>ค้นหารหัสยืนยัน</h3>
             <p>{agent ? (pinOnly ? 'กรอกอีเมล และรหัส 4 หลักที่ได้รับจากแอดมิน' : 'กรอกอีเมล และรหัส / ชื่อยูส / อีเมล ที่ได้รับจากแอดมิน') : 'ใส่อีเมลบัญชีของคุณ เพื่อดึงรหัสยืนยันล่าสุดได้ทันที'}</p></div>
-          <label className={css.inp}><span aria-hidden>✉️</span>
+          <label className={css.inp}><span aria-hidden><LineIcon icon="✉️" size={18} /></span>
             <input type="email" required value={email} autoComplete="email" inputMode="email" placeholder="กรอกอีเมลของคุณ เช่น example@gmail.com" onChange={(e) => setEmail(e.target.value)} /></label>
           {agent && (pinOnly ? (
             <div className={css.pinWrap}>
@@ -94,10 +95,10 @@ export function OtpWebClient({ name, logo, apps, agent, pinOnly }: { name: strin
                 <input key={i} ref={(el) => { pinRefs.current[i] = el; }} className={`${css.pinBox}${d ? ` ${css.filled}` : ''}`} inputMode="numeric" autoComplete="off" maxLength={4}
                   type={showPin ? 'text' : 'password'} value={d} aria-label={`รหัสหลักที่ ${i + 1}`}
                   onChange={(e) => setDigit(i, e.target.value)} onKeyDown={(e) => { if (e.key === 'Backspace' && !d && i > 0) pinRefs.current[i - 1]?.focus(); }} />))}</div>
-              <button type="button" className={css.eye} onClick={() => setShowPin(!showPin)}>{showPin ? '🙈 ซ่อนรหัส' : '👁 แสดงรหัส'}</button>
+              <button type="button" className={css.eye} onClick={() => setShowPin(!showPin)}>{showPin ? 'ซ่อนรหัส' : 'แสดงรหัส'}</button>
             </div>
           ) : (
-            <label className={css.inp}><span aria-hidden>🔑</span>
+            <label className={css.inp}><span aria-hidden><LineIcon icon="🔑" size={18} /></span>
               <input required value={word} autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={120} placeholder="รหัส / ชื่อยูส / อีเมล ที่ได้รับจากแอดมิน" onChange={(e) => setWord(e.target.value)} /></label>
           ))}
           <button type="submit" className={css.go} disabled={busy}>{busy ? 'กำลังค้นหา…' : 'ขอรหัส OTP'}</button>
@@ -110,9 +111,9 @@ export function OtpWebClient({ name, logo, apps, agent, pinOnly }: { name: strin
           {stage === 'wait' ? (
             <div className={css.wait}>
               <span className={css.spin} aria-hidden />
-              <p className={css.t1}>⏳ กำลังรอรับข้อความ OTP ล่าสุด…</p>
+              <p className={css.t1}>กำลังรอรับข้อความ OTP ล่าสุด…</p>
               <p className={css.t2}>{tries < POLL_MAX ? <>ระบบดึงอีเมลให้อัตโนมัติทุก 5 วินาที (ครั้งที่ {tries} / {POLL_MAX})<br />กรุณากด &quot;ส่งรหัส&quot; ในแอป {app.name} ก่อน</> : 'ยังไม่พบรหัสใน 15 นาทีล่าสุด'}</p>
-              <button type="button" className={css.again} disabled={busy} onClick={() => search(acked, 0)}>{busy ? 'กำลังค้นหา…' : '🔄 ค้นหาอีกครั้ง'}</button>
+              <button type="button" className={css.again} disabled={busy} onClick={() => search(acked, 0)}>{busy ? 'กำลังค้นหา…' : 'ค้นหาอีกครั้ง'}</button>
             </div>
           ) : h && (
             <div className={css.result}>
@@ -120,12 +121,12 @@ export function OtpWebClient({ name, logo, apps, agent, pinOnly }: { name: strin
                 <span className={css.lb}>{h.code ? 'รหัสยืนยันตัวตน (OTP)' : 'ลิงก์ยืนยัน'} · ได้รับ {time(h.date)} น.</span>
                 {h.code ? <button type="button" className={css.num} onClick={() => copy(h.code!)} aria-label={`คัดลอกรหัส ${h.code}`}>{h.code}</button>
                   : h.link && <a className={css.go} href={h.link} target="_blank" rel="noopener noreferrer">เปิดลิงก์ยืนยัน</a>}
-                {h.code && <button type="button" className={css.go} onClick={() => copy(h.code!)}>📋 คัดลอกรหัส OTP</button>}
-                <small>⏱️ รหัสมีอายุประมาณ 15 นาที หมดเวลาให้ขอรหัสใหม่ในแอปแล้วกดค้นหาอีกครั้ง</small>
+                {h.code && <button type="button" className={css.go} onClick={() => copy(h.code!)}>คัดลอกรหัส OTP</button>}
+                <small>รหัสมีอายุประมาณ 15 นาที หมดเวลาให้ขอรหัสใหม่ในแอปแล้วกดค้นหาอีกครั้ง</small>
               </div>
               {hits.length > 1 && <details className={css.more}><summary>เมลอื่น ๆ ({hits.length - 1})</summary>
                 {hits.slice(1).map((x, i) => <div key={i} className={css.mail}><b>{x.code ?? '—'}</b><small>{x.subject || '(ไม่มีหัวข้อ)'} · {time(x.date)} น.</small></div>)}</details>}
-              <button type="button" className={css.again} disabled={busy} onClick={() => search(acked, 0)}>🔄 ค้นหาอีกครั้ง</button>
+              <button type="button" className={css.again} disabled={busy} onClick={() => search(acked, 0)}>ค้นหาอีกครั้ง</button>
             </div>
           )}
         </section>
