@@ -60,11 +60,15 @@ export function ProfileClient({ username, contact, email, mailOn, guest, since, 
         </div>
       </div>
       {guest && <p className="pf-guest">คุณใช้บัญชีชั่วคราว (ซื้อแบบไม่สมัคร) · <a href={to('/my/password')}>ตั้งชื่อผู้ใช้ + รหัสผ่าน</a> เพื่อเข้าดูของที่ซื้อจากเครื่องอื่นได้</p>}
+      {/* ข้อมูลติดต่อ: พับไว้ (มือถือหน้าไม่ยาว) · ยังไม่มีข้อมูล = กางให้กรอก */}
+      <details className="pf-edit" open={!contact}>
+      <summary><span aria-hidden>✏️</span>แก้ไขข้อมูลติดต่อ<small>{contact || 'ยังไม่ได้ใส่'}{mailOn && email ? ` · ${email}` : ''}</small></summary>
       <form className="pf-form" onSubmit={save}>
         <label className="field"><span>LINE ID หรือเบอร์โทร (ไว้ให้ร้านติดต่อ)</span><input className="input" value={f.contact} maxLength={60} placeholder="เช่น line: mook99" onChange={(e) => setF({ ...f, contact: e.target.value })} /></label>
         {mailOn && <label className="field"><span>อีเมลรับแจ้งเตือน</span><input className="input" type="email" value={f.email} maxLength={120} placeholder="you@email.com" onChange={(e) => setF({ ...f, email: e.target.value })} /></label>}
         <button type="submit" className="btn primary" disabled={busy || !changed}>{busy ? 'กำลังบันทึก…' : 'บันทึกข้อมูล'}</button>
       </form>
+      </details>
     </section>
   );
 }

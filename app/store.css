@@ -1087,3 +1087,36 @@ a.pf-stat:hover { border-color: var(--accent); }
   .pf-form .btn { justify-self: stretch; }
   .pf-form .input { font-size: 16px; }
 }
+
+/* โปรไฟล์: ส่วนพับแก้ข้อมูล + มือถือแบบแอป (แบนเนอร์สีร้าน · สรุป 3 ช่องแถวเดียว · เมนูกดง่าย) */
+.pf-edit { border-top: 1px solid var(--line); padding-top: 14px; }
+.pf-edit > summary { display: flex; align-items: center; gap: 10px; cursor: pointer; list-style: none; font-weight: 700; }
+.pf-edit > summary::-webkit-details-marker { display: none; }
+.pf-edit > summary small { margin-left: auto; max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; color: var(--muted); font-size: 13px; }
+.pf-edit > summary::after { content: '⌄'; color: var(--faint); transition: transform .2s; }
+.pf-edit[open] > summary::after { transform: rotate(180deg); }
+.pf-edit .pf-form { border-top: 0; padding-top: 12px; }
+@media (max-width: 560px) {
+  .pf { gap: 12px; margin-top: 0; }
+  .pf-head { position: relative; overflow: hidden; padding: 0 16px 16px; gap: 14px; }
+  .pf-head::before { content: ''; display: block; height: 86px; margin: 0 -16px; background: var(--grad); }
+  .pf-top { margin-top: -52px; gap: 10px; }
+  .pf-av { width: 92px; height: 92px; box-shadow: 0 0 0 4px var(--surface), 0 10px 24px -10px rgba(0, 0, 0, .4); }
+  .pf-name h1 { font-size: 22px; }
+  .pf-name > .muted { font-size: 13px; }
+  .pf-pic-acts .btn { height: 36px; }
+  .pf-edit > summary { min-height: 44px; }
+  .pf-edit > summary small { max-width: 45%; }
+  .pf-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .pf-stats > :last-child { grid-column: auto; }
+  .pf-stat { padding: 12px 8px; text-align: center; justify-items: center; border-radius: 16px; }
+  .pf-stat small { font-size: 11.5px; }
+  .pf-stat b { font-size: 17px; overflow-wrap: anywhere; }
+  .pf-stat span { font-size: 11px; line-height: 1.3; }
+  .pf-links { padding: 4px; }
+  .pf-links a { min-height: 52px; padding: 0 12px; font-size: 15px; }
+  .pf-links a + a { border-top: 1px solid var(--line); border-radius: 0; }
+  .pf-links a span { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; background: var(--surface-2); }
+  .pf-out { padding-bottom: 8px; }
+  .pf-out .pf-logout { width: 100%; height: 48px; color: var(--bad); border: 1px solid var(--line); background: var(--surface); }
+}
