@@ -945,6 +945,16 @@
 .store[data-style="stream"] .tabbar { background: rgba(21, 21, 28, .95); border-color: var(--line); }
 @media (max-width: 760px) { .store[data-style="stream"] .hero { min-height: 0; padding: 32px 22px; } }
 
+/* ระดับที่ร้านตั้งเอง (สินค้า → ระดับไอเทม) ชนะระดับอัตโนมัติตามลำดับ */
+.store.store[data-style="arcade"] .grid > .pcard[data-tier="legendary"] { --tier: var(--gold); }
+.store.store[data-style="arcade"] .grid > .pcard[data-tier="epic"] { --tier: var(--neo-2); }
+.store.store[data-style="arcade"] .grid > .pcard[data-tier="rare"] { --tier: var(--neo); }
+.store.store[data-style="arcade"] .grid > .pcard[data-tier="none"] { --tier: var(--line); }
+.store.store[data-style="arcade"] .grid > .pcard[data-tier="legendary"] .pcard-img::before { content: 'LEGENDARY'; }
+.store.store[data-style="arcade"] .grid > .pcard[data-tier="epic"] .pcard-img::before { content: 'EPIC'; }
+.store.store[data-style="arcade"] .grid > .pcard[data-tier="rare"] .pcard-img::before { content: 'RARE'; }
+.store.store[data-style="arcade"] .grid > .pcard[data-tier="none"] .pcard-img::before { content: none; }
+
 /* ตัวอย่างย่อในหน้าตั้งค่า (4 ธีมใหม่) */
 .store[data-style="noir"].theme-mini { background: #0e0d0b; }
 .store[data-style="noir"].theme-mini .tm-hero { background: radial-gradient(80% 90% at 50% 0%, rgba(212, 175, 106, .25), transparent 70%), #12100c; border: 1px solid rgba(212, 175, 106, .35); border-radius: 3px; color: #e8cc8e; justify-items: center; }

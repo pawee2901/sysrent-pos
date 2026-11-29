@@ -23,7 +23,7 @@ const ago = (iso: string) => {
 function Card({ p }: { p: Product }) {
   const compare = Math.max(0, ...p.options.map((o) => o.compareAt ?? 0));
   return (
-    <Link href={to(`/p/${p.id}`)} className={`card pcard${p.inStock || p.preorder ? '' : ' out'}`}>
+    <Link href={to(`/p/${p.id}`)} className={`card pcard${p.inStock || p.preorder ? '' : ' out'}`} data-tier={p.tier || undefined}>
       <div className="pcard-img"><AppLogo image={p.image} template={p.template} name={p.name} size="xl" />{!p.inStock && p.preorder ? <span className="pill warn tag">📦 พรีออเดอร์</span> : p.badge && <span className="pill accent plain tag">{p.badge}</span>}</div>
       <div className="pcard-body">
         <span className="pcard-name">{p.name}</span>
