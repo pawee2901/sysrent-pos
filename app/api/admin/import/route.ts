@@ -291,8 +291,8 @@ async function orders(sid: string, rows: Row[], res: Res, err: Err) {
     const r0 = rows[idx[0]];
     const code = g.startsWith('c:') ? g.slice(2).replace(/[^A-Z0-9_-]/g, '').slice(0, 30) : '';
     if (code && have.has(code)) { res.skipped += idx.length; continue; }
-    const at = parseDate(r0.date ?? '');
-    if (!at) { idx.forEach((i) => err(i, `วันที่อ่านไม่ออก (${r0.date || 'ว่าง'})`)); continue; }
+    const at = parseDate(r0.date || r0.date2 || '');
+    if (!at) { idx.forEach((i) => err(i, `วันที่อ่านไม่ออก (${r0.date || 'ว่าง'}) — ตรวจว่าช่อง "วันที่สั่ง" เลือกคอลัมน์ที่เป็นวันที่`)); continue; }
     const items: { product_id: string; option_id: string; name: string; qty: number; unit_price: number; total: number; fulfillment: string; customer_info: string | null; delivered: string | null; unit_cost: number | null }[] = [];
     let bad = false;
     for (const i of idx) {

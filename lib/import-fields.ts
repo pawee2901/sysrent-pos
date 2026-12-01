@@ -43,7 +43,8 @@ export const FIELDS: Record<ImportKind, Field[]> = {
   ],
   orders: [
     { key: 'code', label: 'เลขออเดอร์', alias: ['เลขออเดอร์', 'เลขที่ออเดอร์', 'ออเดอร์', 'เลขที่', 'order', 'orderid', 'orderno', 'ordercode', 'code', 'id'], eg: 'A1001' },
-    { key: 'date', label: 'วันที่สั่ง', req: true, alias: ['วันที่', 'วันที่สั่ง', 'วันที่สั่งซื้อ', 'เวลา', 'date', 'created', 'createdat', 'orderdate', 'time', 'datetime'], eg: '2026-10-05 14:30' },
+    { key: 'date', label: 'วันที่สั่ง', req: true, alias: ['วันที่', 'วันที่สั่ง', 'วันที่สั่งซื้อ', 'สั่งเมื่อ', 'จ่ายเมื่อ', 'ชำระเมื่อ', 'วันที่จ่าย', 'วันที่ชำระ', 'สร้างเมื่อ', 'เวลา', 'date', 'created', 'createdat', 'orderdate', 'paidat', 'time', 'datetime'], eg: '2026-10-05 14:30' },
+    { key: 'date2', label: 'วันที่สำรอง (ใช้เมื่อวันที่สั่งว่าง)', alias: ['ส่งเมื่อ', 'วันที่ส่ง', 'อัปเดตเมื่อ', 'updated', 'updatedat', 'deliveredat'], eg: '' },
     { key: 'product', label: 'สินค้า', req: true, alias: ['สินค้า', 'ชื่อสินค้า', 'รายการ', 'product', 'item', 'productname', 'name'], eg: 'Netflix' },
     { key: 'option', label: 'แพ็กเกจ / ตัวเลือก', alias: ['แพ็กเกจ', 'แพคเกจ', 'แพ็คเกจ', 'ตัวเลือก', 'option', 'package', 'variant'], eg: 'จอส่วนตัว 30 วัน' },
     { key: 'total', label: 'ยอดเงิน', req: true, alias: ['ยอด', 'ยอดเงิน', 'ยอดรวม', 'ราคา', 'รวม', 'total', 'amount', 'price', 'paid'], eg: '99' },
@@ -51,7 +52,7 @@ export const FIELDS: Record<ImportKind, Field[]> = {
     { key: 'customer', label: 'ลูกค้า (ชื่อผู้ใช้ / เมล / เบอร์)', alias: ['ลูกค้า', 'ชื่อผู้ใช้', 'ผู้ซื้อ', 'รหัสลูกค้า', 'customer', 'username', 'user', 'buyer'], eg: 'somchai01' },
     { key: 'status', label: 'สถานะ', alias: ['สถานะ', 'status', 'state'], eg: 'สำเร็จ' },
     { key: 'paid_by', label: 'ชำระด้วย', alias: ['ชำระด้วย', 'ช่องทาง', 'ช่องทางชำระ', 'วิธีชำระ', 'payment', 'paymentmethod', 'paidby', 'method'], eg: 'พร้อมเพย์' },
-    { key: 'info', label: 'ข้อมูลที่ลูกค้ากรอก', alias: ['ข้อมูลลูกค้า', 'ข้อมูลที่กรอก', 'หมายเหตุ', 'info', 'note', 'remark'], eg: '' },
+    { key: 'info', label: 'ข้อมูลที่ลูกค้ากรอก', alias: ['ข้อมูลลูกค้า', 'ข้อมูลที่กรอก', 'เป้าหมาย', 'ไอดีเกม', 'uid', 'หมายเหตุ', 'info', 'target', 'note', 'remark'], eg: '' },
     { key: 'delivered', label: 'ของที่ส่งให้ลูกค้า', alias: ['ของที่ส่ง', 'บัญชีที่ส่ง', 'สิ่งที่ได้รับ', 'delivered', 'account', 'result', 'รายละเอียดบัญชี'], eg: 'user: a@b.com / pass: 1234' },
   ],
 };
