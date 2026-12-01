@@ -964,3 +964,15 @@
 .store[data-style="arcade"].theme-mini .tm-hero { background: linear-gradient(135deg, #1b1240, #0b1f3a); clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); color: #e879f9; }
 .store[data-style="stream"].theme-mini { background: #0b0b10; }
 .store[data-style="stream"].theme-mini .tm-hero { background: linear-gradient(90deg, #0b0b10 30%, rgba(11, 11, 16, .3)), radial-gradient(70% 100% at 85% 40%, color-mix(in srgb, var(--accent) 55%, #1a0a05), #0b0b10); color: #fff; }
+
+/* มือถือ: แถบป้ายความมั่นใจอยู่บรรทัดเดียว (ยาวเกินจอ = เลื่อนซ้ายขวาได้) · รูปสินค้าอยู่กลางจอ */
+@media (max-width: 760px) {
+  .store .hb-badges { flex-wrap: nowrap; justify-content: safe center; gap: 14px; padding: 12px 14px; overflow-x: auto; scrollbar-width: none; }
+  .store .hb-badges::-webkit-scrollbar { display: none; }
+  .store .hb-badges > div { flex: none; gap: 5px; font-size: 12.5px; white-space: nowrap; }
+  .store .hb-badges .hb-ic { font-size: 15px; }
+  .store .hb-badges .hb-ic svg { width: 15px; height: 15px; }
+}
+@media (max-width: 860px) {
+  .store .pd-media { margin-inline: auto; width: 100%; }
+}
