@@ -202,14 +202,15 @@ export function ProductsClient({ catImages = {}, catImgReady = false, products, 
                 </select></label>
               <label className="field"><span>ป้าย (ไม่บังคับ)</span><input className="input" value={f.badge} maxLength={16} placeholder="ขายดี / ใหม่" onChange={(e) => setF({ ...f, badge: e.target.value })} /></label>
             </div>
-            <label className="field"><span>ระดับไอเทม (แสดงในธีมเกมมิ่งนีออน)</span>
+            <label className="field"><span>ป้ายความหายาก (เฉพาะธีม &quot;เกมมิ่งนีออน&quot;)</span>
               <select className="input" value={f.tier} onChange={(e) => setF({ ...f, tier: e.target.value })}>
-                <option value="">อัตโนมัติ (ชิ้นแรก LEGENDARY · 2–3 EPIC · ที่เหลือ RARE)</option>
-                <option value="legendary">LEGENDARY (ขอบทอง)</option>
-                <option value="epic">EPIC (ขอบชมพู)</option>
-                <option value="rare">RARE (ขอบฟ้า)</option>
-                <option value="none">ไม่แสดงระดับ</option>
-              </select></label>
+                <option value="">ให้ระบบเลือกให้ตามลำดับสินค้า</option>
+                <option value="legendary">LEGENDARY · สีทอง (เด่นที่สุด)</option>
+                <option value="epic">EPIC · สีชมพู</option>
+                <option value="rare">RARE · สีฟ้า</option>
+                <option value="none">ไม่ใส่ป้าย</option>
+              </select>
+              <small className="faint" style={{ fontSize: 12, lineHeight: 1.5 }}>คำเล็ก ๆ ที่มุมรูปสินค้า + สีขอบการ์ด แบบไอเทมในเกม · ใช้ LEGENDARY กับตัวขายดีที่อยากให้เด่น · &quot;ให้ระบบเลือก&quot; = ชิ้นแรกได้ LEGENDARY ชิ้นที่ 2–3 ได้ EPIC ที่เหลือ RARE · ร้านที่ใช้ธีมอื่นไม่ต้องตั้ง (ลูกค้าไม่เห็น)</small></label>
             <label className="field"><span>วิธีส่งของ</span>
               <select className="input" value={f.fulfillment} onChange={(e) => setF({ ...f, fulfillment: e.target.value as Form['fulfillment'] })} disabled={!!editing}>
                 {/* ปิดการสร้างแบบแบ่งจอแล้ว · สินค้าแบ่งจอเดิมยังต้องแสดงค่าของมัน */}
