@@ -42,3 +42,4 @@
   .sum > div:nth-child(odd) { border-left: 0; }
   .sum > div:nth-child(n + 3) { border-top: 1px solid var(--line); }
 }
+.tip { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.55; }

@@ -70,3 +70,24 @@ export function autoMap(kind: ImportKind, head: string[]): Record<string, number
   }
   return out;
 }
+
+const SHEET_NAMES: Record<ImportKind, string[]> = {
+  products: ['สินค้า', 'product', 'products', 'item', 'items', 'catalog', 'แพ็กเกจ', 'package'],
+  customers: ['ลูกค้า', 'สมาชิก', 'customer', 'customers', 'member', 'members', 'user', 'users'],
+  renewals: ['ต่อเมล', 'ต่ออายุ', 'renew', 'renewal', 'renewals', 'subscription', 'subscriptions', 'family'],
+  orders: ['ออเดอร์', 'คำสั่งซื้อ', 'ประวัติ', 'ยอดขาย', 'order', 'orders', 'sales', 'history', 'transaction', 'transactions'],
+};
+
+/** ชีตที่น่าจะเป็นข้อมูลประเภทนี้: ชื่อชีตตรง > คอลัมน์ที่จำเป็นครบ > จับคู่คอลัมน์ได้มาก */
+export function bestSheet(kind: ImportKind, sheets: { name: string; t: { head: string[] } }[]): number {
+  let best = 0, top = -1;
+  sheets.forEach((sh, i) => {
+    const n = norm(sh.name);
+    const m = autoMap(kind, sh.t.head);
+    const req = FIELDS[kind].filter((f) => f.req);
+    const score = (SHEET_NAMES[kind].some((a) => n.includes(norm(a))) ? 100 : 0)
+      + (req.every((f) => m[f.key] >= 0) ? 20 : 0) + Object.values(m).filter((v) => v >= 0).length;
+    if (score > top) { top = score; best = i; }
+  });
+  return best;
+}

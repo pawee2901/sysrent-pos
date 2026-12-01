@@ -5,7 +5,8 @@ import { db } from '@/lib/db';
 import { body, fail, requireAdmin } from '@/lib/api';
 import { hashPassword } from '@/lib/auth';
 import { newLinkCode, renewAllowed } from '@/lib/renewals';
-import { KINDS, type ImportKind } from '@/lib/import-fields';
+import { FIELDS, KINDS, type ImportKind } from '@/lib/import-fields';
+import { buildXlsx } from '@/lib/xlsx';
 
 export const maxDuration = 60;
 
@@ -50,6 +51,16 @@ function parseDate(s: string): Date | null {
   return new Date(Date.UTC(y, m - 1, d, hh - 7, mm, ss));
 }
 const ymd = (x: Date) => new Date(x.getTime() + 7 * 3600000).toISOString().slice(0, 10);
+
+/** ไฟล์ตัวอย่าง: Excel ไฟล์เดียว 4 ชีต (สินค้า · ลูกค้า · ต่อเมล · ออเดอร์) กรอกครบแล้วอัปครั้งเดียว */
+export async function GET() {
+  const a = await requireAdmin();
+  if ('res' in a) return a.res;
+  const file = buildXlsx(KINDS.map((k) => ({ name: k.l, rows: [FIELDS[k.k].map((f) => f.label), FIELDS[k.k].map((f) => f.eg)], widths: FIELDS[k.k].map(() => 22) })));
+  return new Response(new Uint8Array(file), {
+    headers: { 'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'Content-Disposition': `attachment; filename="import-template.xlsx"`, 'Cache-Control': 'no-store' },
+  });
+}
 
 /** ย้ายข้อมูลจากเว็บเดิม (ไฟล์ Excel / CSV) — หน้าเว็บส่งมาทีละชุด ≤ 300 แถว */
 export async function POST(req: Request) {

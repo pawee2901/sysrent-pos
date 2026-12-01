@@ -3,8 +3,8 @@ import { useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { api } from '@/components/Cart';
 import { ask, notify } from '@/components/dialog';
-import { readSheet, csvBlob, type Table } from '@/lib/sheet-read';
-import { FIELDS, KINDS, autoMap, type ImportKind } from '@/lib/import-fields';
+import { readBook, type Sheet } from '@/lib/sheet-read';
+import { FIELDS, KINDS, autoMap, bestSheet, type ImportKind } from '@/lib/import-fields';
 import css from '../fin.module.css';
 import s from './import.module.css';
 
@@ -16,7 +16,9 @@ const UPDATED: Record<ImportKind, string> = { products: 'แพ็กเกจ�
 export function ImportClient({ kinds, options }: { kinds: ImportKind[]; options: { id: string; label: string }[] }) {
   const router = useRouter();
   const [kind, setKind] = useState<ImportKind>(kinds[0] ?? 'products');
-  const [file, setFile] = useState<{ name: string; t: Table } | null>(null);
+  // ไฟล์เดียวใช้ได้ทุกแท็บ: ไฟล์ที่มีหลายชีต → แต่ละแท็บเลือกชีตที่ตรงกับตัวเองให้
+  const [book, setBook] = useState<{ name: string; sheets: Sheet[] } | null>(null);
+  const [sheet, setSheet] = useState(0);
   const [map, setMap] = useState<Record<string, number>>({});
   const [opt, setOpt] = useState({ active: false, fulfillment: 'manual' as 'manual' | 'stock', update_balance: false, option_id: '' });
   const [busy, setBusy] = useState<{ done: number; total: number } | null>(null);
@@ -25,25 +27,32 @@ export function ImportClient({ kinds, options }: { kinds: ImportKind[]; options:
   const fields = FIELDS[kind];
   const info = KINDS.find((k) => k.k === kind)!;
 
-  const reset = (k: ImportKind) => { setKind(k); setFile(null); setResult(null); setMap({}); if (input.current) input.current.value = ''; };
+  const file = book ? book.sheets[sheet] ?? book.sheets[0] : null;
+  const chooseSheet = (k: ImportKind, b: { sheets: Sheet[] } | null, i?: number) => {
+    if (!b) { setMap({}); return; }
+    const j = i ?? bestSheet(k, b.sheets);
+    setSheet(j);
+    setMap(autoMap(k, b.sheets[j].t.head));
+  };
+  const reset = (k: ImportKind) => { setKind(k); setResult(null); chooseSheet(k, book); };
   const pick = async (f: File | undefined) => {
     if (!f) return;
     setResult(null);
     try {
-      const t = await readSheet(f);
-      if (!t.rows.length) return notify('ไฟล์มีแค่หัวคอลัมน์ ยังไม่มีข้อมูล', 'error');
-      setFile({ name: f.name, t });
-      setMap(autoMap(kind, t.head));
+      const b = { name: f.name, sheets: await readBook(f) };
+      setBook(b);
+      chooseSheet(kind, b);
     } catch (e) { notify(e instanceof Error ? e.message : 'อ่านไฟล์ไม่ได้', 'error'); }
-  };
-  const sample = () => {
-    const url = URL.createObjectURL(csvBlob([fields.map((f) => f.label), fields.map((f) => f.eg)]));
-    const a = Object.assign(document.createElement('a'), { href: url, download: `ตัวอย่าง-${info.l}.csv` });
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    if (input.current) input.current.value = '';
   };
 
-  const rows = useMemo(() => (file ? file.t.rows.map((r) => Object.fromEntries(fields.filter((f) => (map[f.key] ?? -1) >= 0).map((f) => [f.key, r[map[f.key]] ?? '']))) : []), [file, map, fields]);
+  // แถวตัวอย่างจากไฟล์ตัวอย่าง (ลืมลบ) → ไม่นำเข้า
+  const rows = useMemo(() => {
+    if (!file) return [];
+    const use = fields.filter((f) => (map[f.key] ?? -1) >= 0);
+    return file.t.rows.map((r) => Object.fromEntries(use.map((f) => [f.key, r[map[f.key]] ?? ''])))
+      .filter((r) => !use.every((f) => r[f.key] === f.eg));
+  }, [file, map, fields]);
   const missing = fields.filter((f) => f.req && (map[f.key] ?? -1) < 0);
   const needOne = kind === 'customers' && !['username', 'email', 'contact'].some((k) => (map[k] ?? -1) >= 0);
 
@@ -96,13 +105,21 @@ export function ImportClient({ kinds, options }: { kinds: ImportKind[]; options:
         <div className={s.stepHead}><span className={s.num}>1</span><div><b>เลือกไฟล์{info.l}</b><small>{info.d}</small></div></div>
         <div className={s.drop} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); pick(e.dataTransfer.files[0]); }}>
           <input ref={input} type="file" accept=".xlsx,.csv,.txt,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onChange={(e) => pick(e.target.files?.[0])} hidden />
-          {file ? <p><b>{file.name}</b><br /><small>{file.t.rows.length.toLocaleString()} แถว · {file.t.head.length} คอลัมน์</small></p>
+          {book && file ? <p><b>{book.name}</b><br /><small>{book.sheets.length > 1 ? `${book.sheets.length} ชีต · ` : ''}{file.t.rows.length.toLocaleString()} แถว · {file.t.head.length} คอลัมน์</small></p>
             : <p><b>ลากไฟล์มาวางที่นี่</b><br /><small>หรือกดเลือกไฟล์ · รองรับ .xlsx และ .csv</small></p>}
           <div className={s.btns}>
             <button type="button" className="btn primary sm" onClick={() => input.current?.click()}>{file ? 'เปลี่ยนไฟล์' : 'เลือกไฟล์'}</button>
-            <button type="button" className="btn soft sm" onClick={sample}>ดาวน์โหลดไฟล์ตัวอย่าง</button>
+            <a className="btn soft sm" href="/api/admin/import" download>ดาวน์โหลดไฟล์ตัวอย่าง</a>
           </div>
         </div>
+        {book && book.sheets.length > 1 && (
+          <label className={s.mapRow}><span>ใช้ข้อมูลจากชีต</span>
+            <select className="input" value={sheet} onChange={(e) => chooseSheet(kind, book, Number(e.target.value))}>
+              {book.sheets.map((x, i) => <option key={i} value={i}>{x.name} ({x.t.rows.length.toLocaleString()} แถว)</option>)}
+            </select>
+            <small>ระบบเลือกชีตที่ตรงกับ{info.l}ให้แล้ว</small></label>
+        )}
+        <p className={s.tip}>ไฟล์เดียวมีครบทุกอย่างก็ได้ อัปครั้งเดียวแล้วกดเปลี่ยนแท็บด้านบนได้เลย · หลายชีต = ระบบเลือกชีตให้แต่ละแท็บเอง · ชีตเดียวที่มีทั้งลูกค้า สินค้า ยอดเงินในแถวเดียวกัน = ใช้ชีตเดียวกันได้ทุกแท็บ (รายการซ้ำระบบรวมให้)</p>
       </section>
 
       {file && (
@@ -171,7 +188,7 @@ export function ImportClient({ kinds, options }: { kinds: ImportKind[]; options:
 
       {result && (
         <section className={`${css.box} ${s.step}`}>
-          <div className={s.stepHead}><span className={s.num}>{result.errors.length ? '!' : '✓'}</span><div><b>นำเข้าเสร็จแล้ว</b><small>{file?.name}</small></div></div>
+          <div className={s.stepHead}><span className={s.num}>{result.errors.length ? '!' : '✓'}</span><div><b>นำเข้าเสร็จแล้ว</b><small>{book?.name}{book && book.sheets.length > 1 ? ` · ชีต ${file?.name}` : ''}</small></div></div>
           <div className={s.sum}>
             <div><small>{ADDED[kind]}</small><b>{result.added.toLocaleString()}</b></div>
             {UPDATED[kind] && <div><small>{UPDATED[kind]}</small><b>{result.updated.toLocaleString()}</b></div>}

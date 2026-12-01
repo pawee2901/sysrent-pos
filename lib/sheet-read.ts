@@ -45,18 +45,7 @@ const colIdx = (ref: string) => {
 };
 const textOf = (el: Element | null) => (el ? Array.from(el.getElementsByTagName('t')).map((t) => t.textContent ?? '').join('') : '');
 
-async function readXlsx(buf: ArrayBuffer): Promise<string[][]> {
-  const files = await unzip(buf, (f) => /^xl\/(sharedStrings\.xml|workbook\.xml|_rels\/workbook\.xml\.rels|worksheets\/[^/]+\.xml)$/.test(f));
-  const xml = (s: string | undefined) => (s ? new DOMParser().parseFromString(s, 'application/xml') : null);
-  const shared = Array.from(xml(files.get('xl/sharedStrings.xml'))?.getElementsByTagName('si') ?? []).map((si) => textOf(si));
-  // ชีตแรกของสมุดงาน (ตามลำดับแท็บ)
-  let path = 'xl/worksheets/sheet1.xml';
-  const first = xml(files.get('xl/workbook.xml'))?.getElementsByTagName('sheet')[0];
-  const rid = first?.getAttribute('r:id') ?? first?.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
-  const rel = rid && Array.from(xml(files.get('xl/_rels/workbook.xml.rels'))?.getElementsByTagName('Relationship') ?? []).find((r) => r.getAttribute('Id') === rid);
-  if (rel) { const t = rel.getAttribute('Target') ?? ''; path = t.startsWith('/') ? t.slice(1) : 'xl/' + t.replace(/^\.\//, ''); }
-  const sheet = xml(files.get(path) ?? [...files.entries()].find(([f]) => f.startsWith('xl/worksheets/'))?.[1]);
-  if (!sheet) throw new Error('ไม่พบชีตในไฟล์');
+function sheetRows(sheet: Document): string[][] {
   const out: string[][] = [];
   for (const row of Array.from(sheet.getElementsByTagName('row'))) {
     const cells: string[] = [];
@@ -71,6 +60,27 @@ async function readXlsx(buf: ArrayBuffer): Promise<string[][]> {
     }
     out.push(Array.from(cells, (x) => x ?? ''));
   }
+  return out;
+}
+let shared: string[] = [];
+
+/** ทุกชีตในสมุดงาน (ตามลำดับแท็บ) */
+async function readXlsx(buf: ArrayBuffer): Promise<{ name: string; grid: string[][] }[]> {
+  const files = await unzip(buf, (f) => /^xl\/(sharedStrings\.xml|workbook\.xml|_rels\/workbook\.xml\.rels|worksheets\/[^/]+\.xml)$/.test(f));
+  const xml = (s: string | undefined) => (s ? new DOMParser().parseFromString(s, 'application/xml') : null);
+  shared = Array.from(xml(files.get('xl/sharedStrings.xml'))?.getElementsByTagName('si') ?? []).map((si) => textOf(si));
+  const rels = Array.from(xml(files.get('xl/_rels/workbook.xml.rels'))?.getElementsByTagName('Relationship') ?? []);
+  const NS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  const out: { name: string; grid: string[][] }[] = [];
+  for (const sh of Array.from(xml(files.get('xl/workbook.xml'))?.getElementsByTagName('sheet') ?? [])) {
+    const rid = sh.getAttribute('r:id') ?? sh.getAttributeNS(NS, 'id');
+    const t = rels.find((r) => r.getAttribute('Id') === rid)?.getAttribute('Target') ?? '';
+    const path = t.startsWith('/') ? t.slice(1) : 'xl/' + t.replace(/^\.\//, '');
+    const doc = xml(files.get(path));
+    if (doc) out.push({ name: sh.getAttribute('name') ?? `ชีต ${out.length + 1}`, grid: sheetRows(doc) });
+  }
+  if (!out.length) for (const [f, x] of files) if (f.startsWith('xl/worksheets/')) out.push({ name: f.replace(/^.*\/|\.xml$/g, ''), grid: sheetRows(xml(x)!) });
+  if (!out.length) throw new Error('ไม่พบชีตในไฟล์');
   return out;
 }
 
@@ -95,23 +105,31 @@ function readCsv(text: string): string[][] {
   return rows;
 }
 
-/** อ่านไฟล์ → หัวคอลัมน์ + แถวข้อมูล (ตัดแถวว่างทิ้ง) */
-export async function readSheet(file: File): Promise<Table> {
+export type Sheet = { name: string; t: Table };
+
+const toTable = (grid: string[][]): Table => {
+  grid = grid.map((r) => r.map((c) => String(c ?? '').trim())).filter((r) => r.some((c) => c !== ''));
+  if (!grid.length) return { head: [], rows: [] };
+  const width = Math.max(...grid.map((r) => r.length));
+  const head = Array.from({ length: width }, (_, i) => grid[0][i] || `คอลัมน์ ${i + 1}`);
+  return { head, rows: grid.slice(1).map((r) => Array.from({ length: width }, (_, i) => r[i] ?? '')) };
+};
+
+/** อ่านไฟล์ → ทุกชีตที่มีข้อมูล (CSV = ชีตเดียว) · แถวแรกของแต่ละชีต = หัวคอลัมน์ */
+export async function readBook(file: File): Promise<Sheet[]> {
   const buf = await file.arrayBuffer();
   const head4 = new Uint8Array(buf.slice(0, 4));
-  let grid: string[][];
-  if (head4[0] === 0x50 && head4[1] === 0x4b) grid = await readXlsx(buf);
+  let sheets: { name: string; grid: string[][] }[];
+  if (head4[0] === 0x50 && head4[1] === 0x4b) sheets = await readXlsx(buf);
   else if (head4[0] === 0xd0 && head4[1] === 0xcf) throw new Error('ไฟล์ .xls แบบเก่าอ่านไม่ได้ — เปิดใน Excel แล้วบันทึกเป็น .xlsx หรือ .csv');
   else {
     let text = new TextDecoder('utf-8').decode(buf);
     if (text.includes('�')) { try { text = new TextDecoder('windows-874').decode(buf); } catch { /* ใช้ UTF-8 ต่อ */ } }
-    grid = readCsv(text);
+    sheets = [{ name: file.name.replace(/\.[^.]+$/, ''), grid: readCsv(text) }];
   }
-  grid = grid.map((r) => r.map((c) => String(c ?? '').trim())).filter((r) => r.some((c) => c !== ''));
-  if (!grid.length) throw new Error('ไฟล์ว่าง ไม่มีข้อมูล');
-  const width = Math.max(...grid.map((r) => r.length));
-  const head = Array.from({ length: width }, (_, i) => grid[0][i] || `คอลัมน์ ${i + 1}`);
-  return { head, rows: grid.slice(1).map((r) => Array.from({ length: width }, (_, i) => r[i] ?? '')) };
+  const out = sheets.map((x) => ({ name: x.name, t: toTable(x.grid) })).filter((x) => x.t.rows.length);
+  if (!out.length) throw new Error('ไฟล์ว่าง ไม่มีข้อมูล');
+  return out;
 }
 
 /** ไฟล์ตัวอย่าง (CSV มี BOM ให้ Excel เปิดภาษาไทยถูก) */
