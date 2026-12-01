@@ -116,3 +116,8 @@
 .sGroup { display: grid; gap: 10px; }
 .sGroupH { display: flex; align-items: baseline; gap: 8px; margin: 0 0 0 4px; font-size: 16px; }
 .sGroupH small { font-size: 12.5px; font-weight: 500; color: var(--muted); }
+
+/* แก้ไขชิ้นในสต็อก */
+.edit { flex: 1; min-width: 0; display: grid; gap: 6px; }
+.edit textarea { width: 100%; font-size: 13px; resize: vertical; }
+.edit > div { display: flex; gap: 6px; }

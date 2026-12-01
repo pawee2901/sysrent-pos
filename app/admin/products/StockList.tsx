@@ -16,6 +16,7 @@ export function StockList({ optionId, targets, onChanged }: { optionId: string; 
   const [open, setOpen] = useState<string | null>(null);
   const [sel, setSel] = useState<Set<string>>(new Set()); // key = id แรกของแถว
   const [to, setTo] = useState('');
+  const [draft, setDraft] = useState<{ key: string; text: string } | null>(null);
   const others = targets.filter((t) => t.id !== optionId);
 
   async function load() {
@@ -43,6 +44,15 @@ export function StockList({ optionId, targets, onChanged }: { optionId: string; 
     if (!r.ok) { notify(r.error, 'error'); return; }
     notify(`ลบแล้ว ${r.data.removed} ชิ้น`);
     await load(); onChanged();
+  }
+  async function saveEdit(r: Row) {
+    if (!draft || draft.text === r.content) { setDraft(null); return; }
+    setBusy(true);
+    const res = await api<{ edited: number }>('/api/admin/products', { action: 'stock_edit', optionId, ids: r.ids, content: draft.text });
+    setBusy(false);
+    if (!res.ok) { notify(res.error, 'error'); return; }
+    notify(`แก้ไขแล้ว ${res.data.edited} ชิ้น`); setDraft(null);
+    await load(); setOpen(null); onChanged();
   }
   async function move() {
     const t = others.find((x) => x.id === to);
@@ -72,10 +82,20 @@ export function StockList({ optionId, targets, onChanged }: { optionId: string; 
         return (
           <div key={key} className={`${css.item}${sel.has(key) ? ` ${css.picked}` : ''}`}>
             <input type="checkbox" className={css.box1} checked={sel.has(key)} onChange={() => toggle(key)} aria-label={`เลือกชิ้นที่ ${i + 1}`} />
-            <button type="button" className={css.body} onClick={() => setOpen(open === key ? null : key)} aria-expanded={open === key}>
-              {open === key ? <pre>{r.content}</pre> : <span>{first}{r.content.includes('\n') ? ' …' : ''}</span>}
-            </button>
+            {draft?.key === key ? (
+              <div className={css.edit}>
+                <textarea className="input" rows={Math.min(10, Math.max(3, draft.text.split('\n').length + 1))} value={draft.text} maxLength={4000} autoFocus aria-label="แก้ไขข้อมูลในสต็อก" onChange={(e) => setDraft({ key, text: e.target.value })} />
+                {r.ids.length > 1 && <small className="muted">ชิ้นที่เหมือนกัน {r.ids.length} ชิ้นจะถูกแก้พร้อมกัน</small>}
+                <div><button type="button" className="btn primary sm" disabled={busy || !draft.text.trim()} onClick={() => saveEdit(r)}>{busy ? 'กำลังบันทึก…' : 'บันทึก'}</button>
+                  <button type="button" className="btn ghost sm" disabled={busy} onClick={() => setDraft(null)}>ยกเลิก</button></div>
+              </div>
+            ) : (
+              <button type="button" className={css.body} onClick={() => setOpen(open === key ? null : key)} aria-expanded={open === key}>
+                {open === key ? <pre>{r.content}</pre> : <span>{first}{r.content.includes('\n') ? ' …' : ''}</span>}
+              </button>
+            )}
             {r.ids.length > 1 && <span className="pill plain">× {r.ids.length}</span>}
+            {draft?.key !== key && <button type="button" className="btn ghost sm" disabled={busy} onClick={() => { setOpen(key); setDraft({ key, text: r.content }); }}>แก้ไข</button>}
           </div>
         );
       })}

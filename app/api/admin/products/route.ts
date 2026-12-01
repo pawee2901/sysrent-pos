@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { db } from '@/lib/db';
 import { body, fail, requireAdmin } from '@/lib/api';
 import { shopCategories } from '@/lib/categories';
-import { markPlain, stripPlain } from '@/lib/fields';
+import { isPlain, markPlain, stripPlain } from '@/lib/fields';
 import { can } from '@/lib/plan';
 import { after } from 'next/server';
 import { pushItem } from '@/lib/push';
@@ -62,6 +62,7 @@ const schema = z.discriminatedUnion('action', [
   // ขอ OTP ได้กี่ครั้งต่อออเดอร์ของแพ็กเกจนี้ (0 = ไม่จำกัด · ต้องรัน 0051)
   z.object({ action: z.literal('otp_limit'), optionId: z.string().uuid(), limit: z.number().int().min(0).max(100) }),
   z.object({ action: z.literal('stock_list'), optionId: z.string().uuid() }),
+  z.object({ action: z.literal('stock_edit'), optionId: z.string().uuid(), ids: z.array(z.string().uuid()).min(1).max(500), content: z.string().max(4000) }),
   z.object({ action: z.literal('stock_delete'), optionId: z.string().uuid(), ids: z.array(z.string().uuid()).min(1).max(500) }),
   // ย้ายสต็อกที่ยังไม่ขายไปแพ็กเกจอื่น (สินค้าเดียวกัน หรือสินค้าอื่นของร้าน ที่ส่งอัตโนมัติ)
   z.object({ action: z.literal('stock_move'), optionId: z.string().uuid(), ids: z.array(z.string().uuid()).min(1).max(500), to: z.string().uuid() }),
@@ -224,7 +225,7 @@ export async function POST(req: Request) {
     return error ? fail(/otp_limit/.test(error.message) ? 'ต้องรัน SQL 0051_otp_order_limit.sql ใน Supabase ก่อน' : 'บันทึกไม่สำเร็จ', 500) : NextResponse.json({ ok: true });
   }
 
-  if (x.action === 'stock_list' || x.action === 'stock_delete' || x.action === 'stock_move') {
+  if (x.action === 'stock_list' || x.action === 'stock_delete' || x.action === 'stock_move' || x.action === 'stock_edit') {
     const { data: so } = await d.from('shop_options').select('id, shop_products!inner(shop_id)').eq('id', x.optionId).eq('shop_products.shop_id', sid).maybeSingle();
     if (!so) return fail('ไม่พบแพ็กเกจ', 404);
     if (x.action === 'stock_move') {
@@ -236,6 +237,19 @@ export async function POST(req: Request) {
       if (error) return fail('ย้ายไม่สำเร็จ', 500);
       const done = data?.length ? await fillPreorders(a.shop, x.to) : [];
       return NextResponse.json({ ok: true, moved: data?.length ?? 0, notice: `ย้ายแล้ว ${data?.length ?? 0} ชิ้น${done.length ? ` · ส่งให้ลูกค้าที่พรีออเดอร์ไว้ ${done.length} รายการ` : ''}` });
+    }
+    if (x.action === 'stock_edit') {
+      // แก้ได้เฉพาะชิ้นที่ยังไม่ขาย · ชิ้นที่ตั้ง "ส่งตามที่พิมพ์" ไว้ คงแบบนั้นต่อ
+      const c = x.content.replace(/\r\n/g, '\n').replace(/^\n+|\s+$/g, '');
+      if (!c.trim()) return fail('ใส่ข้อมูลก่อน (อยากเอาออกให้กดลบ)');
+      const { data: cur } = await d.from('shop_stock').select('id, content').eq('option_id', x.optionId).eq('status', 'available').in('id', x.ids);
+      if (!cur?.length) return fail('ชิ้นนี้ขายไปแล้ว หรือถูกลบแล้ว', 404);
+      const plainIds = cur.filter((r) => isPlain(String(r.content))).map((r) => r.id), rawIds = cur.filter((r) => !isPlain(String(r.content))).map((r) => r.id);
+      const [e1, e2] = await Promise.all([
+        plainIds.length ? d.from('shop_stock').update({ content: markPlain(c) }).in('id', plainIds).eq('status', 'available').then((r) => r.error) : null,
+        rawIds.length ? d.from('shop_stock').update({ content: c }).in('id', rawIds).eq('status', 'available').then((r) => r.error) : null,
+      ]);
+      return e1 || e2 ? fail('แก้ไขไม่สำเร็จ', 500) : NextResponse.json({ ok: true, edited: cur.length });
     }
     if (x.action === 'stock_delete') {
       const { data, error } = await d.from('shop_stock').update({ status: 'void' }).eq('option_id', x.optionId).eq('status', 'available').in('id', x.ids).select('id');
