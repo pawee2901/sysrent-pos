@@ -29,8 +29,10 @@ export const FIELDS: Record<ImportKind, Field[]> = {
     { key: 'username', label: 'ชื่อผู้ใช้', alias: ['ชื่อผู้ใช้', 'ยูสเซอร์', 'ยูส', 'username', 'user', 'login', 'ไอดี', 'id'], eg: 'somchai01' },
     { key: 'email', label: 'อีเมล', alias: ['อีเมล', 'อีเมล์', 'เมล', 'email', 'e-mail', 'mail'], eg: 'somchai@gmail.com' },
     { key: 'contact', label: 'ติดต่อ (LINE / เบอร์)', alias: ['ติดต่อ', 'เบอร์', 'เบอร์โทร', 'โทร', 'โทรศัพท์', 'phone', 'tel', 'mobile', 'line', 'ไลน์', 'ไอดีไลน์', 'contact'], eg: '0812345678' },
+    { key: 'name', label: 'ชื่อที่แสดง / ชื่อลูกค้า', alias: ['ชื่อที่แสดง', 'ชื่อลูกค้า', 'ชื่อเล่น', 'ชื่อ-นามสกุล', 'ชื่อจริง', 'ชื่อ', 'displayname', 'fullname', 'nickname', 'name'], eg: 'สมชาย ใจดี' },
+    { key: 'old_id', label: 'รหัสลูกค้า (เว็บเดิม)', alias: ['รหัสลูกค้า', 'ไอดีลูกค้า', 'customerid', 'customer_id', 'memberid', 'userid', 'uid'], eg: '' },
     { key: 'balance', label: 'ยอดเงินคงเหลือ', alias: ['ยอดเงิน', 'เงินคงเหลือ', 'ยอดคงเหลือ', 'คงเหลือ', 'ยอดกระเป๋า', 'กระเป๋าเงิน', 'เครดิต', 'balance', 'credit', 'wallet', 'point', 'points', 'money'], eg: '150' },
-    { key: 'password', label: 'รหัสผ่าน (ถ้ามี)', alias: ['รหัสผ่าน', 'รหัส', 'password', 'pass', 'pwd'], eg: '' },
+    { key: 'password', label: 'รหัสผ่าน (ถ้ามี)', alias: ['รหัสผ่าน', 'password', 'pwd'], eg: '' },
   ],
   renewals: [
     { key: 'email', label: 'เมลลูกค้า', req: true, alias: ['เมลลูกค้า', 'อีเมลลูกค้า', 'อีเมล', 'อีเมล์', 'เมล', 'email', 'customeremail', 'mail'], eg: 'somchai@gmail.com' },
@@ -46,7 +48,7 @@ export const FIELDS: Record<ImportKind, Field[]> = {
     { key: 'option', label: 'แพ็กเกจ / ตัวเลือก', alias: ['แพ็กเกจ', 'แพคเกจ', 'แพ็คเกจ', 'ตัวเลือก', 'option', 'package', 'variant'], eg: 'จอส่วนตัว 30 วัน' },
     { key: 'total', label: 'ยอดเงิน', req: true, alias: ['ยอด', 'ยอดเงิน', 'ยอดรวม', 'ราคา', 'รวม', 'total', 'amount', 'price', 'paid'], eg: '99' },
     { key: 'qty', label: 'จำนวน', alias: ['จำนวน', 'qty', 'quantity', 'ชิ้น'], eg: '1' },
-    { key: 'customer', label: 'ลูกค้า (ชื่อผู้ใช้ / เมล / เบอร์)', alias: ['ลูกค้า', 'ชื่อผู้ใช้', 'ผู้ซื้อ', 'customer', 'username', 'user', 'buyer'], eg: 'somchai01' },
+    { key: 'customer', label: 'ลูกค้า (ชื่อผู้ใช้ / เมล / เบอร์)', alias: ['ลูกค้า', 'ชื่อผู้ใช้', 'ผู้ซื้อ', 'รหัสลูกค้า', 'customer', 'username', 'user', 'buyer'], eg: 'somchai01' },
     { key: 'status', label: 'สถานะ', alias: ['สถานะ', 'status', 'state'], eg: 'สำเร็จ' },
     { key: 'paid_by', label: 'ชำระด้วย', alias: ['ชำระด้วย', 'ช่องทาง', 'ช่องทางชำระ', 'วิธีชำระ', 'payment', 'paymentmethod', 'paidby', 'method'], eg: 'พร้อมเพย์' },
     { key: 'info', label: 'ข้อมูลที่ลูกค้ากรอก', alias: ['ข้อมูลลูกค้า', 'ข้อมูลที่กรอก', 'หมายเหตุ', 'info', 'note', 'remark'], eg: '' },
@@ -63,7 +65,7 @@ export function autoMap(kind: ImportKind, head: string[]): Record<string, number
     for (const f of FIELDS[kind]) {
       if (out[f.key] !== undefined && out[f.key] >= 0) continue;
       const al = f.alias.map(norm);
-      const i = h.findIndex((x, j) => !used.has(j) && (pass === 0 ? al.includes(x) || x === norm(f.label) : al.some((a) => a.length >= 3 && x.startsWith(a))));
+      const i = h.findIndex((x, j) => !used.has(j) && (pass === 0 ? al.includes(x) || x === norm(f.label) : f.key !== 'password' && al.some((a) => a.length >= 3 && x.startsWith(a))));
       out[f.key] = i;
       if (i >= 0) used.add(i);
     }

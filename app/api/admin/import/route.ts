@@ -136,17 +136,23 @@ async function products(sid: string, rows: Row[], opts: Opts, res: Res, err: Err
   res.notes.push('นับ "เพิ่ม" = สินค้าใหม่ · "แพ็กเกจ" = แพ็กเกจที่เพิ่มเข้าไป · ข้าม = แพ็กเกจชื่อนี้มีอยู่แล้ว');
 }
 
+/** รหัสลูกค้าของเว็บเดิม (เช่น uuid) → ชื่อผู้ใช้ c + 8 ตัวแรก · ใช้ทั้งตอนนำเข้าลูกค้าและจับคู่ลูกค้าในออเดอร์ */
+const oldIdUser = (s: string) => { const h = s.toLowerCase().replace(/[^a-z0-9]/g, ''); return h.length >= 4 ? 'c' + h.slice(0, 8) : ''; };
+
 // ---------- ลูกค้า: ชื่อผู้ใช้ภาษาไทย / อักษรพิเศษ → แปลงให้เป็นชื่อที่ใช้ได้ (a-z 0-9 _)
 async function customers(sid: string, rows: Row[], opts: Opts, res: Res, err: Err) {
   const d = db();
   const want = rows.map((r) => {
     const raw = (r.username ?? '').trim();
     const email = (r.email ?? '').trim().toLowerCase();
-    const contact = (r.contact ?? '').trim();
+    const name = (r.name ?? '').trim();
+    const contact = (r.contact ?? '').trim() || name;   // ไม่มีเบอร์ / LINE → เก็บชื่อที่แสดงไว้ในช่องติดต่อ ให้ค้นเจอในหน้าลูกค้า
+    const oid = oldIdUser(r.old_id ?? '');
     const clean = (s: string) => s.toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 20);
     let u = clean(raw);
     if (u.length < 3) u = clean(email.split('@')[0] ?? '');
-    if (u.length < 3) { const digits = contact.replace(/\D/g, ''); u = digits.length >= 3 ? ('u' + digits).slice(0, 20) : ''; }
+    if (u.length < 3 && oid) u = oid;                   // ลูกค้าสมัครผ่าน LINE (ไม่มีชื่อผู้ใช้ / เมล) → ตั้งจากรหัสลูกค้าเดิม (นำเข้าซ้ำได้ ไม่ซ้ำ)
+    if (u.length < 3) { const digits = (r.contact ?? '').replace(/\D/g, ''); u = digits.length >= 3 ? ('u' + digits).slice(0, 20) : ''; }
     if (u && u.length < 3) u = u.padEnd(3, '0');
     return { raw, u, email, contact };
   });
@@ -156,7 +162,7 @@ async function customers(sid: string, rows: Row[], opts: Opts, res: Res, err: Er
   const renamed: string[] = [];
   for (const [i, w] of want.entries()) {
     const r = rows[i];
-    if (!w.u && !w.email && !w.contact) { err(i, 'ไม่มีชื่อผู้ใช้ เมล หรือเบอร์'); continue; }
+    if (!w.u && !w.email && !w.contact) { err(i, 'ไม่มีชื่อผู้ใช้ เมล เบอร์ ชื่อ หรือรหัสลูกค้า'); continue; }
     const bal = r.balance ? num(r.balance) : 0;
     if (!(bal >= 0) || bal > 10_000_000) { err(i, `ยอดเงินไม่ถูกต้อง (${r.balance})`); continue; }
     const old = w.u ? have.get(w.u) : undefined;
@@ -312,7 +318,7 @@ async function orders(sid: string, rows: Row[], res: Res, err: Err) {
     const pb = (r0.paid_by ?? '').trim();
     const paidBy = /พร้อมเพย์|promptpay|qr|โอน|bank|สลิป|slip/i.test(pb) ? 'promptpay' : /กระเป๋า|wallet|เครดิต|credit|ยอดเงิน|point/i.test(pb) ? 'wallet' : null;
     const who = (r0.customer ?? '').trim();
-    let cid = who ? cust.get(key(who)) : undefined;
+    let cid = who ? cust.get(key(who)) ?? cust.get(oldIdUser(who)) : undefined;
     if (!cid) { if (who) unknownCust++; cid = (await getHold()).customer; }
     const iso = at.toISOString();
     const row: Record<string, unknown> = {

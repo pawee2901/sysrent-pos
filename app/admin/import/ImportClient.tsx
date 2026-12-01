@@ -54,7 +54,7 @@ export function ImportClient({ kinds, options }: { kinds: ImportKind[]; options:
       .filter((r) => !use.every((f) => r[f.key] === f.eg));
   }, [file, map, fields]);
   const missing = fields.filter((f) => f.req && (map[f.key] ?? -1) < 0);
-  const needOne = kind === 'customers' && !['username', 'email', 'contact'].some((k) => (map[k] ?? -1) >= 0);
+  const needOne = kind === 'customers' && !['username', 'email', 'contact', 'name', 'old_id'].some((k) => (map[k] ?? -1) >= 0);
 
   const run = async () => {
     if (!file || missing.length || needOne) return;
@@ -141,7 +141,7 @@ export function ImportClient({ kinds, options }: { kinds: ImportKind[]; options:
             })}
           </div>
           {missing.length > 0 && <p className={`${css.note} ${css.warn}`}>ยังไม่ได้เลือกคอลัมน์: {missing.map((f) => f.label).join(', ')}</p>}
-          {needOne && <p className={`${css.note} ${css.warn}`}>ต้องมีอย่างน้อยหนึ่งคอลัมน์: ชื่อผู้ใช้ อีเมล หรือเบอร์</p>}
+          {needOne && <p className={`${css.note} ${css.warn}`}>ต้องมีอย่างน้อยหนึ่งคอลัมน์: ชื่อผู้ใช้ อีเมล เบอร์ ชื่อ หรือรหัสลูกค้า</p>}
 
           {kind === 'products' && (
             <div className={css.sect}><b>สินค้าใหม่ที่นำเข้า</b>
