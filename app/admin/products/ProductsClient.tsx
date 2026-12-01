@@ -15,7 +15,7 @@ import dcss from './dform.module.css';
 import { StockModal } from './StockModal';
 
 type OptF = { id?: string; name: string; price: string; compare_at: string; cost: string; duration_days: string; agent_price: string; active: boolean };
-type Form = { id?: string; name: string; category: string; description: string; image: string; template: string; fulfillment: 'stock' | 'slot' | 'manual'; badge: string; askInfo: string; active: boolean; options: OptF[]; preorder: boolean; preorderNote: string; preorderLimit: string; tier: string; stockOrder: string };
+type Form = { id?: string; name: string; category: string; description: string; image: string; template: string; fulfillment: 'stock' | 'slot' | 'manual'; badge: string; askInfo: string; active: boolean; options: OptF[]; preorder: boolean; preorderNote: string; preorderLimit: string; tier: string; stockOrder: string; draftKey?: string };
 const num = (s: string) => (s.trim() === '' ? null : Number(s));
 /** ช่องที่ยังไม่ได้กรอก (ว่าง = ครบแล้ว) */
 const missing = (f: Form) => [!f.name.trim() && 'ชื่อสินค้า', !f.options.length && 'แพ็กเกจ', f.options.some((o) => !(Number(o.price) > 0)) && 'ราคาขาย', f.options.some((o) => !o.name.trim()) && 'ชื่อแพ็กเกจ'].filter(Boolean).join(' · ');
@@ -24,6 +24,13 @@ const fromProduct = (p: Product, ap: Record<string, number> = {}): Form => ({
   id: p.id, name: p.name, category: p.category, description: p.description, image: p.image, template: p.template, fulfillment: p.fulfillment, badge: p.badge, askInfo: p.askInfo, active: p.active, preorder: p.preorder, preorderNote: p.preorderNote, preorderLimit: p.preorderLimit ? String(p.preorderLimit) : '', tier: p.tier ?? '', stockOrder: p.stockOrder ?? 'oldest',
   options: p.options.map((o) => ({ id: o.id, name: o.name, price: String(o.price), compare_at: o.compareAt?.toString() ?? '', cost: o.cost?.toString() ?? '', duration_days: o.durationDays?.toString() ?? '', agent_price: ap[o.id]?.toString() ?? '', active: o.active })),
 });
+
+/** แบบร่างสินค้า: เก็บในเครื่องนี้ (กรอกไม่ครบก็เก็บได้ · กลับมาทำต่อทีหลัง) */
+type Draft = { key: string; at: number; f: Form; usage: string; usageImgs: string[]; gallery: string[]; otpApp: string };
+const DRAFT_KEY = 'sr-product-drafts';
+const readDrafts = (): Draft[] => { try { const v = JSON.parse(localStorage.getItem(DRAFT_KEY) ?? '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
+const writeDrafts = (d: Draft[]) => { try { localStorage.setItem(DRAFT_KEY, JSON.stringify(d.slice(0, 20))); return true; } catch { return false; } };
+const draftKeyOf = (f: Form) => f.id ?? f.draftKey ?? '';
 
 /** สินค้า: ตาราง + เพิ่มจากแม่แบบ + แผงแก้ไข (ข้อมูล · แพ็กเกจ · สต็อก) */
 export function ProductsClient({ catImages = {}, catImgReady = false, products, categories, usages, usageReady, usageImages, images, imgReady, galleryReady, agentPrices, agentsOn, otp, forms, limits }: { catImages?: Record<string, string>; catImgReady?: boolean; products: Product[]; categories: string[]; usages: Record<string, string>; usageReady: boolean; usageImages: Record<string, string[]>; images: Record<string, string[]>; imgReady: boolean; galleryReady: boolean; agentPrices: Record<string, number>; agentsOn: boolean; otp: { ready: boolean; apps: { id: string; name: string }[]; picks: Record<string, string> } | null; forms: Record<string, DForm>; formReady: boolean; limits: Record<string, number> }) {
@@ -53,6 +60,18 @@ export function ProductsClient({ catImages = {}, catImgReady = false, products, 
   const [q, setQ] = useState('');
   const file = useRef<HTMLInputElement>(null);
   const editing = f?.id ? products.find((p) => p.id === f.id) : undefined;
+  const [drafts, setDrafts] = useState<Draft[]>([]);
+  useEffect(() => setDrafts(readDrafts()), []);
+  function saveDraft() {
+    if (!f) return;
+    const form = f.id || f.draftKey ? f : { ...f, draftKey: `d${Date.now().toString(36)}` };
+    const key = draftKeyOf(form);
+    const next = [{ key, at: Date.now(), f: form, usage, usageImgs, gallery, otpApp }, ...readDrafts().filter((d) => d.key !== key)];
+    if (!writeDrafts(next)) { notify('บันทึกแบบร่างไม่ได้ (เบราว์เซอร์ไม่อนุญาตให้เก็บข้อมูล)', 'error'); return; }
+    setDrafts(next.slice(0, 20)); setF(null); notify('บันทึกแบบร่างแล้ว · กลับมาทำต่อได้ที่ "แบบร่าง" ด้านบน');
+  }
+  function dropDraft(key: string) { const next = readDrafts().filter((d) => d.key !== key); writeDrafts(next); setDrafts(next); }
+  function openDraft(d: Draft) { setF(d.f); setUsage(d.usage); setUsageImgs(d.usageImgs); setGallery(d.gallery); setOtpApp(d.otpApp); setMsg(''); }
 
   /** เปิดแผงแก้ไข · ส่ง optionId มา = เปิดฟอร์มเพิ่มสต็อกของแพ็กเกจนั้นให้เลย */
   function openProduct(p: Product) {
@@ -90,6 +109,7 @@ export function ProductsClient({ catImages = {}, catImgReady = false, products, 
       setBusy(false);
       if (bad) { setMsg(bad.error); router.refresh(); return; }
     }
+    if (draftKeyOf(f)) dropDraft(draftKeyOf(f));
     setF(null); notify('บันทึกสินค้าแล้ว ✓'); router.refresh();
   }
   async function upload(fl: File | undefined) {
@@ -120,6 +140,18 @@ export function ProductsClient({ catImages = {}, catImgReady = false, products, 
         <div className="card kpi"><span className="lbl">ขายแล้วทั้งหมด</span><span className="val num">{products.reduce((s, p) => s + p.sold, 0).toLocaleString('th-TH')}</span><span className="delta mute">ชิ้น</span></div>
         <div className="card kpi"><span className="lbl">ขายดีสุด</span><span className="val" style={{ fontSize: 20 }}>{[...products].sort((a, b) => b.sold - a.sold)[0]?.name ?? '—'}</span><span className="delta mute">{[...products].sort((a, b) => b.sold - a.sold)[0]?.sold ?? 0} ชิ้น</span></div>
       </div>
+      {drafts.length > 0 && (
+        <section className="card pd-drafts">
+          <div className="card-head"><h2>แบบร่าง <span className="muted">({drafts.length})</span></h2><small className="muted">เก็บไว้ในเครื่องนี้ · ยังไม่ขึ้นหน้าร้าน</small></div>
+          {drafts.map((d) => (
+            <div key={d.key} className="pd-draft">
+              <div><b>{d.f.id ? `แก้ไข: ${d.f.name || 'สินค้า'}` : d.f.name || 'สินค้าใหม่ (ยังไม่ตั้งชื่อ)'}</b>
+                <small className="muted">บันทึกเมื่อ {new Date(d.at).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' })}{missing(d.f) ? ` · ยังขาด: ${missing(d.f)}` : ''}</small></div>
+              <button type="button" className="btn primary sm" onClick={() => openDraft(d)}>ทำต่อ</button>
+              <button type="button" className="btn ghost sm" onClick={async () => { if (await ask('ลบแบบร่างนี้?', { ok: 'ลบ', danger: true })) dropDraft(d.key); }}>ลบ</button>
+            </div>))}
+        </section>
+      )}
       <CategoriesCard categories={categories} counts={counts} images={catImages} imgReady={catImgReady} />
       <section className="card">
         <div className="toolbar"><input className="input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="ค้นหาสินค้า" /></div>
@@ -285,6 +317,7 @@ export function ProductsClient({ catImages = {}, catImgReady = false, products, 
           <div className="drawer-foot">
             {f.id && <button type="button" className="btn danger" onClick={() => { simple({ action: 'delete', id: f.id }, `ลบสินค้า "${f.name}"?`); setF(null); }}>ลบ</button>}
             {missing(f) && !busy && <small style={{ flex: 2, alignSelf: 'center', color: 'var(--bad)', fontSize: 13 }}>ยังขาด: {missing(f)}</small>}
+            <button type="button" className="btn" disabled={busy} onClick={saveDraft}>บันทึกแบบร่าง</button>
             <button type="button" className="btn primary" disabled={busy} onClick={save}>{busy ? 'กำลังบันทึก…' : 'บันทึก'}</button>
           </div>
         </>}

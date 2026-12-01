@@ -1391,3 +1391,11 @@ body.lb-dragging, body.lb-dragging * { cursor: grabbing !important; user-select:
 .look-builder-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin: 0 0 12px; }
 .look-builder-head h2 { margin: 0; font-size: 20px; }
 .look-builder-head .muted { font-size: 13px; }
+
+/* สินค้า: แบบร่าง */
+.pd-drafts { margin-bottom: 16px; }
+.pd-drafts .card-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.pd-draft { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--line); }
+.pd-draft > div { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.pd-draft b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pd-draft small { font-size: 12.5px; }
