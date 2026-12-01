@@ -39,6 +39,7 @@ const prod = z.object({
   options: z.array(opt).min(1, 'ต้องมีอย่างน้อย 1 แพ็กเกจ').max(12),
   // พรีออเดอร์ (เฉพาะส่งอัตโนมัติ · เก็บแยก: ยังไม่รัน 0040 ก็บันทึกสินค้าได้)
   tier: z.enum(['', 'legendary', 'epic', 'rare', 'none']).default(''),
+  stock_order: z.enum(['oldest', 'newest', 'random']).default('oldest'),
   preorder: z.boolean().default(false), preorder_note: z.string().trim().max(80).default(''), preorder_limit: z.number().int().min(1).max(99999).nullable().default(null),
 });
 const schema = z.discriminatedUnion('action', [
@@ -79,7 +80,7 @@ export async function POST(req: Request) {
   const x = b.data;
 
   if (x.action === 'save') {
-    const { options, preorder, preorder_note, preorder_limit, tier, ...p } = x.data;
+    const { options, preorder, preorder_note, preorder_limit, tier, stock_order, ...p } = x.data;
     let pid = x.id;
     const pre = { preorder: p.fulfillment === 'stock' && preorder, preorder_note, preorder_limit };
     let preDone = false;
@@ -104,6 +105,9 @@ export async function POST(req: Request) {
     // ระดับไอเทม (คอลัมน์แยก · ยังไม่รัน 0061 = ข้าม แต่บอกร้านถ้าตั้งระดับไว้)
     const { error: te } = await d.from('shop_products').update({ tier }).eq('id', pid);
     if (te && tier) return fail(/tier/.test(te.message) ? 'บันทึกสินค้าแล้ว แต่ยังตั้งระดับไอเทมไม่ได้: รัน SQL 0061_product_tier.sql ก่อน' : 'บันทึกระดับไอเทมไม่สำเร็จ', 500);
+    // ลำดับส่งของในสต็อก (คอลัมน์แยก · ยังไม่รัน 0064 = ข้าม แต่บอกร้านถ้าตั้งไว้ไม่ใช่ค่าเดิม)
+    const { error: oe } = await d.from('shop_products').update({ stock_order }).eq('id', pid);
+    if (oe && stock_order !== 'oldest') return fail(/stock_order/.test(oe.message) ? 'บันทึกสินค้าแล้ว แต่ยังตั้งลำดับส่งของไม่ได้: รัน SQL 0064_stock_order.sql ก่อน' : 'บันทึกลำดับส่งของไม่สำเร็จ', 500);
     // แพ็กเกจ: แก้ตัวเดิม / เพิ่มตัวใหม่ / ตัวที่หายไป = ลบ (ถ้ามีออเดอร์แล้วปิดขายแทน)
     const { data: cur } = await d.from('shop_options').select('id').eq('product_id', pid);
     const keep = new Set(options.filter((o) => o.id).map((o) => o.id!));

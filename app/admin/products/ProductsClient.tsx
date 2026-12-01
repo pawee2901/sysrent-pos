@@ -15,13 +15,13 @@ import dcss from './dform.module.css';
 import { StockModal } from './StockModal';
 
 type OptF = { id?: string; name: string; price: string; compare_at: string; cost: string; duration_days: string; agent_price: string; active: boolean };
-type Form = { id?: string; name: string; category: string; description: string; image: string; template: string; fulfillment: 'stock' | 'slot' | 'manual'; badge: string; askInfo: string; active: boolean; options: OptF[]; preorder: boolean; preorderNote: string; preorderLimit: string; tier: string };
+type Form = { id?: string; name: string; category: string; description: string; image: string; template: string; fulfillment: 'stock' | 'slot' | 'manual'; badge: string; askInfo: string; active: boolean; options: OptF[]; preorder: boolean; preorderNote: string; preorderLimit: string; tier: string; stockOrder: string };
 const num = (s: string) => (s.trim() === '' ? null : Number(s));
 /** ช่องที่ยังไม่ได้กรอก (ว่าง = ครบแล้ว) */
 const missing = (f: Form) => [!f.name.trim() && 'ชื่อสินค้า', !f.options.length && 'แพ็กเกจ', f.options.some((o) => !(Number(o.price) > 0)) && 'ราคาขาย', f.options.some((o) => !o.name.trim()) && 'ชื่อแพ็กเกจ'].filter(Boolean).join(' · ');
-const blank = (): Form => ({ name: '', category: '', description: '', image: '', template: '', fulfillment: 'stock', badge: '', askInfo: '', active: true, preorder: false, preorderNote: '', preorderLimit: '', tier: '', options: [{ name: '30 วัน', price: '', compare_at: '', cost: '', duration_days: '30', agent_price: '', active: true }] });
+const blank = (): Form => ({ name: '', category: '', description: '', image: '', template: '', fulfillment: 'stock', badge: '', askInfo: '', active: true, preorder: false, preorderNote: '', preorderLimit: '', tier: '', stockOrder: 'oldest', options: [{ name: '30 วัน', price: '', compare_at: '', cost: '', duration_days: '30', agent_price: '', active: true }] });
 const fromProduct = (p: Product, ap: Record<string, number> = {}): Form => ({
-  id: p.id, name: p.name, category: p.category, description: p.description, image: p.image, template: p.template, fulfillment: p.fulfillment, badge: p.badge, askInfo: p.askInfo, active: p.active, preorder: p.preorder, preorderNote: p.preorderNote, preorderLimit: p.preorderLimit ? String(p.preorderLimit) : '', tier: p.tier ?? '',
+  id: p.id, name: p.name, category: p.category, description: p.description, image: p.image, template: p.template, fulfillment: p.fulfillment, badge: p.badge, askInfo: p.askInfo, active: p.active, preorder: p.preorder, preorderNote: p.preorderNote, preorderLimit: p.preorderLimit ? String(p.preorderLimit) : '', tier: p.tier ?? '', stockOrder: p.stockOrder ?? 'oldest',
   options: p.options.map((o) => ({ id: o.id, name: o.name, price: String(o.price), compare_at: o.compareAt?.toString() ?? '', cost: o.cost?.toString() ?? '', duration_days: o.durationDays?.toString() ?? '', agent_price: ap[o.id]?.toString() ?? '', active: o.active })),
 });
 
@@ -67,7 +67,7 @@ export function ProductsClient({ catImages = {}, catImgReady = false, products, 
     setBusy(true); setMsg('');
     const r = await api<{ id: string }>('/api/admin/products', { action: 'save', id: f.id, data: {
       name: f.name, category: f.category, description: f.description, image: f.image, template: f.template, fulfillment: f.fulfillment, badge: f.badge, ask_info: f.askInfo, active: f.active,
-      preorder: f.fulfillment === 'stock' && f.preorder, preorder_note: f.preorderNote.trim(), preorder_limit: f.preorderLimit ? Number(f.preorderLimit) : null, tier: f.tier,
+      preorder: f.fulfillment === 'stock' && f.preorder, preorder_note: f.preorderNote.trim(), preorder_limit: f.preorderLimit ? Number(f.preorderLimit) : null, tier: f.tier, stock_order: f.stockOrder,
       options: f.options.map((o) => ({ id: o.id, name: o.name, price: Number(o.price), compare_at: num(o.compare_at), cost: num(o.cost), duration_days: num(o.duration_days), agent_price: num(o.agent_price), active: o.active })),
     } });
     setBusy(false);
@@ -202,15 +202,13 @@ export function ProductsClient({ catImages = {}, catImgReady = false, products, 
                 </select></label>
               <label className="field"><span>ป้าย (ไม่บังคับ)</span><input className="input" value={f.badge} maxLength={16} placeholder="ขายดี / ใหม่" onChange={(e) => setF({ ...f, badge: e.target.value })} /></label>
             </div>
-            <label className="field"><span>ป้ายความหายาก (เฉพาะธีม &quot;เกมมิ่งนีออน&quot;)</span>
-              <select className="input" value={f.tier} onChange={(e) => setF({ ...f, tier: e.target.value })}>
-                <option value="">ให้ระบบเลือกให้ตามลำดับสินค้า</option>
-                <option value="legendary">LEGENDARY · สีทอง (เด่นที่สุด)</option>
-                <option value="epic">EPIC · สีชมพู</option>
-                <option value="rare">RARE · สีฟ้า</option>
-                <option value="none">ไม่ใส่ป้าย</option>
+            {f.fulfillment === 'stock' && <label className="field"><span>ลำดับส่งของในสต็อก</span>
+              <select className="input" value={f.stockOrder} onChange={(e) => setF({ ...f, stockOrder: e.target.value })}>
+                <option value="oldest">ลงก่อน ส่งก่อน (แนะนำ)</option>
+                <option value="newest">ลงล่าสุด ส่งก่อน</option>
+                <option value="random">สุ่ม</option>
               </select>
-              <small className="faint" style={{ fontSize: 12, lineHeight: 1.5 }}>คำเล็ก ๆ ที่มุมรูปสินค้า + สีขอบการ์ด แบบไอเทมในเกม · ใช้ LEGENDARY กับตัวขายดีที่อยากให้เด่น · &quot;ให้ระบบเลือก&quot; = ชิ้นแรกได้ LEGENDARY ชิ้นที่ 2–3 ได้ EPIC ที่เหลือ RARE · ร้านที่ใช้ธีมอื่นไม่ต้องตั้ง (ลูกค้าไม่เห็น)</small></label>
+              <small className="faint" style={{ fontSize: 12, lineHeight: 1.5 }}>ลูกค้าซื้อแล้ว ระบบหยิบรหัสในสต็อกชิ้นไหนส่งให้ก่อน · &quot;ลงก่อน ส่งก่อน&quot; = รหัสที่เติมไว้นานสุดออกก่อน (ไม่ค้างจนหมดอายุ)</small></label>}
             <label className="field"><span>วิธีส่งของ</span>
               <select className="input" value={f.fulfillment} onChange={(e) => setF({ ...f, fulfillment: e.target.value as Form['fulfillment'] })} disabled={!!editing}>
                 {/* ปิดการสร้างแบบแบ่งจอแล้ว · สินค้าแบ่งจอเดิมยังต้องแสดงค่าของมัน */}
