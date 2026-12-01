@@ -25,8 +25,10 @@ const fromProduct = (p: Product, ap: Record<string, number> = {}): Form => ({
   options: p.options.map((o) => ({ id: o.id, name: o.name, price: String(o.price), compare_at: o.compareAt?.toString() ?? '', cost: o.cost?.toString() ?? '', duration_days: o.durationDays?.toString() ?? '', agent_price: ap[o.id]?.toString() ?? '', active: o.active })),
 });
 
-/** แบบร่างสินค้า: เก็บในเครื่องนี้ (กรอกไม่ครบก็เก็บได้ · กลับมาทำต่อทีหลัง) */
-type Draft = { key: string; at: number; f: Form; usage: string; usageImgs: string[]; gallery: string[]; otpApp: string };
+/** แบบร่างสินค้า (กรอกไม่ครบก็เก็บได้ · กลับมาทำต่อทีหลัง): รัน 0066 แล้ว = ฐานข้อมูล (ทุกเครื่อง / ทุกคนในทีม) · ยังไม่รัน = เก็บในเครื่องนี้ */
+type Draft = { key: string; at: number; author?: string; f: Form; usage: string; usageImgs: string[]; gallery: string[]; otpApp: string };
+const pack = (d: Draft) => ({ f: d.f, usage: d.usage, usageImgs: d.usageImgs, gallery: d.gallery, otpApp: d.otpApp });
+type DraftRow = { key: string; data: ReturnType<typeof pack>; author: string; updated_at: string };
 const DRAFT_KEY = 'sr-product-drafts';
 const readDrafts = (): Draft[] => { try { const v = JSON.parse(localStorage.getItem(DRAFT_KEY) ?? '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
 const writeDrafts = (d: Draft[]) => { try { localStorage.setItem(DRAFT_KEY, JSON.stringify(d.slice(0, 20))); return true; } catch { return false; } };
@@ -61,16 +63,39 @@ export function ProductsClient({ catImages = {}, catImgReady = false, products, 
   const file = useRef<HTMLInputElement>(null);
   const editing = f?.id ? products.find((p) => p.id === f.id) : undefined;
   const [drafts, setDrafts] = useState<Draft[]>([]);
-  useEffect(() => setDrafts(readDrafts()), []);
-  function saveDraft() {
+  const [cloud, setCloud] = useState(false);
+  async function loadDrafts(): Promise<void> {
+    const r = await api<{ ready: boolean; drafts: DraftRow[] }>('/api/admin/product-drafts', { action: 'list' });
+    if (!r.ok || !r.data.ready) { setCloud(false); setDrafts(readDrafts()); return; }
+    // ครั้งแรกหลังรัน 0066: ย้ายแบบร่างที่เคยเก็บในเครื่องขึ้นฐานข้อมูล
+    const local = readDrafts();
+    if (local.length) {
+      const ok = await Promise.all(local.map((l) => api('/api/admin/product-drafts', { action: 'save', key: l.key, data: pack(l) }).then((x) => x.ok)));
+      writeDrafts(local.filter((_, i) => !ok[i]));
+      if (ok.some(Boolean)) return loadDrafts();
+    }
+    setCloud(true);
+    setDrafts(r.data.drafts.filter((x) => x.data?.f).map((x) => ({ ...x.data, key: x.key, at: new Date(x.updated_at).getTime(), author: x.author })));
+  }
+  useEffect(() => { loadDrafts(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  async function saveDraft() {
     if (!f) return;
     const form = f.id || f.draftKey ? f : { ...f, draftKey: `d${Date.now().toString(36)}` };
     const key = draftKeyOf(form);
-    const next = [{ key, at: Date.now(), f: form, usage, usageImgs, gallery, otpApp }, ...readDrafts().filter((d) => d.key !== key)];
-    if (!writeDrafts(next)) { notify('บันทึกแบบร่างไม่ได้ (เบราว์เซอร์ไม่อนุญาตให้เก็บข้อมูล)', 'error'); return; }
-    setDrafts(next.slice(0, 20)); setF(null); notify('บันทึกแบบร่างแล้ว · กลับมาทำต่อได้ที่ "แบบร่าง" ด้านบน');
+    const entry: Draft = { key, at: Date.now(), f: form, usage, usageImgs, gallery, otpApp };
+    setBusy(true);
+    const r = await api<{ ready: boolean }>('/api/admin/product-drafts', { action: 'save', key, data: pack(entry) });
+    setBusy(false);
+    if (!r.ok) { notify(r.error, 'error'); return; }
+    if (!r.data.ready && !writeDrafts([entry, ...readDrafts().filter((d) => d.key !== key)])) { notify('บันทึกแบบร่างไม่ได้ (เบราว์เซอร์ไม่อนุญาตให้เก็บข้อมูล)', 'error'); return; }
+    setF(null); notify('บันทึกแบบร่างแล้ว · กลับมาทำต่อได้ที่ "แบบร่าง" ด้านบน');
+    loadDrafts();
   }
-  function dropDraft(key: string) { const next = readDrafts().filter((d) => d.key !== key); writeDrafts(next); setDrafts(next); }
+  async function dropDraft(key: string) {
+    setDrafts((x) => x.filter((d) => d.key !== key));
+    writeDrafts(readDrafts().filter((d) => d.key !== key));
+    if (cloud) { const r = await api('/api/admin/product-drafts', { action: 'delete', key }); if (!r.ok) { notify(r.error, 'error'); loadDrafts(); } }
+  }
   function openDraft(d: Draft) { setF(d.f); setUsage(d.usage); setUsageImgs(d.usageImgs); setGallery(d.gallery); setOtpApp(d.otpApp); setMsg(''); }
 
   /** เปิดแผงแก้ไข · ส่ง optionId มา = เปิดฟอร์มเพิ่มสต็อกของแพ็กเกจนั้นให้เลย */
@@ -142,11 +167,11 @@ export function ProductsClient({ catImages = {}, catImgReady = false, products, 
       </div>
       {drafts.length > 0 && (
         <section className="card pd-drafts">
-          <div className="card-head"><h2>แบบร่าง <span className="muted">({drafts.length})</span></h2><small className="muted">เก็บไว้ในเครื่องนี้ · ยังไม่ขึ้นหน้าร้าน</small></div>
+          <div className="card-head"><h2>แบบร่าง <span className="muted">({drafts.length})</span></h2><small className="muted">{cloud ? 'ทุกคนในทีมเห็น · ยังไม่ขึ้นหน้าร้าน' : 'เก็บไว้ในเครื่องนี้ · ยังไม่ขึ้นหน้าร้าน (รัน SQL 0066_product_drafts.sql เพื่อเห็นทุกเครื่อง)'}</small></div>
           {drafts.map((d) => (
             <div key={d.key} className="pd-draft">
               <div><b>{d.f.id ? `แก้ไข: ${d.f.name || 'สินค้า'}` : d.f.name || 'สินค้าใหม่ (ยังไม่ตั้งชื่อ)'}</b>
-                <small className="muted">บันทึกเมื่อ {new Date(d.at).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' })}{missing(d.f) ? ` · ยังขาด: ${missing(d.f)}` : ''}</small></div>
+                <small className="muted">บันทึกเมื่อ {new Date(d.at).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' })}{d.author ? ` โดย ${d.author}` : ''}{missing(d.f) ? ` · ยังขาด: ${missing(d.f)}` : ''}</small></div>
               <button type="button" className="btn primary sm" onClick={() => openDraft(d)}>ทำต่อ</button>
               <button type="button" className="btn ghost sm" onClick={async () => { if (await ask('ลบแบบร่างนี้?', { ok: 'ลบ', danger: true })) dropDraft(d.key); }}>ลบ</button>
             </div>))}
