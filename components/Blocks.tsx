@@ -66,14 +66,17 @@ export async function Blocks({ blocks: input, c = '', q = '', topbar = true }: {
   const catImgs = c || input.some((b) => b.on && ((b.type === 'cats' && b.variant === 'cover') || b.type === 'catrows')) ? await categoryImages(shop.id) : { ready: false, map: {} as Record<string, string> };
   const term = q.trim().toLowerCase();
   const shown = products.filter((p) => (!c || p.category === c) && (!term || p.name.toLowerCase().includes(term)));
-  const sold = products.reduce((s, p) => s + p.sold, 0);
   const ready = products.reduce((s, p) => s + (p.left ?? 0), 0);
   // กล่องตัวเลขเด่น: ตัวเลขจริงจากระบบ (โหลดเฉพาะที่กล่องใช้)
   const numNeed = new Set(layout.filter((b) => b.type === 'numbers').flatMap((b) => (b.items ?? []).map(numSrc)));
-  const [{ count: paidCount }, { data: buyerRows }] = await Promise.all([
+  // ขายไปแล้ว: นับทุกชิ้นที่ส่งแล้วทั้งร้าน (รวมสินค้าที่ปิดขาย / ออเดอร์เก่าที่ย้ายมาจากเว็บเดิม)
+  const soldNeed = numNeed.has('sold') || layout.some((b) => b.on && b.type === 'stats');
+  const [{ count: paidCount }, { data: buyerRows }, { count: soldCount }] = await Promise.all([
     numNeed.has('orders') ? d.from('shop_orders').select('id', { count: 'exact', head: true }).eq('shop_id', shop.id).not('paid_at', 'is', null) : Promise.resolve({ count: 0 }),
     numNeed.has('repeat') ? d.from('shop_orders').select('customer_id').eq('shop_id', shop.id).not('paid_at', 'is', null).not('customer_id', 'is', null).limit(20000) : Promise.resolve({ data: [] }),
+    soldNeed ? d.from('shop_order_items').select('id, shop_orders!inner(shop_id)', { count: 'exact', head: true }).eq('shop_orders.shop_id', shop.id).eq('status', 'delivered') : Promise.resolve({ count: 0 }),
   ]);
+  const sold = soldCount ?? 0;
   const rated = products.filter((p) => p.rating);
   const revCount = rated.reduce((s, p) => s + p.rating!.count, 0);
   const revAvg = revCount ? rated.reduce((s, p) => s + p.rating!.avg * p.rating!.count, 0) / revCount : 0;

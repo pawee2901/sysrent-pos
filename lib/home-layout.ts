@@ -18,7 +18,10 @@ export const NUM_SRC: [NumSrc, string, string][] = [
 ];
 /** ตัวเลขนี้ดึงจากระบบไหม · ค่าตัวอย่างเดิม (1,000+ / 5,000+ / 4.9 / 80%) ถือว่าดึงตัวเลขจริงแทน */
 export function numSrc(x: BlockItem): NumSrc | null {
-  if (x.src) return x.src === 'manual' ? null : x.src;
+  // ใส่ 0 / เว้นว่างไว้ในช่องที่คำอธิบายตรงกับตัวเลขของระบบ (เช่น "ขายไปแล้ว") = ให้ระบบนับให้
+  const auto = !String(x.q ?? '').replace(/[0\s,+]/g, '') && NUM_SRC.find(([, , a]) => a === String(x.a ?? '').trim())?.[0];
+  if (x.src) return x.src === 'manual' ? auto || null : x.src;
+  if (auto) return auto;
   const s = `${x.q}|${x.a}`;
   return s === '1,000+|ลูกค้า' ? 'members' : s === '5,000+|ออเดอร์' ? 'orders' : s === '4.9|คะแนนรีวิว' || s === '4.9/5|คะแนนเฉลี่ย' ? 'rating' : s === '80%|กลับมาซื้อซ้ำ' ? 'repeat' : null;
 }
