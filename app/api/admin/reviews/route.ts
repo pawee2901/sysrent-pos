@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { db } from '@/lib/db';
 import { body, fail, requireAdmin } from '@/lib/api';
+import { audited } from '@/lib/audit';
 
 const schema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('hide'), id: z.string().uuid(), hidden: z.boolean() }),
@@ -10,7 +11,7 @@ const schema = z.discriminatedUnion('action', [
 ]);
 
 /** หลังบ้าน → รีวิว: ซ่อน / แสดง · ตอบกลับ · ลบ */
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   const a = await requireAdmin('reviews');
   if ('res' in a) return a.res;
   const b = await body(req, schema);
@@ -22,3 +23,5 @@ export async function POST(req: Request) {
   if (error) return fail('บันทึกไม่สำเร็จ', 500);
   return data?.length ? NextResponse.json({ ok: true }) : fail('ไม่พบรีวิวนี้', 404);
 }
+
+export const POST = audited('รีวิว', handlePOST);

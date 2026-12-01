@@ -1,3 +1,4 @@
+import { reversePoints } from '@/lib/loyalty';
 import { pushItem } from '@/lib/push';
 import { NextResponse, after } from 'next/server';
 import { lineItemNotice } from '@/lib/line-shop';
@@ -6,6 +7,7 @@ import { db } from '@/lib/db';
 import { can } from '@/lib/plan';
 import { MAIL_RESULT, sendItemMail } from '@/lib/customer-mail';
 import { body, fail, isUuid, requireAdmin } from '@/lib/api';
+import { audited } from '@/lib/audit';
 
 const schema = z.discriminatedUnion('action', [
   z.object({ action: z.enum(['deliver', 'refund']), content: z.string().trim().min(1, 'ใส่รายละเอียดก่อน').max(4000), mail: z.boolean().default(true) }),
@@ -16,7 +18,7 @@ const schema = z.discriminatedUnion('action', [
 type Ctx = { params: Promise<{ id: string }> };
 
 /** ส่งของเอง (สินค้าสั่งทำ) / คืนเงินเข้ากระเป๋าลูกค้า / ส่งอีเมลแจ้งซ้ำ — เฉพาะรายการของร้านนี้ */
-export async function POST(req: Request, { params }: Ctx) {
+async function handlePOST(req: Request, { params }: Ctx) {
   const a = await requireAdmin('orders');
   if ('res' in a) return a.res;
   const { id } = await params;
@@ -48,6 +50,7 @@ export async function POST(req: Request, { params }: Ctx) {
   if (error) return /NOT_OPEN/.test(error.message) ? fail('รายการนี้ถูกจัดการไปแล้ว', 409) : /NOT_FOUND/.test(error.message) ? fail('ไม่พบรายการ', 404) : fail('บันทึกไม่สำเร็จ', 500);
   // ลูกค้าที่สั่งผ่าน LINE ร้าน → แจ้งในแชท LINE ด้วย (หลังตอบแอดมินแล้ว)
   const { action, content } = b.data;
+  if (action === 'refund') after(() => reversePoints(a.shop.id, id).catch((e) => console.error('[loyalty] refund', e)));
   after(() => lineItemNotice(a.shop, id, action, content).catch((e) => console.error('[line] item notice', e)));
   // แจ้งเตือนในแอปร้าน (ลูกค้าที่เปิดรับแจ้งเตือนไว้)
   after(() => pushItem(a.shop, id, action).catch((e) => console.error('[push] item', e)));
@@ -55,3 +58,5 @@ export async function POST(req: Request, { params }: Ctx) {
   const mail = b.data.mail && can(a.shop.plan, 'mail') ? await sendItemMail(a.shop, id, b.data.action, b.data.content) : null;
   return NextResponse.json({ ok: true, mail: mail && { sent: mail === 'sent', message: MAIL_RESULT[mail] } });
 }
+
+export const POST = audited('ออเดอร์', handlePOST);

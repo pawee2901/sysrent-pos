@@ -1,0 +1,2 @@
+/* รายละเอียดที่แอดมินแก้: ยาวได้ 2 บรรทัด */
+.detail { white-space: normal !important; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }

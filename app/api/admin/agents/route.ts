@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { db } from '@/lib/db';
 import { body, fail, requireAdmin } from '@/lib/api';
 import { can } from '@/lib/plan';
+import { audited } from '@/lib/audit';
 
 const schema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('add'), username: z.string().trim().toLowerCase().min(1, 'ใส่ชื่อผู้ใช้ของลูกค้า').max(40), name: z.string().trim().max(60).default('') }),
@@ -11,7 +12,7 @@ const schema = z.discriminatedUnion('action', [
 ]);
 
 /** ตัวแทน (ซื้อราคาส่ง · ร้าน Pro): ตั้งลูกค้าเป็นตัวแทน · พักสิทธิ์ · เอาออก */
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   const a = await requireAdmin('agents');
   if ('res' in a) return a.res;
   if (!can(a.shop.plan, 'agents')) return fail('ระบบตัวแทนเป็นฟีเจอร์ของแพ็กเกจ Pro', 403);
@@ -43,3 +44,5 @@ export async function POST(req: Request) {
   const { data } = await d.from('shop_agents').delete().eq('id', x.id).eq('shop_id', sid).select('id');
   return data?.length ? NextResponse.json({ ok: true }) : fail('ไม่พบตัวแทน', 404);
 }
+
+export const POST = audited('ตัวแทน', handlePOST);

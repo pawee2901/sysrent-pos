@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { db } from '@/lib/db';
 import { body, fail, requireAdmin } from '@/lib/api';
 import { encConfigured, encrypt } from '@/lib/secret';
+import { audited } from '@/lib/audit';
 
 const schema = z.discriminatedUnion('action', [
   // ตอบกลับ / ปิดเรื่อง (ลูกค้าเห็นคำตอบในหน้าประวัติ)
@@ -15,7 +16,7 @@ const schema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('edit_slot'), itemId: z.string().uuid(), slotId: z.string().uuid(), login: z.string().trim().min(3, 'ใส่อีเมลบัญชี').max(120), password: z.string().max(200), label: z.string().trim().min(1, 'ใส่ชื่อโปรไฟล์').max(40), pin: z.string().trim().max(12) }),
 ]);
 
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   const a = await requireAdmin('reports');
   if ('res' in a) return a.res;
   const b = await body(req, schema);
@@ -57,3 +58,5 @@ export async function POST(req: Request) {
   if (x.reply) after(() => pushReport(a.shop, x.id).catch((e) => console.error('[push] report', e)));
   return NextResponse.json({ ok: true });
 }
+
+export const POST = audited('แจ้งปัญหา', handlePOST);

@@ -7,6 +7,7 @@ import { hashPassword } from '@/lib/auth';
 import { newLinkCode, renewAllowed } from '@/lib/renewals';
 import { FIELDS, KINDS, type ImportKind } from '@/lib/import-fields';
 import { buildXlsx } from '@/lib/xlsx';
+import { audited } from '@/lib/audit';
 
 export const maxDuration = 60;
 
@@ -63,7 +64,7 @@ export async function GET() {
 }
 
 /** ย้ายข้อมูลจากเว็บเดิม (ไฟล์ Excel / CSV) — หน้าเว็บส่งมาทีละชุด ≤ 300 แถว */
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   const b = await body(req, schema);
   if ('res' in b) return b.res;
   const { kind, rows, first, opts } = b.data;
@@ -337,3 +338,5 @@ async function orders(sid: string, rows: Row[], res: Res, err: Err) {
   if (unknownCust) res.notes.push(`${unknownCust} ออเดอร์หาลูกค้าในร้านไม่เจอ — เก็บไว้ใต้ชื่อ @oldweb_import (นำเข้าลูกค้าก่อนแล้วค่อยนำเข้าออเดอร์ จะผูกกับลูกค้าให้)`);
   if (unknownProd) res.notes.push(`${unknownProd} รายการหาสินค้าในร้านไม่เจอ — เก็บไว้ใต้ "สินค้าจากเว็บเดิม" (ซ่อนจากหน้าร้าน) ชื่อสินค้าเดิมยังอยู่ในออเดอร์`);
 }
+
+export const POST = audited('ย้ายข้อมูลเดิม', handlePOST);

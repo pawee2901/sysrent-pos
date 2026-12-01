@@ -7,6 +7,7 @@ import { body, fail, requireAdmin } from '@/lib/api';
 import { encConfigured, encrypt } from '@/lib/secret';
 import { cleanToken, cloudRunUrlOk } from '@/lib/otp-sources';
 import { OTP_MAILBOX_MAX, shopOtpApis, testMailbox } from '@/lib/otp-search';
+import { audited } from '@/lib/audit';
 
 export const maxDuration = 30;
 
@@ -46,7 +47,7 @@ const AGENT_SQL = 'ต้องรัน SQL 0049_otp_agent.sql ใน Supabase 
 const MISSING = 'ต้องรัน SQL 0024, 0025 และ 0026 ใน Supabase ก่อน';
 
 /** ตั้งค่าค้นหา OTP · รหัส / Token / Secret เข้ารหัสก่อนเก็บ และไม่ส่งกลับหน้าเว็บ */
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   const a = await requireAdmin('otp');
   if ('res' in a) return a.res;
   if (!can(a.shop.plan, 'otp')) return fail('ค้นหา OTP อยู่ในแพ็กเกจ Max', 403);
@@ -145,3 +146,5 @@ export async function POST(req: Request) {
   }
   return done((await d.from('shop_otp_apis').delete().eq('id', x.id).eq('shop_id', sid)).error);
 }
+
+export const POST = audited('ค้นหา OTP', handlePOST);

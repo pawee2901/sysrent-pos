@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { db } from '@/lib/db';
 import { body, fail, requireAdmin } from '@/lib/api';
+import { audited } from '@/lib/audit';
 
 const money = z.number().positive('จำนวนเงินต้องมากกว่า 0').max(10_000_000, 'จำนวนเงินมากเกินไป');
 const schema = z.discriminatedUnion('action', [
@@ -23,7 +24,7 @@ const notReady = (m: string) => /shop_ledger|shop_money_accounts/.test(m);
 const NOT_READY = 'ยังไม่ได้รัน SQL 0058_ledger.sql';
 
 /** สมุดบัญชี: จด / แก้ / ลบรายการ (รายรับ · รายจ่าย · โอน) · เพิ่ม / แก้ / ลบบัญชีเงิน */
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   const a = await requireAdmin('accounting');
   if ('res' in a) return a.res;
   const b = await body(req, schema);
@@ -67,3 +68,5 @@ export async function POST(req: Request) {
   const { data } = await d.from('shop_money_accounts').delete().eq('id', x.id).eq('shop_id', shopId).select('id');
   return data?.length ? NextResponse.json({ ok: true }) : fail('ไม่พบบัญชี', 404);
 }
+
+export const POST = audited('บัญชี', handlePOST);

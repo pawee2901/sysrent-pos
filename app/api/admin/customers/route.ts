@@ -6,6 +6,7 @@ import { adminKind, hashPassword } from '@/lib/auth';
 import { can } from '@/lib/plan';
 import { cleanPerms } from '@/lib/perms';
 import { notifySignup } from '@/lib/notify';
+import { audited } from '@/lib/audit';
 
 const schema = z.discriminatedUnion('action', [
   // ร้านสมัครให้ลูกค้า: กฎเดียวกับหน้าสมัครสมาชิก
@@ -33,7 +34,7 @@ const schema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('perms'), id: z.string().uuid(), perms: z.array(z.string()).max(20) }),
 ]);
 
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   const a = await requireAdmin('customers');
   if ('res' in a) return a.res;
   const b = await body(req, schema);
@@ -118,3 +119,5 @@ export async function POST(req: Request) {
   await d.from('shop_sessions').delete().eq('customer_id', x.id);
   return NextResponse.json({ ok: true });
 }
+
+export const POST = audited('ลูกค้า', handlePOST);

@@ -10,6 +10,7 @@ import { pushItem } from '@/lib/push';
 import { lineItemNotice } from '@/lib/line-shop';
 import { sendItemMail } from '@/lib/customer-mail';
 import type { Shop } from '@/lib/shop';
+import { audited } from '@/lib/audit';
 
 const SHORT_PLANS = [25, 15, 7, 3];
 const httpsUrl = z.string().trim().max(500).refine((u) => /^https:\/\//.test(u), 'ลิงก์รูปต้องเป็น https');
@@ -70,7 +71,7 @@ const schema = z.discriminatedUnion('action', [
 ]);
 
 /** จัดการสินค้า + แพ็กเกจ + เพิ่มสต็อก (ทุกคำสั่งตรวจว่าเป็นของร้านนี้) */
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   const a = await requireAdmin('products');
   if ('res' in a) return a.res;
   const b = await body(req, schema);
@@ -312,3 +313,5 @@ async function fillPreorders(shop: Shop, optionId: string): Promise<string[]> {
   }
   return done;
 }
+
+export const POST = audited('สินค้า', handlePOST);

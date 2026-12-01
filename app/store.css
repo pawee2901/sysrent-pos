@@ -1067,6 +1067,23 @@ a.hb-rich-cell:hover { filter: brightness(1.05); transform: scale(.985); }
 .pf-form { display: grid; gap: 12px; padding-top: 16px; border-top: 1px solid var(--line); }
 .pf-form .btn { justify-self: start; }
 .pf-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+/* ชวนเพื่อน · แต้มสะสม (โปรไฟล์ลูกค้า) */
+.rw-box { display: grid; gap: 14px; }
+.rw-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.rw-top > div { display: grid; gap: 2px; }
+.rw-big { font-size: 34px; font-family: var(--font-head); color: var(--accent); line-height: 1.1; }
+.rw-how { margin: 4px 0 0; font-size: 13.5px; line-height: 1.6; }
+.rw-link { display: flex; gap: 8px; }
+.rw-link .input { flex: 1; min-width: 0; }
+.rw-stats .pf-stat b { font-size: 20px; }
+.rw-list { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1px solid var(--line); }
+.rw-list li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 2px; border-bottom: 1px solid var(--line); font-size: 14px; }
+.rw-list li:last-child { border-bottom: 0; }
+.rw-list li span { display: grid; gap: 1px; min-width: 0; }
+.rw-list li small { font-size: 12px; }
+.rw-plus { color: var(--ok); font-variant-numeric: tabular-nums; }
+.rw-minus { color: var(--bad); font-variant-numeric: tabular-nums; }
+@media (max-width: 560px) { .rw-link { flex-direction: column; } .rw-stats { gap: 8px; } .rw-stats .pf-stat { padding: 12px 10px; } .rw-stats .pf-stat b { font-size: 16px; } }
 .pf-stat { display: grid; gap: 2px; padding: 16px; text-decoration: none; color: var(--text); }
 .pf-stat small { font-size: 13px; color: var(--muted); }
 .pf-stat b { font-size: 24px; font-family: var(--font-head); color: var(--accent); }

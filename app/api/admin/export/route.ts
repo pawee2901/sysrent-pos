@@ -3,11 +3,12 @@ import { db } from '@/lib/db';
 import { fail, requireAdmin } from '@/lib/api';
 import { buildXlsx, type Cell } from '@/lib/xlsx';
 import { loadLedger } from '@/lib/ledger';
+import { audited } from '@/lib/audit';
 
 const th = (iso: string | null) => (iso ? new Date(iso).toLocaleString('sv-SE', { timeZone: 'Asia/Bangkok' }).slice(0, 16) : '');
 
 /** ดาวน์โหลด Excel: ?type=orders (ออเดอร์ 2,000 รายการล่าสุด) · ?type=customers */
-export async function GET(req: Request) {
+async function handleGET(req: Request) {
   const sp = new URL(req.url).searchParams;
   if (sp.get('type') === 'ledger') return ledgerXlsx(sp.get('p') ?? 'month');
   const type = sp.get('type') === 'customers' ? 'customers' : 'orders';
@@ -66,3 +67,5 @@ async function ledgerXlsx(p: string) {
     headers: { 'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'Content-Disposition': `attachment; filename="${a.shop.slug}-ledger-${l.period.from}.xlsx"`, 'Cache-Control': 'no-store' },
   });
 }
+
+export const GET = audited('ส่งออก Excel', handleGET);

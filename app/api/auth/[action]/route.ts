@@ -1,4 +1,6 @@
 import { NextResponse } from 'next/server';
+import { cookies } from 'next/headers';
+import { REF_COOKIE, referrerId } from '@/lib/loyalty';
 import { z } from 'zod';
 import { db } from '@/lib/db';
 import { notifySignup } from '@/lib/notify';
@@ -106,6 +108,9 @@ export async function POST(req: Request, { params }: Ctx) {
     const { data, error } = await d.from('shop_customers').insert({ shop_id: shop.id, username, pass_hash: await hashPassword(password), contact }).select('id').single();
     if (error) return error.code === '23505' ? fail('ชื่อผู้ใช้นี้มีคนใช้แล้ว', 409) : fail('สมัครไม่สำเร็จ กรุณาลองใหม่', 500);
     if (email) await d.from('shop_customers').update({ email }).eq('id', data.id); // แยกคำสั่ง: ยังไม่รัน 0020 ก็สมัครได้
+    // สมัครผ่านลิงก์ชวนเพื่อน (คุกกี้ ref) → จำคนชวนไว้ ให้รางวัลเมื่อจ่ายออเดอร์แรก · ยังไม่รัน 0065 = ข้าม
+    const ref = await referrerId(shop.id, (await cookies()).get(REF_COOKIE)?.value);
+    if (ref && ref !== data.id) await d.from('shop_customers').update({ referred_by: ref }).eq('id', data.id);
     await startSession(shop.id, data.id, 30);
     notifySignup(shop, username, contact ?? "");
     return NextResponse.json({ ok: true });

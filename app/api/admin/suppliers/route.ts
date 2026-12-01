@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { db } from '@/lib/db';
 import { body, fail, requireAdmin } from '@/lib/api';
 import { SUPPLIER_COLS, callSupplier, encKey, fulfillViaApi, plainKey, supplierBalance, supplierLog, type Supplier } from '@/lib/supplier';
+import { audited } from '@/lib/audit';
 
 const path = z.string().trim().max(80).regex(/^[\w.[\]-]*$/, 'ตำแหน่งใช้ได้แค่ a-z 0-9 _ . [ ]').default('');
 const url = z.string().trim().max(500).default('');
@@ -26,7 +27,7 @@ const schema = z.discriminatedUnion('action', [
 const notReady = (m: string) => /shop_supplier|supplier_id|api_code|api_status/.test(m);
 
 /** หลังบ้าน → เชื่อม API ร้านส่ง: บันทึก / ลบ / เช็กยอด / ทดลองซื้อ / ผูกแพ็กเกจ / ส่งใหม่ */
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   const b = await body(req, schema);
   if ('res' in b) return b.res;
   const x = b.data;
@@ -82,3 +83,5 @@ export async function POST(req: Request) {
   const r = await fulfillViaApi(shopId, it.order_id as string, { itemId: x.item_id, retry: it.api_status === 'fail' });
   return r.sent ? NextResponse.json({ ok: true }) : fail(r.failed[0] ?? 'แพ็กเกจนี้ยังไม่ได้ผูก API ร้านส่ง', 502);
 }
+
+export const POST = audited('API ร้านส่ง', handlePOST);

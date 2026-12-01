@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { db } from '@/lib/db';
 import { couponLimit } from '@/lib/plan';
 import { body, fail, requireAdmin } from '@/lib/api';
+import { audited } from '@/lib/audit';
 
 const money = z.number().min(0).max(1_000_000);
 const schema = z.discriminatedUnion('action', [
@@ -21,7 +22,7 @@ const schema = z.discriminatedUnion('action', [
 ]);
 
 /** คูปองส่วนลดของร้าน: สร้าง / เปิด-ปิด / ลบ (ถูกใช้ไปแล้ว = ปิดแทนการลบ) */
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   const a = await requireAdmin('coupons');
   if ('res' in a) return a.res;
   const b = await body(req, schema);
@@ -53,3 +54,5 @@ export async function POST(req: Request) {
   await d.from('shop_coupons').delete().eq('id', x.id);
   return NextResponse.json({ ok: true });
 }
+
+export const POST = audited('คูปอง', handlePOST);

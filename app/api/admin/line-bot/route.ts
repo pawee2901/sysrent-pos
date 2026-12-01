@@ -7,6 +7,7 @@ import { encConfigured } from '@/lib/secret';
 import { deleteShopLine, lineBotInfo, lineSetWebhook, lineWebhookInfo, lineWebhookTest, saveShopLine, shopLine } from '@/lib/line';
 import { normalizeConfig } from '@/lib/line-bot-config';
 import { forgetBotConfig } from '@/lib/line-shop';
+import { audited } from '@/lib/audit';
 
 const schema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('config'), config: z.record(z.string(), z.unknown()) }),
@@ -17,7 +18,7 @@ const schema = z.discriminatedUnion('action', [
 ]);
 
 /** หลังบ้าน → บอท LINE: เชื่อม LINE OA · ตั้งค่าหน้าตา / ข้อความ / เมนู / การ์ด / ข้อความที่เสียโควตา */
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   const a = await requireAdmin('linebot');
   if ('res' in a) return a.res;
   if (!can(a.shop.plan, 'line_shop') && !can(a.shop.plan, 'renewals')) return fail('บอท LINE ใช้ได้เฉพาะแพ็กเกจ Max', 403);
@@ -70,3 +71,5 @@ export async function POST(req: Request) {
   await deleteShopLine(sid);
   return ok('ยกเลิกการเชื่อม LINE แล้ว');
 }
+
+export const POST = audited('บอท LINE', handlePOST);

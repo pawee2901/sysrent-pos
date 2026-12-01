@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { db } from '@/lib/db';
 import { body, fail, requireAdmin } from '@/lib/api';
+import { audited } from '@/lib/audit';
 
 const name = z.string().trim().min(1, 'ใส่ชื่อหมวด').max(30, 'ชื่อหมวดยาวไม่เกิน 30 ตัว');
 const schema = z.object({
@@ -12,7 +13,7 @@ const schema = z.object({
 });
 
 /** บันทึกรายการหมวดหมู่ (ลำดับ = ลำดับบนหน้าร้าน) */
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   const a = await requireAdmin('products');
   if ('res' in a) return a.res;
   const b = await body(req, schema);
@@ -32,3 +33,5 @@ export async function POST(req: Request) {
   if (remove) await d.from('shop_products').update({ category: '' }).eq('shop_id', sid).eq('category', remove);
   return NextResponse.json({ ok: true });
 }
+
+export const POST = audited('หมวดสินค้า', handlePOST);

@@ -1,5 +1,6 @@
 import { pushOrderPaid } from '@/lib/push';
 import { fulfillSafe } from '@/lib/supplier';
+import { rewardPaid } from '@/lib/loyalty';
 import { to } from '@/lib/routes';
 import 'server-only';
 import { after } from 'next/server';
@@ -81,6 +82,8 @@ export function notifyOrderPaid(shop: Pick<Shop, 'id' | 'name' | 'slug'>, orderI
   after(() => pushOrderPaid(shop, orderId).catch((e) => console.error('[push] paid', e)));
   // สำรอง: ทางจ่ายเงินที่ยังไม่ได้เรียก API ร้านส่ง (จองรายการก่อนเรียก = ไม่ซื้อซ้ำ)
   after(() => fulfillSafe(shop.id, orderId).then(() => {}));
+  // แต้มสะสม + รางวัลชวนเพื่อน (ร้านเปิดไว้)
+  after(() => rewardPaid(shop.id, orderId).catch((e) => console.error('[loyalty] paid', e)));
   const load = async () => {
     const { data: o } = await db().from('shop_orders').select('code, total, paid_by, shop_customers(username), shop_order_items(name, qty, total, fulfillment, option_id, product_id)').eq('id', orderId).maybeSingle();
     return o as unknown as { code: string; total: number; paid_by: string | null; shop_customers: { username: string } | null; shop_order_items: { name: string; qty: number; total: number; fulfillment: string; option_id: string; product_id: string }[] } | null;

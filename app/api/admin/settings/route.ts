@@ -18,6 +18,7 @@ import { CONTACTS_MAX, contactError, isContactKind } from '@/lib/contacts';
 import { pushShop } from '@/lib/push';
 import { PUSH_EVENT_KEYS, type PushEvent } from '@/lib/push-events';
 import { BLOCK_INFO, BUILTIN, HEX6, RICH_KEYS, type RichGrid, ITEMS_MAX, LAYOUT_MAX, PAGES_MAX, PAGE_SLUG, SOCIAL, youtubeId, type BlockType, type SocialKind, SYS_KEYS } from '@/lib/home-layout';
+import { audited } from '@/lib/audit';
 
 const https = (max: number) => z.string().trim().max(max).refine((u) => !u || /^https:\/\//.test(u), 'ลิงก์ต้องขึ้นต้นด้วย https://');
 /** ลิงก์ในร้าน (/p/...) หรือ https:// */
@@ -113,7 +114,7 @@ const schema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('admin'), username: z.string().trim().min(3, 'ชื่อผู้ดูแลอย่างน้อย 3 ตัว').max(40), password: z.string().min(8, 'รหัสผ่านอย่างน้อย 8 ตัว').max(72) }),
 ]);
 
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   const a = await requireAdmin('settings');
   if ('res' in a) return a.res;
   const b = await body(req, schema);
@@ -272,3 +273,5 @@ export async function POST(req: Request) {
   await d.from('shop_sessions').delete().eq('shop_id', a.shop.id).is('customer_id', null);
   return NextResponse.json({ ok: true });
 }
+
+export const POST = audited('ตั้งค่าร้าน', handlePOST);

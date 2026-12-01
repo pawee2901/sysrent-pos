@@ -8,6 +8,7 @@ import { getAgent } from '@/lib/agents';
 import { can } from '@/lib/plan';
 import { db } from '@/lib/db';
 import { isGuest } from '@/lib/flow';
+import { shopLoyalty } from '@/lib/loyalty';
 import { ProfileClient } from './ProfileClient';
 import { LogoutButton } from './LogoutButton';
 
@@ -19,12 +20,14 @@ export default async function Profile() {
   if (!me) redirect(loginUrl('/my'));
   const shop = (await getShop())!;
   const d = db();
-  const [email, admin, agent, av, joined, paid] = await Promise.all([
+  const [email, admin, agent, av, joined, paid, loyal] = await Promise.all([
     customerEmail(me.id), isShopAdmin(), getAgent(shop, me.id),
     d.from('shop_customers').select('avatar_url').eq('id', me.id).maybeSingle(), // ยังไม่รัน 0043 = ไม่มีรูป
     d.from('shop_customers').select('created_at').eq('id', me.id).maybeSingle(),
     d.from('shop_orders').select('total').eq('customer_id', me.id).not('paid_at', 'is', null).limit(5000),
+    shopLoyalty(shop.id),
   ]);
+  const rewardsOn = loyal.ready && (loyal.ref.on || loyal.points.on);
   const orders = (paid.data ?? []) as { total: number }[];
   const spent = orders.reduce((s, o) => s + Number(o.total), 0);
   const since = joined.data?.created_at ? new Date(joined.data.created_at).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Bangkok' }) : '';
@@ -43,6 +46,7 @@ export default async function Profile() {
 
       <section className="card pf-links">
         <Link href={to('/orders')}><span aria-hidden><LineIcon icon="🧾" size={18} /></span>ประวัติการซื้อ · ดูรหัส<i>›</i></Link>
+        {rewardsOn && <Link href={to('/my/rewards')}><span aria-hidden><LineIcon icon="🎁" size={18} /></span>{loyal.ref.on && loyal.points.on ? 'ชวนเพื่อน · แต้มสะสม' : loyal.ref.on ? 'ชวนเพื่อน รับเงิน' : 'แต้มสะสม'}<i>›</i></Link>}
         <Link href={to('/cart')}><span aria-hidden><LineIcon icon="🛍️" size={18} /></span>ตะกร้าสินค้า<i>›</i></Link>
         <Link href={`${to('/orders')}#app`}><span aria-hidden><LineIcon icon="📲" size={18} /></span>ดาวน์โหลดแอป · แจ้งเตือน<i>›</i></Link>
         <Link href={to('/my/password')}><span aria-hidden><LineIcon icon="🔒" size={18} /></span>{guest ? 'ตั้งบัญชีของฉัน (ชื่อ + รหัส)' : 'ตั้งรหัสผ่าน'}<i>›</i></Link>

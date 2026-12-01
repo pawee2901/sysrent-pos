@@ -4,11 +4,12 @@ import { can } from '@/lib/plan';
 import { body, fail, requireAdmin } from '@/lib/api';
 import { encConfigured } from '@/lib/secret';
 import { MS_CALLBACK_PATH, authorizeUrl, makeState, shopMsApp } from '@/lib/msgraph';
+import { audited } from '@/lib/audit';
 
 const schema = z.object({ hint: z.union([z.literal(''), z.string().trim().email().max(120)]).optional() });
 
 /** ปุ่มเชื่อม Hotmail: คืนลิงก์ล็อกอิน Microsoft */
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   const a = await requireAdmin('otp');
   if ('res' in a) return a.res;
   if (!can(a.shop.plan, 'otp')) return fail('ค้นหา OTP อยู่ในแพ็กเกจ Max', 403);
@@ -23,3 +24,5 @@ export async function POST(req: Request) {
   res.cookies.set('ms_nonce', nonce, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', maxAge: 600, path: MS_CALLBACK_PATH });
   return res;
 }
+
+export const POST = audited('ค้นหา OTP', handlePOST);

@@ -35,6 +35,8 @@
     "/renewals": "/renew",
     "/line-bot": "/linebot",
     "/team": "/crew",
-    "/import": "/migrate"
+    "/import": "/migrate",
+    "/loyalty": "/perks",
+    "/activity": "/audit"
   }
 }

@@ -9,6 +9,7 @@ import { festOf } from '@/lib/appearance';
 import { shapeAttrs } from '@/lib/shape';
 import { HoverFx } from '@/components/HoverFx';
 import { PageLoader } from '@/components/PageLoader';
+import { RefCatch } from '@/components/RefCatch';
 import { MusicPlayer } from '@/components/MusicPlayer';
 import { fontHref, fontOf, fontStack } from '@/lib/appearance';
 import { db } from '@/lib/db';
@@ -73,6 +74,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
     <CartProvider shop={shop.slug}>
     <div className="store" data-style={theme} data-card={shop.card_style ?? 'white'} data-fest={fest ?? undefined} data-hover={hover} data-head={headOf(design.palette) ? '' : undefined} {...shape.attrs} style={{ ...paletteVars(design.palette), ...shape.vars, ...(bg === 'color' ? { ['--tint' as string]: shop.bg_color } : {}), ...(font ? { ['--font' as string]: fontStack(font.family), ['--font-head' as string]: fontStack(font.family) } : {}) }}>
       {font && <link rel="stylesheet" href={fontHref(font.key)} precedence="default" />}
+      <RefCatch />
       <PageLoader kind={look?.loader ?? 'none'} logo={shop.logo_url} />
       {!fest && <FloatingFx effect={look?.effect ?? 'none'} />}
       {look?.music_url && <MusicPlayer url={look.music_url} />}

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { fail, requireAdmin } from '@/lib/api';
 import { walletApi } from '@/lib/sysrent-wallet';
+import { audited } from '@/lib/audit';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 40;
@@ -9,7 +10,7 @@ export const maxDuration = 40;
  * เติมเงินกระเป๋า SysRent (จ่ายค่าตรวจสลิป) จากหลังบ้านร้าน — ส่งต่อให้เว็บเช่าเป็นคนสร้าง QR / ตรวจสลิป / เติมเงิน
  *   JSON { action: 'balance' } · { action: 'create', amount } · form { action: 'slip', id, slip }
  */
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   const a = await requireAdmin(['payments', 'settings']);
   if ('res' in a) return a.res;
   const isForm = (req.headers.get('content-type') ?? '').includes('multipart/form-data');
@@ -27,3 +28,5 @@ export async function POST(req: Request) {
   const r = await walletApi({ action: b.action, slug: a.shop.slug, ...(b.action === 'create' ? { amount: Number(b.amount) } : {}) });
   return NextResponse.json(r.data, { status: r.status });
 }
+
+export const POST = audited('กระเป๋า SysRent', handlePOST);

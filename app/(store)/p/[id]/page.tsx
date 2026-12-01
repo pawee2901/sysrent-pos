@@ -10,8 +10,25 @@ import { ProductGallery } from '@/components/ProductGallery';
 import { productMedia } from '@/lib/media';
 import { BuyBox } from './BuyBox';
 import { productReviews } from '@/lib/reviews';
+import { db } from '@/lib/db';
+import type { Metadata } from 'next';
 
 export const dynamic = 'force-dynamic';
+
+/** หน้าสินค้าใน Google / ตอนแชร์ลิงก์: ชื่อสินค้า · คำอธิบาย · รูปสินค้า */
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const shop = await getShop();
+  if (!shop || !/^[0-9a-f-]{36}$/i.test(id)) return {};
+  const { data: p } = await db().from('shop_products').select('name, description, image, category, active').eq('id', id).eq('shop_id', shop.id).maybeSingle();
+  if (!p) return {};
+  const desc = (String(p.description ?? '').replace(/\s+/g, ' ').trim() || `${p.name}${p.category ? ` · ${p.category}` : ''} ราคาถูก ส่งไว จาก ${shop.name}`).slice(0, 160);
+  const img = /^https?:\/\//.test(p.image ?? '') ? p.image : shop.logo_url || undefined;
+  return {
+    title: p.name, description: desc, ...(p.active ? {} : { robots: { index: false } }),
+    openGraph: { type: 'website', siteName: shop.name, title: `${p.name} · ${shop.name}`, description: desc, locale: 'th_TH', ...(img ? { images: [img] } : {}) },
+  };
+}
 
 export default async function ProductPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -25,8 +42,17 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
   const [media, rv] = await Promise.all([productMedia({ ids: [p.id] }), productReviews(p.id)]);
   const gallery = media.map.get(p.id)?.images ?? [];
   const cover = <AppLogo image={p.image} template={p.template} name={p.name} size="xl" />;
+  const live = p.options.filter((o) => o.active);
+  const ld = {
+    '@context': 'https://schema.org', '@type': 'Product', name: p.name, description: p.description || undefined, category: p.category || undefined,
+    ...(/^https?:\/\//.test(p.image) ? { image: p.image } : {}),
+    ...(live.length ? { offers: { '@type': 'AggregateOffer', priceCurrency: 'THB', lowPrice: Math.min(...live.map((o) => o.price)), highPrice: Math.max(...live.map((o) => o.price)), offerCount: live.length,
+      availability: p.inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock' } } : {}),
+    ...(p.rating?.count ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: p.rating.avg.toFixed(1), reviewCount: p.rating.count } } : {}),
+  };
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />
       <nav className="crumb" aria-label="เส้นทาง"><Link href="/">หน้าแรก</Link><i>›</i>{p.category && <><span>{p.category}</span><i>›</i></>}<b>{p.name}</b></nav>
       <div className="pd">
         {gallery.length ? <ProductGallery cover={cover} images={gallery} name={p.name} /> : <div className="card pd-media">{cover}</div>}

@@ -6,6 +6,7 @@ import { encConfigured } from '@/lib/secret';
 import { deleteShopLine, lineBotInfo, lineWebhookInfo, lineWebhookTest, pushLine, saveShopLine, shopLine } from '@/lib/line';
 import { completePay, newLinkCode, renewAllowed, renewalFlex, type RenewalRow } from '@/lib/renewals';
 import { botConfig } from '@/lib/line-shop';
+import { audited } from '@/lib/audit';
 
 const email = z.string().trim().toLowerCase().min(3, 'กรุณากรอกเมล').max(120);
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'วันที่ไม่ถูกต้อง');
@@ -35,7 +36,7 @@ const schema = z.discriminatedUnion('action', [
 ]);
 
 /** ต่อเมล (หลังบ้าน): ลูกค้า · ตั้งค่า · เชื่อม LINE OA ของร้าน */
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   const a = await requireAdmin('renewals');
   if ('res' in a) return a.res;
   if (!renewAllowed(a.shop.plan)) return fail('ต่อเมลผ่าน LINE ใช้ได้เฉพาะแพ็กเกจ Max', 403);
@@ -145,3 +146,5 @@ export async function POST(req: Request) {
   await deleteShopLine(sid);
   return ok('ยกเลิกการเชื่อม LINE แล้ว');
 }
+
+export const POST = audited('ต่อเมล', handlePOST);
