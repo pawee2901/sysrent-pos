@@ -2,11 +2,11 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { ACCESS_KINDS, PERIODS, accessProblem, normalizeAccess } from '@/lib/otp-agent';
 import { db } from '@/lib/db';
-import { can } from '@/lib/plan';
+import { can, featureMsg, overLimit } from '@/lib/plan';
 import { body, fail, requireAdmin } from '@/lib/api';
 import { encConfigured, encrypt } from '@/lib/secret';
 import { cleanToken, cloudRunUrlOk } from '@/lib/otp-sources';
-import { OTP_MAILBOX_MAX, shopOtpApis, testMailbox } from '@/lib/otp-search';
+import { shopOtpApis, testMailbox } from '@/lib/otp-search';
 import { audited } from '@/lib/audit';
 
 export const maxDuration = 30;
@@ -50,7 +50,7 @@ const MISSING = 'ต้องรัน SQL 0024, 0025 และ 0026 ใน Supa
 async function handlePOST(req: Request) {
   const a = await requireAdmin('otp');
   if ('res' in a) return a.res;
-  if (!can(a.shop.plan, 'otp')) return fail('ค้นหา OTP อยู่ในแพ็กเกจ Max', 403);
+  if (!can(a.shop.plan, 'otp')) return fail(featureMsg('otp'), 403);
   const b = await body(req, schema);
   if ('res' in b) return b.res;
   const d = db(), x = b.data, sid = a.shop.id;
@@ -62,7 +62,8 @@ async function handlePOST(req: Request) {
   if (x.action === 'add_gmail' || x.action === 'add_maily') {
     const { count, error: ce } = await d.from('shop_otp_mailboxes').select('id', { count: 'exact', head: true }).eq('shop_id', sid);
     if (ce) return fail(MISSING, 500);
-    if ((count ?? 0) >= OTP_MAILBOX_MAX) return fail(`เพิ่มกล่องได้สูงสุด ${OTP_MAILBOX_MAX} กล่อง`);
+    const over = overLimit(a.shop.plan, 'otp_mailboxes', count ?? 0);
+    if (over) return fail(over, 403);
     const provider = x.action === 'add_gmail' ? 'gmail' as const : 'maily' as const;
     const secret = x.action === 'add_gmail' ? x.password.replace(/\s+/g, '') : x.pin;
     let tokens: string[] = [];

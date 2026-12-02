@@ -2,6 +2,8 @@ import { adminShop, when } from '@/lib/admin-page';
 import { db } from '@/lib/db';
 import { shopLoyalty } from '@/lib/loyalty';
 import { LoyaltyClient } from './LoyaltyClient';
+import { can } from '@/lib/plan';
+import { PlanLock } from '@/components/PlanLock';
 
 export const dynamic = 'force-dynamic';
 
@@ -9,6 +11,7 @@ export const dynamic = 'force-dynamic';
 export default async function AdminLoyalty() {
   const shop = await adminShop('customers');
   if (!shop) return null;
+  if (!can(shop.plan, 'loyalty')) return <PlanLock feature="loyalty" />;
   const cfg = await shopLoyalty(shop.id);
   const d = db();
   const [refs, tx, holders] = cfg.ready ? await Promise.all([

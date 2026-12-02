@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { db } from '@/lib/db';
-import { couponLimit } from '@/lib/plan';
+import { overLimit } from '@/lib/plan';
 import { body, fail, requireAdmin } from '@/lib/api';
 import { audited } from '@/lib/audit';
 
@@ -32,8 +32,8 @@ async function handlePOST(req: Request) {
   if (x.action === 'create') {
     if (x.kind === 'percent' && x.value > 100) return fail('ส่วนลดแบบ % ต้องไม่เกิน 100');
     const { count } = await d.from('shop_coupons').select('id', { count: 'exact', head: true }).eq('shop_id', sid);
-    const lim = couponLimit(a.shop.plan);
-    if (lim !== null && (count ?? 0) >= lim) return fail(`แพ็กเกจนี้มีคูปองได้ ${lim} โค้ด · อัปเกรดเป็น Pro เพื่อสร้างได้ไม่จำกัด`, 403);
+    const over = overLimit(a.shop.plan, 'coupons', count ?? 0);
+    if (over) return fail(over, 403);
     if ((count ?? 0) >= 200) return fail('ร้านมีคูปองได้สูงสุด 200 โค้ด');
     const { action: _a, ...row } = x;
     const { error } = await d.from('shop_coupons').insert({ ...row, max_discount: row.kind === 'percent' ? row.max_discount : null, shop_id: sid });

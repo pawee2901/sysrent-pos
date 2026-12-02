@@ -3,11 +3,11 @@ import { ImapFlow } from 'imapflow';
 import { simpleParser } from 'mailparser';
 import { db } from '@/lib/db';
 import { decrypt } from '@/lib/secret';
+import { OTP_MAILBOX_CAP } from '@/lib/plan';
 import { extractOtp } from '@/lib/otp-extract';
 import { graphRecent, shopMsApp } from '@/lib/msgraph';
 import { appKeywords, cleanToken, cloudRunAppCode, cloudRunRecent, cloudRunUrlOk, isMailyEmail, isPasswordChangeMail, mailyRecent, type SourceMail } from '@/lib/otp-sources';
 
-export const OTP_MAILBOX_MAX = 10;
 export type OtpHit = { code: string | null; link: string | null; subject: string; from: string; date: string };
 export class OtpMailboxError extends Error {}
 
@@ -93,7 +93,7 @@ async function scanGmail(box: Box, since: Date, keep: (from: string, subject: st
 /** อีเมล OTP ล่าสุดภายใน 15 นาทีของอีเมลบัญชีนี้ · ไม่แสดงเมลรีเซ็ตรหัสผ่าน และไม่ส่งเนื้อหาเมลเต็มให้หน้าเว็บ */
 export async function searchOtp(opts: { shopId: string; account: string; appName: string; keywords: string; appCode: string }): Promise<OtpHit[]> {
   const d = db();
-  const { data } = await d.from('shop_otp_mailboxes').select('id, email, provider, secret_enc').eq('shop_id', opts.shopId).eq('active', true).order('created_at').limit(OTP_MAILBOX_MAX);
+  const { data } = await d.from('shop_otp_mailboxes').select('id, email, provider, secret_enc').eq('shop_id', opts.shopId).eq('active', true).order('created_at').limit(OTP_MAILBOX_CAP);
   const all = (data ?? []) as Box[];
   const { mailyTokens, cloudUrls } = await shopOtpApis(opts.shopId);
   const account = opts.account.toLowerCase();

@@ -1,5 +1,7 @@
 import { adminShop, when } from '@/lib/admin-page';
 import { db } from '@/lib/db';
+import { can } from '@/lib/plan';
+import { PlanLock } from '@/components/PlanLock';
 import { SupplierClient, type SupplierRow, type MapRow, type LogRow } from './SupplierClient';
 
 export const dynamic = 'force-dynamic';
@@ -8,6 +10,7 @@ export const dynamic = 'force-dynamic';
 export default async function AdminSupplier() {
   const shop = await adminShop('products');
   if (!shop) return null;
+  if (!can(shop.plan, 'supplier')) return <PlanLock feature="supplier" />;
   const d = db();
   const sq = await d.from('shop_suppliers').select('id, name, buy_url, method, body_type, headers, body_tpl, api_key, ok_path, ok_value, account_path, error_path, balance_url, balance_path, active')
     .eq('shop_id', shop.id).order('created_at');

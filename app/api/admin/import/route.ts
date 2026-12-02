@@ -8,6 +8,7 @@ import { newLinkCode, renewAllowed } from '@/lib/renewals';
 import { FIELDS, KINDS, type ImportKind } from '@/lib/import-fields';
 import { buildXlsx } from '@/lib/xlsx';
 import { audited } from '@/lib/audit';
+import { featureMsg, overLimit } from '@/lib/plan';
 
 export const maxDuration = 60;
 
@@ -70,14 +71,14 @@ async function handlePOST(req: Request) {
   const { kind, rows, first, opts } = b.data;
   const a = await requireAdmin(KINDS.find((k) => k.k === kind)!.perm);
   if ('res' in a) return a.res;
-  if (kind === 'renewals' && !renewAllowed(a.shop.plan)) return fail('ต่อเมลใช้ได้เฉพาะแพ็กเกจที่มีระบบต่อเมล', 403);
+  if (kind === 'renewals' && !renewAllowed(a.shop.plan)) return fail(featureMsg('renewals'), 403);
   const res: Res = { added: 0, updated: 0, skipped: 0, errors: [], notes: [] };
   const err = (i: number, m: string) => { if (res.errors.length < 200) res.errors.push(`แถว ${first + i}: ${m}`); };
   try {
     const run: Record<ImportKind, () => Promise<void>> = {
-      products: () => products(a.shop.id, rows, opts, res, err),
+      products: () => products(a.shop.id, a.shop.plan, rows, opts, res, err),
       customers: () => customers(a.shop.id, rows, opts, res, err),
-      renewals: () => renewals(a.shop.id, rows, opts, res, err),
+      renewals: () => renewals(a.shop.id, a.shop.plan, rows, opts, res, err),
       orders: () => orders(a.shop.id, rows, res, err),
     };
     await run[kind]();
@@ -92,9 +93,10 @@ type Err = (i: number, m: string) => void;
 type Opts = z.infer<typeof schema>['opts'];
 
 // ---------- สินค้า: แถวละแพ็กเกจ · ชื่อสินค้าเดียวกัน = สินค้าเดียว · มีอยู่แล้ว → เพิ่มเฉพาะแพ็กเกจที่ยังไม่มี
-async function products(sid: string, rows: Row[], opts: Opts, res: Res, err: Err) {
+async function products(sid: string, plan: string, rows: Row[], opts: Opts, res: Res, err: Err) {
   const d = db();
   const { data: ps } = await d.from('shop_products').select('id, name, sort').eq('shop_id', sid);
+  let have = (ps ?? []).length; // นับสินค้าตามแพ็ก
   const prod = new Map((ps ?? []).map((p) => [key(p.name), p.id as string]));
   let sort = Math.max(0, ...(ps ?? []).map((p) => Number(p.sort) || 0));
   const ids = [...prod.values()];
@@ -112,6 +114,8 @@ async function products(sid: string, rows: Row[], opts: Opts, res: Res, err: Err
     const oname = ((r.option ?? '').trim() || (days > 0 ? `${days} วัน` : 'ทั่วไป')).slice(0, 80);
     let pid = prod.get(key(name));
     if (!pid) {
+      const over = overLimit(plan, 'products', have);
+      if (over) { err(i, over); continue; }
       const img = (r.image ?? '').trim();
       const { data, error } = await d.from('shop_products').insert({
         shop_id: sid, name, category: (r.category ?? '').trim().slice(0, 40) || 'ทั่วไป', description: (r.description ?? '').trim().slice(0, 3000),
@@ -120,6 +124,7 @@ async function products(sid: string, rows: Row[], opts: Opts, res: Res, err: Err
       if (error) { err(i, 'เพิ่มสินค้าไม่สำเร็จ'); console.error('[import] product', error.message); continue; }
       pid = data.id as string;
       prod.set(key(name), pid);
+      have++;
       res.added++;
     }
     const k = `${pid}|${key(oname)}`;
@@ -219,12 +224,13 @@ async function optionFinder(sid: string) {
 }
 
 // ---------- ต่อเมล: เมลที่มีรายการใช้งานอยู่แล้ว → ข้าม
-async function renewals(sid: string, rows: Row[], opts: Opts, res: Res, err: Err) {
+async function renewals(sid: string, plan: string, rows: Row[], opts: Opts, res: Res, err: Err) {
   const d = db();
   const find = await optionFinder(sid);
   const { data: ex, error: e0 } = await d.from('shop_renewals').select('customer_email').eq('shop_id', sid).eq('status', 'active');
   if (e0) throw new Error('!ยังไม่ได้รัน 0028_shop_renewals.sql ใน Supabase');
   const have = new Set((ex ?? []).map((r) => key(r.customer_email)));
+  let active = (ex ?? []).length; // นับลูกค้าต่อเมลตามแพ็ก
   let nopkg = 0;
   for (const [i, r] of rows.entries()) {
     const email = (r.email ?? '').trim().toLowerCase();
@@ -232,6 +238,8 @@ async function renewals(sid: string, rows: Row[], opts: Opts, res: Res, err: Err
     const exp = parseDate(r.expires ?? '');
     if (!exp) { err(i, `วันหมดอายุอ่านไม่ออก (${r.expires || 'ว่าง'}) — ใช้แบบ 2026-12-31 หรือ 31/12/2026`); continue; }
     if (have.has(key(email))) { res.skipped++; continue; }
+    const over = overLimit(plan, 'renewals', active);
+    if (over) { err(i, over); continue; }
     const opt = (r.package ? find(r.package)?.id : null) ?? opts.option_id;
     if (!opt) nopkg++;
     let done = false;
@@ -245,6 +253,7 @@ async function renewals(sid: string, rows: Row[], opts: Opts, res: Res, err: Err
     }
     if (!done) { err(i, 'เพิ่มไม่สำเร็จ'); continue; }
     have.add(key(email));
+    active++;
     res.added++;
   }
   if (nopkg) res.notes.push(`${nopkg} รายการยังไม่มีแพ็กเกจ (หาชื่อในร้านไม่เจอ) — เลือกแพ็กเกจให้ที่หน้าต่อเมลก่อนส่งเตือน`);

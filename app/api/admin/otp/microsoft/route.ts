@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { can } from '@/lib/plan';
+import { can, featureMsg } from '@/lib/plan';
 import { body, fail, requireAdmin } from '@/lib/api';
 import { encConfigured } from '@/lib/secret';
 import { MS_CALLBACK_PATH, authorizeUrl, makeState, shopMsApp } from '@/lib/msgraph';
@@ -12,7 +12,7 @@ const schema = z.object({ hint: z.union([z.literal(''), z.string().trim().email(
 async function handlePOST(req: Request) {
   const a = await requireAdmin('otp');
   if ('res' in a) return a.res;
-  if (!can(a.shop.plan, 'otp')) return fail('ค้นหา OTP อยู่ในแพ็กเกจ Max', 403);
+  if (!can(a.shop.plan, 'otp')) return fail(featureMsg('otp'), 403);
   const b = await body(req, schema);
   if ('res' in b) return b.res;
   if (!encConfigured()) return fail('ระบบยังไม่ได้ตั้ง ENC_KEY', 503);

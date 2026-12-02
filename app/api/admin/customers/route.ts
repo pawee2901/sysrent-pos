@@ -3,10 +3,16 @@ import { z } from 'zod';
 import { db } from '@/lib/db';
 import { body, fail, requireAdmin } from '@/lib/api';
 import { adminKind, hashPassword } from '@/lib/auth';
-import { can } from '@/lib/plan';
+import { can, featureMsg, overLimit } from '@/lib/plan';
 import { cleanPerms } from '@/lib/perms';
 import { notifySignup } from '@/lib/notify';
 import { audited } from '@/lib/audit';
+
+/** แอดมินพนักงานครบตามแพ็กหรือยัง (null = เพิ่มได้) */
+async function staffOver(shopId: string, plan: string) {
+  const { count } = await db().from('shop_customers').select('id', { count: 'exact', head: true }).eq('shop_id', shopId).eq('role', 'admin');
+  return overLimit(plan, 'staff', count ?? 0);
+}
 
 const schema = z.discriminatedUnion('action', [
   // ร้านสมัครให้ลูกค้า: กฎเดียวกับหน้าสมัครสมาชิก
@@ -54,7 +60,9 @@ async function handlePOST(req: Request) {
   }
   if (x.action === 'staff_add') {
     if ((await adminKind()) !== 'owner') return fail('เพิ่มทีมงานได้เฉพาะเจ้าของร้าน', 403);
-    if (!can(a.shop.plan, 'staff')) return fail('แพ็กเกจของร้านยังไม่มีระบบทีมงาน', 403);
+    if (!can(a.shop.plan, 'staff')) return fail(featureMsg('staff'), 403);
+    const staffFull = await staffOver(a.shop.id, a.shop.plan);
+    if (staffFull) return fail(staffFull, 403);
     const perms = cleanPerms(x.perms);
     if (!perms.length) return fail('เลือกเมนูที่ทีมงานเข้าได้อย่างน้อย 1 เมนู');
     let { data: c, error: e0 } = await d.from('shop_customers').select('id, role').eq('shop_id', a.shop.id).eq('username', x.username).maybeSingle();
@@ -86,8 +94,9 @@ async function handlePOST(req: Request) {
     if (!c) return fail('ไม่พบลูกค้า', 404);
     const owner = (await adminKind()) === 'owner';
     if ((x.role === 'admin' || c.role === 'admin') && !owner) return fail('ตั้ง / ถอดยศแอดมินได้เฉพาะเจ้าของร้าน', 403);
-    if (x.role === 'admin' && !can(a.shop.plan, 'staff')) return fail('แอดมินพนักงานอยู่ในแพ็กเกจ Max', 403);
-    if (x.role === 'agent' && !can(a.shop.plan, 'agents')) return fail('ยศตัวแทนเป็นฟีเจอร์ของแพ็กเกจ Pro', 403);
+    if (x.role === 'admin' && !can(a.shop.plan, 'staff')) return fail(featureMsg('staff'), 403);
+    if (x.role === 'admin' && c.role !== 'admin') { const full = await staffOver(a.shop.id, a.shop.plan); if (full) return fail(full, 403); }
+    if (x.role === 'agent' && !can(a.shop.plan, 'agents')) return fail(featureMsg('agents'), 403);
     let perms: string[] = [];
     if (x.role === 'admin') { perms = cleanPerms(x.perms ?? []); if (!perms.length) return fail('เลือกเมนูที่แอดมินเข้าได้อย่างน้อย 1 เมนู'); }
     const upd: Record<string, unknown> = { role: x.role === 'admin' ? 'admin' : 'customer' };

@@ -1,5 +1,6 @@
 import 'server-only';
 import { db } from '@/lib/db';
+import { can } from '@/lib/plan';
 
 /** ชวนเพื่อน + แต้มสะสม (ตั้งที่หลังบ้าน → ลูกค้า → ชวนเพื่อน · แต้ม) */
 export type Loyalty = {
@@ -21,10 +22,15 @@ export function parseLoyalty(v: unknown): Loyalty {
   };
 }
 
-/** ตั้งค่าของร้าน · ยังไม่รัน 0065 = ปิดทั้งหมด (ready = false) */
-export async function shopLoyalty(shopId: string): Promise<Loyalty & { ready: boolean }> {
-  const { data, error } = await db().from('shops').select('loyalty').eq('id', shopId).maybeSingle();
-  return error ? { ...DEFAULT_LOYALTY, ready: false } : { ...parseLoyalty(data?.loyalty), ready: true };
+/**
+ * ตั้งค่าของร้าน · ยังไม่รัน 0065 = ปิดทั้งหมด (ready = false)
+ * allowed = แพ็กของร้านมีระบบนี้ · ไม่มี = ปิดทั้งชวนเพื่อนและแต้ม (ค่าที่ตั้งไว้ยังเก็บอยู่ อัปเกรดแล้วกลับมาใช้ได้)
+ */
+export async function shopLoyalty(shopId: string): Promise<Loyalty & { ready: boolean; allowed: boolean }> {
+  const { data, error } = await db().from('shops').select('loyalty, plan').eq('id', shopId).maybeSingle();
+  if (error) return { ...DEFAULT_LOYALTY, ready: false, allowed: true };
+  const cfg = parseLoyalty(data?.loyalty), allowed = can(data?.plan as string, 'loyalty');
+  return allowed ? { ...cfg, ready: true, allowed } : { ref: { ...cfg.ref, on: false }, points: { ...cfg.points, on: false }, ready: true, allowed };
 }
 
 /** ชื่อผู้ใช้ในลิงก์ชวน → id ลูกค้าในร้าน */

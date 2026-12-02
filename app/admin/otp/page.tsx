@@ -1,6 +1,6 @@
 import { headers } from 'next/headers';
 import { db } from '@/lib/db';
-import { can } from '@/lib/plan';
+import { can, limitMsg, limitOf, limitText, OTP_MAILBOX_CAP } from '@/lib/plan';
 import { PlanLock } from '@/components/PlanLock';
 import { adminShop, when } from '@/lib/admin-page';
 import { redirectUri } from '@/lib/msgraph';
@@ -44,6 +44,7 @@ export default async function AdminOtp({ searchParams }: { searchParams: Promise
   type Log = { id: string; account: string; app: string; found: boolean; created_at: string; shop_customers: { username: string } | null };
   return (
     <OtpSettings
+      boxMax={{ n: limitOf(shop.plan, 'otp_mailboxes') ?? OTP_MAILBOX_CAP, text: limitText(limitOf(shop.plan, 'otp_mailboxes'), 'otp_mailboxes').replace(/ กล่อง$/, ''), msg: limitMsg(shop.plan, 'otp_mailboxes') }}
       ready={!boxes.error && !apps.error && !config.error && !apis.error}
       ms={ms}
       boxes={(boxes.data ?? []).map((b) => ({ id: b.id, email: b.email, provider: b.provider, active: b.active, error: b.last_error ?? '' }))}

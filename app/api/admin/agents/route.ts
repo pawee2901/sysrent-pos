@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { db } from '@/lib/db';
 import { body, fail, requireAdmin } from '@/lib/api';
-import { can } from '@/lib/plan';
+import { can, featureMsg } from '@/lib/plan';
 import { audited } from '@/lib/audit';
 
 const schema = z.discriminatedUnion('action', [
@@ -15,7 +15,7 @@ const schema = z.discriminatedUnion('action', [
 async function handlePOST(req: Request) {
   const a = await requireAdmin('agents');
   if ('res' in a) return a.res;
-  if (!can(a.shop.plan, 'agents')) return fail('ระบบตัวแทนเป็นฟีเจอร์ของแพ็กเกจ Pro', 403);
+  if (!can(a.shop.plan, 'agents')) return fail(featureMsg('agents'), 403);
   const b = await body(req, schema);
   if ('res' in b) return b.res;
   const d = db(), sid = a.shop.id, x = b.data;

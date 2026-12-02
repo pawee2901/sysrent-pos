@@ -60,7 +60,7 @@ export function CustomersClient({ rows, total, q, owner, agentsOn, rolesReady, s
   return (
     <>
       <div className="page-head"><div><h1>ลูกค้า</h1><p>{total.toLocaleString('th-TH')} คน · ปรับยศ · ปรับยอดเงิน · ระงับ · ตั้งรหัสผ่านใหม่{rolesReady ? '' : ' · รัน SQL 0017 เพื่อเปิดการตั้งยศ'}</p>{agentsOn && <p className="faint" style={{ fontSize: 13, marginTop: 2 }}>ตั้งยศเป็นตัวแทนแล้ว จะย้ายไปอยู่ในเมนู <a href={to('/admin/agents')} style={{ color: 'var(--accent)', fontWeight: 600 }}>ตัวแทน</a></p>}</div>
-        <div className="acts"><button type="button" className="btn primary" onClick={() => setAdd({ username: '', password: '', contact: '', email: '' })}>+ เพิ่มลูกค้า</button>{exportOn ? <a href="/api/admin/export?type=customers" className="btn">⬇ ส่งออก Excel</a> : <a href="https://sysrent.shop" target="_blank" rel="noopener noreferrer" className="btn">Excel (Max)</a>}</div></div>
+        <div className="acts"><button type="button" className="btn primary" onClick={() => setAdd({ username: '', password: '', contact: '', email: '' })}>+ เพิ่มลูกค้า</button>{exportOn ? <a href="/api/admin/export?type=customers" className="btn">⬇ ส่งออก Excel</a> : <a href="https://sysrent.shop" target="_blank" rel="noopener noreferrer" className="btn">Excel (อัปเกรด)</a>}</div></div>
       <section className="card">
         <form className="toolbar" action={to('/admin/customers')}><input className="input" name="q" defaultValue={q} placeholder="ชื่อผู้ใช้ / LINE / เบอร์" /></form>
         {!rows.length ? <p className="muted card-pad" style={{ margin: 0 }}>ไม่พบลูกค้า</p> : (
@@ -76,7 +76,7 @@ export function CustomersClient({ rows, total, q, owner, agentsOn, rolesReady, s
                   <select className={`input role-select role-${c.role}`} value={c.role} disabled={!rolesReady} aria-label={`ยศของ @${c.username}`} onChange={(e) => setRole(c, e.target.value as Role)}>
                     <option value="customer">{ROLE_LABEL.customer}</option>
                     <option value="agent" disabled={!agentsOn && c.role !== 'agent'}>{ROLE_LABEL.agent}{agentsOn ? '' : ' (Pro)'}</option>
-                    <option value="admin" disabled={(!owner || !staffOn) && c.role !== 'admin'}>{ROLE_LABEL.admin}{!staffOn ? ' (Max)' : owner ? '' : ' (เจ้าของร้านเท่านั้น)'}</option>
+                    <option value="admin" disabled={(!owner || !staffOn) && c.role !== 'admin'}>{ROLE_LABEL.admin}{!staffOn ? ' (อัปเกรด)' : owner ? '' : ' (เจ้าของร้านเท่านั้น)'}</option>
                   </select>
                   {c.role === 'admin' && owner && <button type="button" className="perm-btn" onClick={() => setPermFor({ c, isNew: false })}>สิทธิ์ {c.perms.length ? `(${c.perms.length} เมนู)` : ''}</button>}</td>
                 <td className="c-act"><div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>

@@ -4,7 +4,7 @@ import { db } from '@/lib/db';
 import { body, fail, requireAdmin } from '@/lib/api';
 import { shopCategories } from '@/lib/categories';
 import { isPlain, markPlain, stripPlain } from '@/lib/fields';
-import { can } from '@/lib/plan';
+import { can, overLimit } from '@/lib/plan';
 import { after } from 'next/server';
 import { pushItem } from '@/lib/push';
 import { lineItemNotice } from '@/lib/line-shop';
@@ -95,6 +95,8 @@ async function handlePOST(req: Request) {
       if (!upd?.length) return fail('ไม่พบสินค้า', 404);
     } else {
       const { count } = await d.from('shop_products').select('id', { count: 'exact', head: true }).eq('shop_id', sid);
+      const over = overLimit(a.shop.plan, 'products', count ?? 0);
+      if (over) return fail(over, 403);
       if ((count ?? 0) >= 200) return fail('ร้านมีสินค้าได้สูงสุด 200 รายการ');
       const { data, error } = await d.from('shop_products').insert({ ...p, shop_id: sid }).select('id').single();
       if (error || !data) return fail('สร้างสินค้าไม่สำเร็จ', 500);

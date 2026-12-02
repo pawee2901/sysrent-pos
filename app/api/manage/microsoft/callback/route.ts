@@ -6,7 +6,7 @@ import { requireAdmin } from '@/lib/api';
 import { encrypt } from '@/lib/secret';
 import { to } from '@/lib/routes';
 import { MS_CALLBACK_PATH, checkState, exchangeCode, shopMsApp } from '@/lib/msgraph';
-import { OTP_MAILBOX_MAX } from '@/lib/otp-search';
+import { overLimit } from '@/lib/plan';
 
 export const dynamic = 'force-dynamic';
 
@@ -44,7 +44,7 @@ export async function GET(req: Request) {
   if (cur && cur.provider !== 'graph') return back('exists');
   if (!cur) {
     const { count } = await d.from('shop_otp_mailboxes').select('id', { count: 'exact', head: true }).eq('shop_id', sid);
-    if ((count ?? 0) >= OTP_MAILBOX_MAX) return back('limit');
+    if (overLimit(a.shop.plan, 'otp_mailboxes', count ?? 0)) return back('limit');
   }
   const row = { secret_enc: encrypt(tok.refresh), active: true, last_error: null };
   const { error } = cur

@@ -1,4 +1,4 @@
-import { can } from '@/lib/plan';
+import { can, featureMsg } from '@/lib/plan';
 import { db } from '@/lib/db';
 import { fail, requireAdmin } from '@/lib/api';
 import { buildXlsx, type Cell } from '@/lib/xlsx';
@@ -14,7 +14,7 @@ async function handleGET(req: Request) {
   const type = sp.get('type') === 'customers' ? 'customers' : 'orders';
   const a = await requireAdmin(type); // ส่งออกออเดอร์ = สิทธิ์ออเดอร์ · ส่งออกลูกค้า = สิทธิ์ลูกค้า
   if ('res' in a) return a.res;
-  if (!can(a.shop.plan, 'export')) return fail('ส่งออก Excel อยู่ในแพ็กเกจ Max', 403);
+  if (!can(a.shop.plan, 'export')) return fail(featureMsg('export'), 403);
   const d = db();
   let rows: Cell[][];
   if (type === 'orders') {
@@ -39,7 +39,7 @@ async function handleGET(req: Request) {
 async function ledgerXlsx(p: string) {
   const a = await requireAdmin('accounting');
   if ('res' in a) return a.res;
-  if (!can(a.shop.plan, 'accounting')) return fail('ระบบบัญชีอยู่ในแพ็กเกจของร้าน', 403);
+  if (!can(a.shop.plan, 'accounting')) return fail(featureMsg('accounting'), 403);
   const l = await loadLedger(a.shop.id, p, 100_000);
   const t = l.totals, acc = (id: string | null) => l.accounts.find((x) => x.id === id)?.name ?? '';
   const gross = t.sales - t.cost, net = gross + t.otherIn - t.out;

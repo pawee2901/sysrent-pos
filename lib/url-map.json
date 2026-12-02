@@ -37,6 +37,7 @@
     "/team": "/crew",
     "/import": "/migrate",
     "/loyalty": "/perks",
-    "/activity": "/audit"
+    "/activity": "/audit",
+    "/plan": "/package"
   }
 }

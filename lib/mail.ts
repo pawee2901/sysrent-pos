@@ -34,11 +34,34 @@ export async function verifyGmail(c: SmtpCreds): Promise<string | null> {
   }
 }
 
-/** Gmail ของร้าน (ยังไม่ตั้ง / ยังไม่รัน 0021 = null) */
-export async function shopSmtp(shopId: string): Promise<SmtpCreds | null> {
+/** Gmail ช่องเดิมใน shops (ก่อน 0067 / ยังไม่รัน 0021 = null) */
+async function legacySmtp(shopId: string): Promise<SmtpCreds | null> {
   const { data, error } = await db().from('shops').select('smtp_user, smtp_pass_enc').eq('id', shopId).maybeSingle();
   if (error || !data?.smtp_user || !data.smtp_pass_enc) return null;
   try { return { user: data.smtp_user as string, pass: decrypt(data.smtp_pass_enc as string) }; } catch { return null; }
+}
+
+/** Gmail ผู้ส่งทั้งหมดของร้าน · multi = false → ยังไม่รัน 0067 ใช้ได้ช่องเดียว (shops.smtp_user) */
+export async function shopSenders(shopId: string): Promise<{ multi: boolean; ready: boolean; emails: string[] }> {
+  const r = await db().from('shop_mail_senders').select('email').eq('shop_id', shopId).order('created_at');
+  if (!r.error) return { multi: true, ready: true, emails: (r.data ?? []).map((x) => x.email as string) };
+  const s = await db().from('shops').select('smtp_user').eq('id', shopId).maybeSingle();
+  return { multi: false, ready: !s.error, emails: s.data?.smtp_user ? [s.data.smtp_user as string] : [] };
+}
+
+/**
+ * Gmail ที่ใช้ส่งรอบนี้ (ไม่มี = null)
+ * หลายบัญชี = ผลัดกันส่ง: เลือกบัญชีที่ว่างนานที่สุด แล้วจดเวลาใช้ (กันบัญชีเดียวชนโควตาต่อวันของ Gmail)
+ * email = เลือกบัญชีนั้นเจาะจง (ส่งอีเมลทดสอบ)
+ */
+export async function shopSmtp(shopId: string, email?: string): Promise<SmtpCreds | null> {
+  const d = db();
+  let q = d.from('shop_mail_senders').select('id, email, pass_enc').eq('shop_id', shopId);
+  q = email ? q.eq('email', email) : q.order('last_used_at', { ascending: true, nullsFirst: true });
+  const { data, error } = await q.limit(1).maybeSingle();
+  if (error || !data) return error || !email ? legacySmtp(shopId).then((c) => (c && (!email || c.user === email) ? c : null)) : null;
+  await d.from('shop_mail_senders').update({ last_used_at: new Date().toISOString() }).eq('id', data.id);
+  try { return { user: data.email as string, pass: decrypt(data.pass_enc as string) }; } catch { return null; }
 }
 
 export async function sendMail(m: { to: string; subject: string; html: string; text: string; fromName: string; smtp?: SmtpCreds | null }): Promise<boolean> {

@@ -5,10 +5,10 @@ import { body, fail, requireAdmin } from '@/lib/api';
 import { adminKind, hashPassword } from '@/lib/auth';
 import { canUseTheme, ownedThemes, themeOf } from '@/lib/themes';
 import { themeLayout } from '@/lib/layout-templates';
-import { can, PLAN_LABEL, minPlan, type Feature } from '@/lib/plan';
+import { can, featureMsg, overLimit, type Feature } from '@/lib/plan';
 import { HEX, isAccent } from '@/lib/colors';
 import { DISCORD_URL, postDiscord } from '@/lib/notify';
-import { sendMail, shopSmtp, verifyGmail } from '@/lib/mail';
+import { sendMail, shopSenders, shopSmtp, verifyGmail } from '@/lib/mail';
 import { encConfigured, encrypt } from '@/lib/secret';
 import { fontOf, isEffect, isLoader } from '@/lib/appearance';
 import { isHoverFx } from '@/lib/hover-fx';
@@ -79,7 +79,7 @@ const schema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('discord_test') }),
   // Gmail ของร้าน: ลองล็อกอินก่อนบันทึก · App Password ไม่ส่งกลับหน้าเว็บ
   z.object({ action: z.literal('mail'), email: z.string().trim().toLowerCase().email('อีเมลไม่ถูกต้อง').max(120), app_password: z.string().max(40) }),
-  z.object({ action: z.literal('mail_off') }),
+  z.object({ action: z.literal('mail_off'), email: z.string().trim().toLowerCase().max(120).optional() }), // ไม่ส่ง email = เลิกทุกบัญชี
   z.object({
     action: z.literal('appearance'), font: z.string().max(20).refine((k) => !k || !!fontOf(k), 'ไม่มีฟอนต์นี้'), effect: z.string().refine(isEffect, 'ไม่มีเอฟเฟกต์นี้'),
     loader: z.string().refine(isLoader, 'ไม่มีเอฟเฟกต์นี้'), music_url: z.string().trim().max(500).refine((u) => !u || !!parseMusic(u), 'ลิงก์เพลงไม่ถูกต้อง'),
@@ -91,7 +91,7 @@ const schema = z.discriminatedUnion('action', [
   // ขั้นตอนสมัคร · สั่งซื้อ (lib/flow.ts)
   z.object({ action: z.literal('flow'), guest: z.boolean(), contact: z.enum(['off', 'optional', 'required']), email: z.enum(['off', 'optional', 'required']),
     after: z.string().max(200).refine((v) => AFTER_RE.test(v), 'หน้าหลังล็อกอินไม่ถูกต้อง') }),
-  z.object({ action: z.literal('mail_test') }),
+  z.object({ action: z.literal('mail_test'), email: z.string().trim().toLowerCase().max(120).optional() }),
   // กล่องรูปใต้รูปหน้าแรก (สูงสุด 8 · [] = ไม่แสดง)
   z.object({ action: z.literal('promos'), cards: z.array(z.object({ image: https(500).refine(Boolean, 'ใส่รูปก่อน'), link })).max(8) }),
   // จัดหน้าแรก ([] = กลับเป็นแบบเดิม) · กล่องของระบบมีได้อย่างละ 1
@@ -123,13 +123,22 @@ async function handlePOST(req: Request) {
   const d = db();
   const need: Partial<Record<string, Feature>> = { appearance: 'appearance', mail: 'mail', mail_test: 'mail' };
   const f = need[b.data.action];
-  if (f && !can(a.shop.plan, f)) return fail(`ฟังก์ชันนี้อยู่ในแพ็กเกจ ${PLAN_LABEL[minPlan(f)]} ขึ้นไป`, 403);
+  if (f && !can(a.shop.plan, f)) return fail(featureMsg(f), 403);
   if (b.data.action === 'mail') {
     const pass = b.data.app_password.replace(/\s+/g, ''); // Google แสดงเป็นกลุ่มละ 4 ตัวคั่นเว้นวรรค
     if (!/^[a-zA-Z]{16}$/.test(pass)) return fail('App Password ต้องเป็นตัวอักษร 16 ตัว');
     if (!encConfigured()) return fail('ระบบยังไม่พร้อมเก็บรหัส (ยังไม่ได้ตั้ง ENC_KEY)', 503);
+    const have = await shopSenders(a.shop.id);
+    const isNew = !have.emails.includes(b.data.email);
+    // ยังไม่รัน 0067 = มีได้ช่องเดียว (บันทึกทับ) · รันแล้ว = เพิ่มได้ตามแพ็ก
+    if (isNew && have.multi) { const over = overLimit(a.shop.plan, 'mail_senders', have.emails.length); if (over) return fail(over, 403); }
     const bad = await verifyGmail({ user: b.data.email, pass });
     if (bad) return fail(bad);
+    if (have.multi) {
+      const { error } = await d.from('shop_mail_senders').upsert({ shop_id: a.shop.id, email: b.data.email, pass_enc: encrypt(pass) }, { onConflict: 'shop_id,email' });
+      if (error) return fail('บันทึกไม่สำเร็จ', 500);
+      return NextResponse.json({ ok: true });
+    }
     const { error } = await d.from('shops').update({ smtp_user: b.data.email, smtp_pass_enc: encrypt(pass) }).eq('id', a.shop.id);
     return error ? fail(/smtp_/.test(error.message) ? 'ยังไม่ได้รัน SQL 0021_shop_mail.sql' : 'บันทึกไม่สำเร็จ', 500) : NextResponse.json({ ok: true });
   }
@@ -152,11 +161,16 @@ async function handlePOST(req: Request) {
     return error ? fail(/radius/.test(error.message) ? 'ยังไม่ได้รัน SQL 0041_shop_radius.sql (ความมนยังไม่ถูกบันทึก)' : 'บันทึกไม่สำเร็จ', 500) : NextResponse.json({ ok: true });
   }
   if (b.data.action === 'mail_off') {
-    const { error } = await d.from('shops').update({ smtp_user: '', smtp_pass_enc: '' }).eq('id', a.shop.id);
+    const one = b.data.email;
+    const del = d.from('shop_mail_senders').delete().eq('shop_id', a.shop.id);
+    await (one ? del.eq('email', one) : del); // ยังไม่รัน 0067 = ตารางไม่มี ข้ามได้
+    // ช่องเดิมใน shops: ล้างเมื่อเลิกทุกบัญชี หรือบัญชีที่เลิกคือบัญชีเดิม
+    const legacy = d.from('shops').update({ smtp_user: '', smtp_pass_enc: '' }).eq('id', a.shop.id);
+    const { error } = await (one ? legacy.eq('smtp_user', one) : legacy);
     return error ? fail('บันทึกไม่สำเร็จ', 500) : NextResponse.json({ ok: true });
   }
   if (b.data.action === 'mail_test') {
-    const smtp = await shopSmtp(a.shop.id);
+    const smtp = await shopSmtp(a.shop.id, b.data.email);
     if (!smtp) return fail('ยังไม่ได้เชื่อม Gmail');
     // ส่งเข้า Gmail ของร้านเองเท่านั้น (กันถูกใช้ยิงอีเมลหาคนอื่น)
     const ok = await sendMail({ to: smtp.user, fromName: a.shop.name, smtp, subject: `${a.shop.name}: ทดสอบอีเมลแจ้งเตือน`, text: 'ระบบแจ้งลูกค้าทางอีเมลของร้านพร้อมใช้งานแล้ว', html: '<p>ระบบแจ้งลูกค้าทางอีเมลของร้านพร้อมใช้งานแล้ว</p>' });

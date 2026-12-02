@@ -4,7 +4,7 @@ import { NextResponse, after } from 'next/server';
 import { lineItemNotice } from '@/lib/line-shop';
 import { z } from 'zod';
 import { db } from '@/lib/db';
-import { can } from '@/lib/plan';
+import { can, featureMsg } from '@/lib/plan';
 import { MAIL_RESULT, sendItemMail } from '@/lib/customer-mail';
 import { body, fail, isUuid, requireAdmin } from '@/lib/api';
 import { audited } from '@/lib/audit';
@@ -36,7 +36,7 @@ async function handlePOST(req: Request, { params }: Ctx) {
     return error ? fail('บันทึกไม่สำเร็จ', 500) : NextResponse.json({ ok: true });
   }
   if (b.data.action === 'notify') {
-    if (!can(a.shop.plan, 'mail')) return fail('อีเมลแจ้งลูกค้าใช้ได้กับแพ็กเกจ Pro ขึ้นไป', 403);
+    if (!can(a.shop.plan, 'mail')) return fail(featureMsg('mail'), 403);
     const { data: it } = await db().from('shop_order_items').select('status, fulfillment, shop_orders!inner(shop_id)').eq('id', id).eq('shop_orders.shop_id', a.shop.id).maybeSingle();
     if (!it) return fail('ไม่พบรายการ', 404);
     if (it.fulfillment !== 'manual' || it.status !== 'delivered') return fail('ส่งอีเมลแจ้งได้เฉพาะสินค้าสั่งทำที่ส่งของแล้ว', 400);

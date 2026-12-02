@@ -20,17 +20,16 @@ type MsApp = { clientId: string; hasSecret: boolean; redirect: string };
 type Api = { id: string; name: string; type: string };
 
 const PRESETS: [string, string, string][] = [['Netflix', 'netflix', 'NF'], ['Disney+', 'disney', 'DN'], ['ChatGPT', 'openai, chatgpt', 'GPT'], ['Prime Video', 'amazon, primevideo', 'PR'], ['YouTube', 'youtube, google', ''], ['Viu', 'viu', ''], ['WeTV', 'wetv, tencent', ''], ['iQIYI', 'iqiyi', '']];
-const MAX_BOXES = 10;
 const MS_RESULT: Record<string, string> = {
-  denied: 'ยังไม่ได้กดยอมรับสิทธิ์อ่านอีเมล กรุณาเชื่อมใหม่', bad_state: 'ลิงก์หมดอายุ กรุณากดเชื่อมต่ออีกครั้ง', missing: 'ตั้ง Microsoft App ในแท็บตั้งค่า API ก่อน', plan: 'ค้นหา OTP อยู่ในแพ็กเกจ Max',
-  token: 'เชื่อมไม่สำเร็จ ตรวจ Client Secret และ Redirect URI', exists: 'อีเมลนี้เชื่อมแบบอื่นไว้แล้ว ลบกล่องเดิมก่อน', limit: `เพิ่มกล่องได้สูงสุด ${MAX_BOXES} กล่อง`,
+  denied: 'ยังไม่ได้กดยอมรับสิทธิ์อ่านอีเมล กรุณาเชื่อมใหม่', bad_state: 'ลิงก์หมดอายุ กรุณากดเชื่อมต่ออีกครั้ง', missing: 'ตั้ง Microsoft App ในแท็บตั้งค่า API ก่อน', plan: 'แพ็กเกจของร้านยังไม่มีระบบค้นหา OTP',
+  token: 'เชื่อมไม่สำเร็จ ตรวจ Client Secret และ Redirect URI', exists: 'อีเมลนี้เชื่อมแบบอื่นไว้แล้ว ลบกล่องเดิมก่อน', limit: 'กล่องเมลครบตามแพ็กเกจแล้ว',
   sql: 'ต้องรัน SQL 0024, 0025 และ 0026 ใน Supabase ก่อน', save: 'บันทึกไม่สำเร็จ กรุณาลองใหม่',
 };
 const LABEL: Record<string, string> = { gmail: 'Gmail', maily: 'Maily', graph: 'Hotmail / Outlook' };
 const TABS = [['mail', 'บัญชีอีเมล'], ['apps', 'แอปพลิเคชัน'], ['asks', 'คำขอ · ป๊อปอัป'], ['agent', 'ระบบตัวแทน'], ['api', 'ตั้งค่า API']] as const;
 type Tab = (typeof TABS)[number][0];
 
-export function OtpSettings({ ready, ms, boxes, apps, logs, msApp, apis, link, openPage, agent, custLimit, asks, brand }: { ready: boolean; ms: string; boxes: Box[]; apps: App[]; logs: Log[]; msApp: MsApp; apis: Api[]; link: string; openPage: boolean; agent: AgentInit; custLimit: { limit: number; period: CustPeriod }; asks: { ready: boolean; list: OtpAsk[]; ack: AckInit }; brand: { name: string; logo: string; shopName: string; shopLogo: string } }) {
+export function OtpSettings({ ready, ms, boxes, apps, logs, msApp, apis, link, openPage, agent, custLimit, asks, brand, boxMax }: { boxMax: { n: number; text: string; msg: string }; ready: boolean; ms: string; boxes: Box[]; apps: App[]; logs: Log[]; msApp: MsApp; apis: Api[]; link: string; openPage: boolean; agent: AgentInit; custLimit: { limit: number; period: CustPeriod }; asks: { ready: boolean; list: OtpAsk[]; ack: AckInit }; brand: { name: string; logo: string; shopName: string; shopLogo: string } }) {
   const [bn, setBn] = useState({ name: brand.name, logo: brand.logo });
   const [upBusy, setUpBusy] = useState(false);
   const [lim, setLim] = useState({ n: String(custLimit.limit), period: custLimit.period });
@@ -103,7 +102,7 @@ export function OtpSettings({ ready, ms, boxes, apps, logs, msApp, apis, link, o
     navigator.clipboard?.writeText(msApp.redirect).then(() => notify('คัดลอก Redirect URI แล้ว'), () => {});
   }
   const used = new Set(apps.map((a) => a.name.toLowerCase()));
-  const full = boxes.length >= MAX_BOXES;
+  const full = boxes.length >= boxMax.n;
   const toggleGuide = (g: 'gmail' | 'hotmail' | 'msapp') => setGuide(guide === g ? null : g);
 
   return (
@@ -176,7 +175,8 @@ export function OtpSettings({ ready, ms, boxes, apps, logs, msApp, apis, link, o
 
       {tab === 'mail' && <>
         <section className="card">
-          <div className="card-head"><h2>เพิ่มอีเมล</h2><span className="pill plain">{boxes.length} / {MAX_BOXES}</span></div>
+          <div className="card-head"><h2>เพิ่มอีเมล</h2><span className="pill plain">{boxes.length} / {boxMax.text}</span></div>
+          {full && <p style={{ margin: '0 18px 12px', color: 'var(--warn)', fontWeight: 600 }}>{boxMax.msg}</p>}
           <div className="otp-kinds">
             <div className="otp-kind"><b>Gmail</b><small>ใช้ App Password</small><button type="button" className="btn primary sm" disabled={busy || !ready || full} onClick={() => setAdding(adding === 'gmail' ? null : 'gmail')}>เพิ่ม</button><button type="button" className="btn ghost sm" onClick={() => toggleGuide('gmail')}>วิธีเชื่อม</button></div>
             <div className="otp-kind"><b>Hotmail</b><small>{msReady ? 'ล็อกอินหน้า Microsoft' : 'ตั้ง Microsoft App ก่อน'}</small><button type="button" className="btn primary sm" disabled={busy || !ready || full} onClick={() => connectMs()}>เชื่อมต่อ</button><button type="button" className="btn ghost sm" onClick={() => toggleGuide('hotmail')}>วิธีเชื่อม</button></div>

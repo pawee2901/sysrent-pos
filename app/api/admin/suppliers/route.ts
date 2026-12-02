@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { db } from '@/lib/db';
 import { body, fail, requireAdmin } from '@/lib/api';
+import { can, featureMsg } from '@/lib/plan';
 import { SUPPLIER_COLS, callSupplier, encKey, fulfillViaApi, plainKey, supplierBalance, supplierLog, type Supplier } from '@/lib/supplier';
 import { audited } from '@/lib/audit';
 
@@ -33,6 +34,8 @@ async function handlePOST(req: Request) {
   const x = b.data;
   const a = await requireAdmin(x.action === 'retry' ? 'orders' : 'products');
   if ('res' in a) return a.res;
+  // ตั้งค่าร้านส่งใหม่ = ต้องมีในแพ็ก · ส่งออเดอร์ที่ค้างใหม่ (retry) ทำได้เสมอ
+  if (x.action !== 'retry' && !can(a.shop.plan, 'supplier')) return fail(featureMsg('supplier'), 403);
   const d = db(), shopId = a.shop.id;
   const own = async (id: string) => (await d.from('shop_suppliers').select(SUPPLIER_COLS).eq('id', id).eq('shop_id', shopId).maybeSingle()).data as Supplier | null;
 

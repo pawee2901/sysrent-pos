@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { db } from '@/lib/db';
 import { body, fail, requireAdmin } from '@/lib/api';
 import { audited } from '@/lib/audit';
+import { can, featureMsg } from '@/lib/plan';
 
 const schema = z.discriminatedUnion('action', [
   z.object({
@@ -18,6 +19,7 @@ const schema = z.discriminatedUnion('action', [
 export const POST = audited('ชวนเพื่อน · แต้ม', async (req: Request) => {
   const a = await requireAdmin('customers');
   if ('res' in a) return a.res;
+  if (!can(a.shop.plan, 'loyalty')) return fail(featureMsg('loyalty'), 403);
   const b = await body(req, schema);
   if ('res' in b) return b.res;
   const d = db(), x = b.data;

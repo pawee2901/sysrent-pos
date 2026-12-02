@@ -51,7 +51,7 @@ export const MENU_ITEMS: Record<MenuKey, { label: string; icon: string; hint: st
   cart: { label: 'ตะกร้า', icon: '🛒', hint: '' },
   orders: { label: 'ออเดอร์ของฉัน', icon: '📦', hint: '' },
   renew: { label: 'ต่อเมล', icon: '🔁', hint: 'ใช้ได้เมื่อมีลูกค้าต่อเมล' },
-  otp: { label: 'ขอรหัส OTP', icon: '🔑', hint: 'เปิดหน้าค้นหา OTP ของร้าน (แพ็กเกจ Max)' },
+  otp: { label: 'ขอรหัส OTP', icon: '🔑', hint: 'เปิดหน้าค้นหา OTP ของร้าน' },
   web: { label: 'เข้าเว็บร้าน', icon: '🌐', hint: 'เปิดเว็บร้าน' },
   admin: { label: 'คุยกับร้าน', icon: '💬', hint: 'แจ้งร้านทาง Discord' },
 };

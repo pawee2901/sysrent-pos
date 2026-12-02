@@ -14,7 +14,7 @@ import { WalletTopup } from '@/components/WalletTopup';
 import css from './nav.module.css';
 import { LATEST_NEWS } from '@/lib/whats-new';
 
-const LOCKS: Record<string, Feature> = { '/otp': 'otp', '/accounting': 'accounting', '/agents': 'agents', '/reports': 'report', '/renewals': 'renewals', '/line-bot': 'line_shop', '/team': 'staff' };
+const LOCKS: Record<string, Feature> = { '/otp': 'otp', '/accounting': 'accounting', '/agents': 'agents', '/reports': 'report', '/renewals': 'renewals', '/line-bot': 'line_shop', '/team': 'staff', '/loyalty': 'loyalty', '/supplier': 'supplier' };
 const PERM_OF: Record<string, string> = { ...Object.fromEntries(PERMS.map((p) => [p.href, p.key])), '/stock': 'products', '/supplier': 'products', '/team': 'customers', '/import': 'settings', '/loyalty': 'customers', '/activity': 'settings' };
 
 /** เมนูหลัก 6 หมวด · แต่ละหมวดมีแท็บย่อย (path, ชื่อ) — หน้าแรกของหมวด = แท็บแรกที่เข้าได้ */
@@ -30,7 +30,7 @@ const GROUPS: Group[] = [
 /** หน้าที่ทุกคนในหลังบ้านใช้ได้ (ไม่ผูกสิทธิ์) */
 const OPEN = new Set(['/resize']);
 const TITLE: Record<string, string> = Object.fromEntries(GROUPS.flatMap((g) => g.items.map(([h, l]) => [h, g.items.length > 1 && h === g.items[0][0] ? g.l : l])));
-const EXTRA_TITLE: Record<string, string> = { '/guide': 'คู่มือ', '/whats-new': 'มีอะไรใหม่' };
+const EXTRA_TITLE: Record<string, string> = { '/guide': 'คู่มือ', '/whats-new': 'มีอะไรใหม่', '/plan': 'แพ็กเกจ' };
 const groupOf = (h: string) => GROUPS.find((g) => g.items.some(([x]) => x === h)) ?? GROUPS[0];
 
 /** โครงหลังบ้าน: แถบซ้าย + แถบบน + เมนูล่าง (มือถือ) */
@@ -72,7 +72,7 @@ export function AdminNav({ shop, counts, slip, plan, perms, staff = false, child
         <nav className="nav"><div>{groups.map((g) => gLink(g))}</div></nav>
         <div className="side-foot">
           {/* ราคาที่จ่ายจริงอยู่ที่เว็บหลัก (มีทั้งทดลอง / โปร) → แสดงแค่วันหมดอายุ ไม่แสดงราคา */}
-          <div className="plan-row"><span className="pill accent">แพ็กเกจ {PLAN_LABEL[isPlan(plan) ? plan : 'max']}</span>{shop.expires && <span className="muted">ใช้ได้ถึง {new Date(shop.expires).toLocaleDateString('th-TH', { timeZone: 'Asia/Bangkok', day: 'numeric', month: 'short', year: '2-digit' })}</span>}</div>
+          <div className="plan-row"><Link href={to('/admin/plan')} className="pill accent" title="ดูแพ็กเกจ · ใช้ไปเท่าไร · อัปเกรด">แพ็กเกจ {PLAN_LABEL[isPlan(plan) ? plan : 'max']} ›</Link>{shop.expires && <span className="muted">ใช้ได้ถึง {new Date(shop.expires).toLocaleDateString('th-TH', { timeZone: 'Asia/Bangkok', day: 'numeric', month: 'short', year: '2-digit' })}</span>}</div>
           <div style={{ display: 'flex', justifyContent: 'space-between' }}><b>ตรวจสลิปเดือนนี้</b><span className="num">{used}{slip.quota > 0 ? ` / ${slip.quota}` : ' ครั้ง'}</span></div>
           {slip.quota > 0 && <div className={`meter${pct >= 80 ? ' warn' : ''}`}><i style={{ width: `${pct}%` }} /></div>}
           <span className="muted" style={{ fontSize: 12 }}>{slip.quota > 0 ? `ฟรี ${slip.quota} ครั้ง/เดือน · เกินคิด ` : 'จ่ายตามจริง '}฿{slip.overage.toFixed(2)}/สลิป ตัดจากกระเป๋า SysRent</span>
@@ -93,7 +93,7 @@ export function AdminNav({ shop, counts, slip, plan, perms, staff = false, child
             {cur && <><Link href={to('/admin')} className="crumb-root">หลังบ้าน</Link><svg className="crumb-sep" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m9 6 6 6-6 6" /></svg></>}
             <b>{TITLE[cur] ?? EXTRA_TITLE[cur] ?? 'ภาพรวม'}</b>
           </nav>
-          <NavSearch menu={[...groups.flatMap((g) => g.items.map(([h, l]) => ({ href: h, label: g.items.length > 1 && h === g.items[0][0] ? g.l : l, where: g.l }))), { href: '/guide', label: 'คู่มือ', where: 'ช่วยเหลือ', words: 'วิธีใช้ ขั้นตอน เริ่มต้น help' }, { href: '/whats-new', label: 'มีอะไรใหม่', where: 'ช่วยเหลือ', words: 'อัปเดต ฟีเจอร์ใหม่ news' }]} />
+          <NavSearch menu={[...groups.flatMap((g) => g.items.map(([h, l]) => ({ href: h, label: g.items.length > 1 && h === g.items[0][0] ? g.l : l, where: g.l }))), { href: '/guide', label: 'คู่มือ', where: 'ช่วยเหลือ', words: 'วิธีใช้ ขั้นตอน เริ่มต้น help' }, { href: '/whats-new', label: 'มีอะไรใหม่', where: 'ช่วยเหลือ', words: 'อัปเดต ฟีเจอร์ใหม่ news' }, { href: '/plan', label: 'แพ็กเกจ', where: 'ช่วยเหลือ', words: 'ราคา อัปเกรด plan ขีดจำกัด โควตา' }]} />
           <div className="acts">
             <TutorialButton page={cur} />
             <Link href={to('/admin/guide')} className={`btn sm${cur === '/guide' ? ' soft' : ''}`} title="คู่มือทีละขั้น"><span aria-hidden><LineIcon icon="📖" size={16} /></span><span className={css.full}> คู่มือ</span></Link>

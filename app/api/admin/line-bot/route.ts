@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { db } from '@/lib/db';
 import { body, fail, requireAdmin } from '@/lib/api';
-import { can } from '@/lib/plan';
+import { can, featureMsg } from '@/lib/plan';
 import { encConfigured } from '@/lib/secret';
 import { deleteShopLine, lineBotInfo, lineSetWebhook, lineWebhookInfo, lineWebhookTest, saveShopLine, shopLine } from '@/lib/line';
 import { normalizeConfig } from '@/lib/line-bot-config';
@@ -21,7 +21,7 @@ const schema = z.discriminatedUnion('action', [
 async function handlePOST(req: Request) {
   const a = await requireAdmin('linebot');
   if ('res' in a) return a.res;
-  if (!can(a.shop.plan, 'line_shop') && !can(a.shop.plan, 'renewals')) return fail('บอท LINE ใช้ได้เฉพาะแพ็กเกจ Max', 403);
+  if (!can(a.shop.plan, 'line_shop') && !can(a.shop.plan, 'renewals')) return fail(featureMsg('renewals'), 403);
   const b = await body(req, schema);
   if ('res' in b) return b.res;
   const d = db(), x = b.data, sid = a.shop.id;

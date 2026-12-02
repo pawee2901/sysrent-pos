@@ -7,6 +7,7 @@ import { deleteShopLine, lineBotInfo, lineWebhookInfo, lineWebhookTest, pushLine
 import { completePay, newLinkCode, renewAllowed, renewalFlex, type RenewalRow } from '@/lib/renewals';
 import { botConfig } from '@/lib/line-shop';
 import { audited } from '@/lib/audit';
+import { featureMsg, overLimit } from '@/lib/plan';
 
 const email = z.string().trim().toLowerCase().min(3, 'กรุณากรอกเมล').max(120);
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'วันที่ไม่ถูกต้อง');
@@ -39,7 +40,7 @@ const schema = z.discriminatedUnion('action', [
 async function handlePOST(req: Request) {
   const a = await requireAdmin('renewals');
   if ('res' in a) return a.res;
-  if (!renewAllowed(a.shop.plan)) return fail('ต่อเมลผ่าน LINE ใช้ได้เฉพาะแพ็กเกจ Max', 403);
+  if (!renewAllowed(a.shop.plan)) return fail(featureMsg('renewals'), 403);
   const b = await body(req, schema);
   if ('res' in b) return b.res;
   const d = db(), x = b.data, sid = a.shop.id;
@@ -48,6 +49,9 @@ async function handlePOST(req: Request) {
 
   if (x.action === 'create') {
     const { action: _a, ...row } = x;
+    const { count } = await d.from('shop_renewals').select('id', { count: 'exact', head: true }).eq('shop_id', sid).eq('status', 'active');
+    const over = overLimit(a.shop.plan, 'renewals', count ?? 0);
+    if (over) return fail(over, 403);
     for (let i = 0; i < 5; i++) {   // รหัสผูกแชทสุ่ม — ชนกัน (หายาก) ลองใหม่
       const { data, error } = await d.from('shop_renewals').insert({ ...row, shop_id: sid, link_code: newLinkCode() }).select('link_code').single();
       if (!error) return ok(row.line_user_id ? 'เพิ่มแล้ว · ผูกแชท LINE แล้ว ระบบจะเตือนเอง' : `เพิ่มแล้ว · ส่งรหัส ${data.link_code} ให้ลูกค้าพิมพ์ใน LINE ร้าน`, { code: data.link_code });
@@ -70,6 +74,11 @@ async function handlePOST(req: Request) {
     return data?.length ? ok(x.removed ? 'บันทึกว่าลบเมลแล้ว — ลูกค้ามาต่อจะคิดค่าเพิ่ม และแจ้งให้เพิ่มเมลกลับ' : 'กลับเป็นยังอยู่ใน fam') : fail('ไม่พบรายการ', 404);
   }
   if (x.action === 'status') {
+    if (x.active) { // เปิดกลับมา = นับเป็นบัญชีต่อเมลอีกครั้ง
+      const { count } = await d.from('shop_renewals').select('id', { count: 'exact', head: true }).eq('shop_id', sid).eq('status', 'active').neq('id', x.id);
+      const over = overLimit(a.shop.plan, 'renewals', count ?? 0);
+      if (over) return fail(over, 403);
+    }
     const { data } = await d.from('shop_renewals').update({ status: x.active ? 'active' : 'cancelled', updated_at: new Date().toISOString() }).eq('id', x.id).eq('shop_id', sid).select('id');
     return data?.length ? ok(x.active ? 'กลับมาต่อแล้ว' : 'เลิกต่อแล้ว ระบบจะไม่เตือนอีก') : fail('ไม่พบรายการ', 404);
   }

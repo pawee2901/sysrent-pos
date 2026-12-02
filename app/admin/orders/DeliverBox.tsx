@@ -44,7 +44,7 @@ export function DeliverBox({ busy, refund, mailOn, onDeliver, onRefund }: { busy
       {content && <div className="deliver-preview"><small className="faint">ลูกค้าจะเห็นแบบนี้ในหน้าประวัติการซื้อ</small><Delivered content={content} /></div>}
       {mailOn
         ? <label className="deliver-mail"><input type="checkbox" checked={mail} onChange={(e) => setMail(e.target.checked)} /><span><b>แจ้งลูกค้าทางอีเมล</b><small className="faint">ส่งให้เมื่อกดทำเสร็จแล้ว · ลูกค้าต้องใส่อีเมลในบัญชีไว้</small></span></label>
-        : <small className="faint">แจ้งลูกค้าทางอีเมลใช้ได้กับแพ็กเกจ Pro ขึ้นไป</small>}
+        : <small className="faint">แจ้งลูกค้าทางอีเมลอยู่ในแพ็กเกจ ฿175 ขึ้นไป</small>}
       <div className="deliver-acts">
         <button type="button" className="btn danger" disabled={busy} onClick={refundNow}>คืนเงิน {baht(refund)}</button>
         <button type="button" className="btn primary" disabled={busy || !content} onClick={() => onDeliver(content, mailOn && mail)}>{busy ? 'กำลังส่ง…' : 'ทำเสร็จแล้ว ส่งให้ลูกค้า'}</button>
