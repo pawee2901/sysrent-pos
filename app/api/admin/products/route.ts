@@ -87,6 +87,9 @@ async function handlePOST(req: Request) {
     const pre = { preorder: p.fulfillment === 'stock' && preorder, preorder_note, preorder_limit };
     let preDone = false;
     if (pid) {
+      // เปลี่ยนวิธีส่งของได้ระหว่าง ส่งอัตโนมัติ ↔ สั่งทำ · แบ่งจอ (ระบบเดิม) เปลี่ยนเข้า/ออกไม่ได้
+      const was = await own(pid);
+      if (was && was.fulfillment !== p.fulfillment && (was.fulfillment === 'slot' || p.fulfillment === 'slot')) return fail('สินค้าแบบแบ่งจอเปลี่ยนวิธีส่งของไม่ได้');
       // ตรวจว่าเป็นสินค้าของร้าน + บันทึกในคำสั่งเดียว (รวมพรีออเดอร์ · ยังไม่รัน 0040 = บันทึกแยกด้านล่าง)
       let { data: upd, error } = await d.from('shop_products').update({ ...p, ...pre }).eq('id', pid).eq('shop_id', sid).select('id');
       if (error && /preorder/.test(error.message)) ({ data: upd, error } = await d.from('shop_products').update(p).eq('id', pid).eq('shop_id', sid).select('id'));

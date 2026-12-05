@@ -279,12 +279,15 @@ export function ProductsClient({ catImages = {}, catImgReady = false, products, 
               </select>
               <small className="faint" style={{ fontSize: 12, lineHeight: 1.5 }}>คำเล็ก ๆ ที่มุมรูปสินค้า + สีขอบการ์ด แบบไอเทมในเกม · &quot;ให้ระบบเลือก&quot; = ชิ้นแรกได้ LEGENDARY ชิ้นที่ 2–3 ได้ EPIC ที่เหลือ RARE · ร้านที่ใช้ธีมอื่นไม่ต้องตั้ง (ลูกค้าไม่เห็น)</small></label>
             <label className="field"><span>วิธีส่งของ</span>
-              <select className="input" value={f.fulfillment} onChange={(e) => setF({ ...f, fulfillment: e.target.value as Form['fulfillment'] })} disabled={!!editing}>
+              <select className="input" value={f.fulfillment} onChange={(e) => setF({ ...f, fulfillment: e.target.value as Form['fulfillment'] })} disabled={editing?.fulfillment === 'slot'}>
                 {/* ปิดการสร้างแบบแบ่งจอแล้ว · สินค้าแบ่งจอเดิมยังต้องแสดงค่าของมัน */}
                 {f.fulfillment === 'slot' && <option value="slot">แบ่งจอ (ระบบเดิม เลิกใช้แล้ว)</option>}
                 <option value="stock">ส่งอัตโนมัติ — เตรียมบัญชี / รหัสไว้ก่อน ลูกค้าจ่ายแล้วได้ของทันที</option>
                 <option value="manual">สั่งทำ / API ร้านส่ง — ร้านส่งเองที่หน้าออเดอร์ หรือผูก API ให้ระบบซื้อและส่งอัตโนมัติ</option>
               </select>
+              {editing && editing.fulfillment === 'stock' && f.fulfillment === 'manual' && (editing.left ?? 0) > 0 && (
+                <small style={{ color: 'var(--warn)', fontSize: 12.5 }}>ของในสต็อก {editing.left} ชิ้นจะไม่ถูกส่งอัตโนมัติ (ยังเก็บไว้ · เปลี่ยนกลับเป็นส่งอัตโนมัติเมื่อไหร่ก็ใช้ต่อได้)</small>
+              )}
 </label>
             {f.fulfillment === 'stock' && (
               <div className="field preorder-box"><label className="preorder-on"><input type="checkbox" checked={f.preorder} onChange={(e) => setF({ ...f, preorder: e.target.checked })} /><span><b>เปิดพรีออเดอร์เมื่อของหมด</b><small>ลูกค้าจองและจ่ายได้ตอนสต็อกเป็น 0 · เติมสต็อกเมื่อไหร่ ระบบส่งให้คนที่จองก่อนอัตโนมัติ</small></span></label>
