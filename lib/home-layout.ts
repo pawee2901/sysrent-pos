@@ -54,6 +54,8 @@ export type Block = {
   cats?: string[];
   /** ป้ายเมนู: แบบช่อง (2 ช่อง · 2×2 · ใหญ่บน + 3 ฯลฯ) */
   grid?: RichGrid;
+  /** ป้ายเมนู: ความสูงของทั้งป้าย เป็น % ของความกว้าง (ไม่ใส่ = สัดส่วน Rich menu LINE) */
+  ratio?: number;
   /** อันดับคนเติมเงิน: นับยอดสัปดาห์นี้ / เดือนนี้ / ทั้งหมด · ซ่อนยอดเงิน (โชว์แค่อันดับ) */
   period?: 'week' | 'month' | 'all'; hideAmount?: boolean;
   /** สไตล์ที่ร้านปรับเอง (ไม่ใส่ = ตามธีม) */
@@ -85,11 +87,16 @@ export const RICH_GRIDS: Record<RichGrid, { label: string; cols: number; rows: n
   top4: { label: 'ใหญ่บน + 4', cols: 4, rows: 2, cells: 5, big: { col: 4 } },
 };
 export const RICH_KEYS = Object.keys(RICH_GRIDS) as RichGrid[];
-/** สไตล์ตาราง + ช่องแรก (ใช้ทั้งหน้าร้านและตัวอย่างในหน้าจัดร้าน) */
-export function richStyle(g: RichGrid | undefined) {
+/** ความสูงป้ายเมนู (% ของความกว้าง) ที่เลือกได้ · ค่าเริ่มต้นตามสัดส่วน Rich menu LINE */
+export const RICH_RATIO_MIN = 15, RICH_RATIO_MAX = 150;
+export const richDefaultRatio = (g: RichGrid | undefined) => ((RICH_GRIDS[g ?? '2x2'] ?? RICH_GRIDS['2x2']).rows === 1 ? 34 : 67);
+export const richRatio = (g: RichGrid | undefined, ratio?: number) =>
+  typeof ratio === 'number' && ratio >= RICH_RATIO_MIN && ratio <= RICH_RATIO_MAX ? ratio : richDefaultRatio(g);
+/** สไตล์ตาราง + ช่องแรก (ใช้ทั้งหน้าร้านและตัวอย่างในหน้าจัดร้าน) · ratio = ความสูงเป็น % ของความกว้าง */
+export function richStyle(g: RichGrid | undefined, ratio?: number) {
   const r = RICH_GRIDS[g ?? '2x2'] ?? RICH_GRIDS['2x2'];
   return {
-    grid: { display: 'grid', gridTemplateColumns: `repeat(${r.cols}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${r.rows}, minmax(0, 1fr))`, aspectRatio: r.rows === 1 ? '2500 / 843' : '2500 / 1686' } as Record<string, string>,
+    grid: { display: 'grid', gridTemplateColumns: `repeat(${r.cols}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${r.rows}, minmax(0, 1fr))`, aspectRatio: `100 / ${richRatio(g, ratio)}` } as Record<string, string>,
     first: { ...(r.big?.col ? { gridColumn: `span ${r.big.col}` } : {}), ...(r.big?.row ? { gridRow: `span ${r.big.row}` } : {}) } as Record<string, string>,
     cells: r.cells,
   };

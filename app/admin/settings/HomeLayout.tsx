@@ -11,7 +11,7 @@ import { AppLogo } from '@/components/AppLogo';
 import { LineIcon } from '@/components/LineIcon';
 import { splitLeft, untilMs } from '@/components/HomeBits';
 import { LAYOUT_TEMPLATES, type LayoutTemplate } from '@/lib/layout-templates';
-import { blockStyle, hasStyle, type BlockStyle, BLOCK_INFO, BUILTIN, DEFAULT_LAYOUT, HALF_OK, ITEMS_MAX, ITEM_SPEC, NUM_SRC, numSrc, LAYOUT_MAX, PAGES_MAX, PAGE_SLUG, PALETTE, SOCIAL, newBlock, newBlockId, youtubeId, type Block, type BlockItem, type BlockType, type SocialKind, RICH_GRIDS, RICH_KEYS, richStyle, SYS_PAGES, contentBlock, type SysPage } from '@/lib/home-layout';
+import { blockStyle, hasStyle, type BlockStyle, BLOCK_INFO, BUILTIN, DEFAULT_LAYOUT, HALF_OK, ITEMS_MAX, ITEM_SPEC, NUM_SRC, numSrc, LAYOUT_MAX, PAGES_MAX, PAGE_SLUG, PALETTE, SOCIAL, newBlock, newBlockId, youtubeId, type Block, type BlockItem, type BlockType, type SocialKind, RICH_GRIDS, RICH_KEYS, richStyle, richRatio, richDefaultRatio, RICH_RATIO_MIN, RICH_RATIO_MAX, SYS_PAGES, contentBlock, type SysPage } from '@/lib/home-layout';
 import { to } from '@/lib/routes';
 
 type P = { id: string; name: string; category: string; image: string; template: string; from: number | null; sold: number };
@@ -125,7 +125,7 @@ function Preview({ b, d }: { b: Block; d: LayoutInit }) {
     case 'text': return b.title || b.text ? <div className={`cv-card${b.align === 'center' ? ' center' : ''}`}>{b.title && <b>{b.title}</b>}{b.text && <p>{b.text}</p>}</div> : <Ph>พิมพ์ข้อความทางขวา</Ph>;
     case 'image': return b.image ? <img src={b.image} alt="" className="cv-img round" /> : <Ph>อัปโหลดรูปทางขวา</Ph>;
     case 'richmenu': {
-      const rs = richStyle(b.grid);
+      const rs = richStyle(b.grid, b.ratio);
       return <div style={{ ...rs.grid, gap: 4, borderRadius: 14, overflow: 'hidden' }}>{Array.from({ length: rs.cells }, (_, i) => b.items?.[i] ?? {}).map((x, i) => (
         <div key={i} style={{ ...(i === 0 ? rs.first : {}), position: 'relative', display: 'grid', placeItems: 'center', minWidth: 0, minHeight: 0, overflow: 'hidden', borderRadius: 8, background: 'var(--accent-soft)', color: 'var(--accent)', fontWeight: 700, fontSize: 11, textAlign: 'center', padding: 4 }}>
           {x.image ? <img src={x.image} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} /> : x.q || `ช่อง ${i + 1}`}</div>))}</div>;
@@ -675,16 +675,24 @@ export function HomeLayout({ init }: { init: LayoutInit }) {
                 {b.type === 'text' && <>{txt('text', 'ข้อความ', { rows: 5 })}<div className="field"><span>จัดข้อความ</span><Seg value={b.align ?? 'left'} set={(v) => patch(b.id, { align: v })} opts={[['left', 'ชิดซ้าย'], ['center', 'กึ่งกลาง']]} /></div></>}
                 {b.type === 'image' && <>{pic('รูป')}{linkField()}</>}
                 {b.type === 'richmenu' && (() => {
-                  const rs = richStyle(b.grid), cells = Array.from({ length: rs.cells }, (_, i) => b.items?.[i] ?? {});
+                  const rs = richStyle(b.grid, b.ratio), cells = Array.from({ length: rs.cells }, (_, i) => b.items?.[i] ?? {});
+                  const gi = RICH_GRIDS[b.grid ?? '2x2'], h = richRatio(b.grid, b.ratio), W = 1600, H = Math.round((W * h) / 100);
+                  const cw = Math.round(W / gi.cols), ch = Math.round(H / gi.rows);
                   const setCell = (i: number, p: Partial<BlockItem>) => patch(b.id, { items: cells.map((x, k) => (k === i ? { ...x, ...p } : x)) });
                   return <>
                     <div className="field"><span>แบบช่อง</span>
                       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(84px, 1fr))', gap: 6 }}>{RICH_KEYS.map((g) => { const r = richStyle(g), on = (b.grid ?? '2x2') === g; return (
                         <button key={g} type="button" aria-pressed={on} onClick={() => patch(b.id, { grid: g, items: Array.from({ length: r.cells }, (_, i) => b.items?.[i] ?? {}) })}
-                          style={{ display: 'grid', gap: 6, padding: 8, borderRadius: 12, border: `1.5px solid ${on ? 'var(--accent)' : 'var(--line)'}`, background: on ? 'var(--accent-soft)' : 'var(--surface)', cursor: 'pointer', font: 'inherit', color: 'inherit' }}>
-                          <div style={{ ...r.grid, gap: 2 }}>{Array.from({ length: r.cells }, (_, i) => <i key={i} style={{ ...(i === 0 ? r.first : {}), borderRadius: 3, background: on ? 'var(--accent)' : 'var(--faint)', opacity: on ? 0.8 : 0.45 }} />)}</div>
+                          style={{ display: 'grid', gap: 6, padding: 8, minWidth: 0, borderRadius: 12, border: `1.5px solid ${on ? 'var(--accent)' : 'var(--line)'}`, background: on ? 'var(--accent-soft)' : 'var(--surface)', cursor: 'pointer', font: 'inherit', color: 'inherit', overflow: 'hidden' }}>
+                          {/* ภาพย่อ: กรอบสัดส่วนเดียวกันทุกแบบ ตารางวางกลางกรอบ (กันช่องล้นออกนอกปุ่ม) */}
+                          <div style={{ ...r.grid, gap: 2, width: '100%', minWidth: 0, aspectRatio: '5 / 3' }}>{Array.from({ length: r.cells }, (_, i) => <i key={i} style={{ ...(i === 0 ? r.first : {}), borderRadius: 3, background: on ? 'var(--accent)' : 'var(--faint)', opacity: on ? 0.8 : 0.45 }} />)}</div>
                           <small style={{ fontSize: 11.5, fontWeight: 600 }}>{RICH_GRIDS[g].label}</small></button>); })}</div></div>
-                    <ImgHint kind={rs.grid.aspectRatio === '2500 / 843' ? 'wide' : 'square'} />
+                    <div className="field"><span>ความสูงของป้าย <small className="faint">({h}% ของความกว้าง{b.ratio === undefined ? ' · ค่าเริ่มต้น' : ''})</small></span>
+                      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>{([[25, 'เตี้ย'], [richDefaultRatio(b.grid), 'แบบ LINE'], [50, 'กลาง'], [75, 'สูง'], [100, 'จัตุรัส']] as [number, string][]).sort((x, y) => x[0] - y[0]).map(([v, l]) => (
+                        <button key={l} type="button" className={`btn sm${h === v ? ' primary' : ''}`} onClick={() => patch(b.id, { ratio: v === richDefaultRatio(b.grid) ? undefined : v })}>{l}</button>))}</div>
+                      <input type="range" min={RICH_RATIO_MIN} max={RICH_RATIO_MAX} step={1} value={h} aria-label="ความสูงของป้าย" onChange={(e) => patch(b.id, { ratio: Number(e.target.value) })} style={{ width: '100%', accentColor: 'var(--accent)' }} />
+                      <small className="faint" style={{ fontSize: 12 }}>ลากเพื่อปรับให้เตี้ยลงหรือสูงขึ้น · ดูผลได้ทันทีที่ตัวอย่างด้านซ้าย</small></div>
+                    <p className="muted lb-note" style={{ margin: 0 }}>ขนาดรูปแนะนำ: ทั้งป้าย {W} × {H} px · ช่องปกติ {cw} × {ch} px{gi.big ? ` · ช่องใหญ่ ${cw * (gi.big.col ?? 1)} × ${ch * (gi.big.row ?? 1)} px` : ''} (รูปถูกครอปให้เต็มช่องอัตโนมัติ)</p>
                     <small className="faint" style={{ fontSize: 12 }}>อัปรูปทีละช่องได้เลย ไม่ต้องทำรูปเดียวแล้วตัดแบ่ง · ช่องที่ไม่มีรูป = แสดงข้อความแทน</small>
                     {cells.map((x, i) => (
                       <div key={i} className="lb-item" style={{ display: 'grid', gap: 6 }}>

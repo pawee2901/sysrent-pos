@@ -288,7 +288,7 @@ export async function Blocks({ blocks: input, c = '', q = '', topbar = true }: {
     }
     if (b.type === 'text') return b.title || b.text ? <section className={`card hb hb-text${b.align === 'center' ? ' center' : ''}`}>{b.title && <h2>{b.title}</h2>}{b.text && <p>{b.text}</p>}</section> : null;
     if (b.type === 'richmenu') {
-      const rs = richStyle(b.grid);
+      const rs = richStyle(b.grid, b.ratio);
       const cells = Array.from({ length: rs.cells }, (_, i) => b.items?.[i] ?? {});
       if (!cells.some((x) => x.image || x.q)) return null;
       return (

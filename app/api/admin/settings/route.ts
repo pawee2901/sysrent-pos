@@ -40,7 +40,7 @@ const block = z.object({
     radius: z.number().int().min(0).max(48).optional(), pad: z.number().int().min(0).max(64).optional(),
     border: z.enum(['none', 'line', 'accent']).optional(), shadow: z.enum(['none', 'soft', 'strong']).optional(),
   }).optional(),
-  cols: z.number().int().min(1).max(4).optional(), flip: z.boolean().optional(), grid: z.enum(RICH_KEYS as [RichGrid, ...RichGrid[]]).optional(), cats: z.array(z.string().trim().min(1).max(30)).max(40).optional(),
+  cols: z.number().int().min(1).max(4).optional(), flip: z.boolean().optional(), grid: z.enum(RICH_KEYS as [RichGrid, ...RichGrid[]]).optional(), ratio: z.number().int().min(15).max(150).optional(), cats: z.array(z.string().trim().min(1).max(30)).max(40).optional(),
   period: z.enum(['week', 'month', 'all']).optional(), hideAmount: z.boolean().optional(),
   code: z.string().trim().max(40).optional(), until: z.string().regex(/^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2})?$/, 'วันเวลาไม่ถูกต้อง').optional(),
 });
