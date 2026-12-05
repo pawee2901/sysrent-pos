@@ -44,13 +44,14 @@ export const ownedThemes = (plan: string | null | undefined, owned: string[] | n
   can(plan, 'premium_themes') ? THEMES.filter((t) => t.premium).map((t) => t.key) : owned ?? [];
 
 /* ---------- รูปแบบการ์ดสินค้า (โครงต่างกันจริง ไม่ใช่แค่สี) → .store[data-pc] ใน app/themes.css ---------- */
-export type CardLayout = 'classic' | 'shop' | 'row' | 'poster' | 'tile';
+export type CardLayout = 'classic' | 'shop' | 'row' | 'poster' | 'tile' | 'big';
 export const CARD_LAYOUTS: { key: CardLayout; name: string; desc: string }[] = [
   { key: 'classic', name: 'มาตรฐาน', desc: 'รูปบน ชื่อ-ราคาล่าง' },
   { key: 'shop', name: 'มีปุ่มซื้อ', desc: 'แบบร้านออนไลน์ มีปุ่ม "ซื้อเลย" ใต้การ์ด' },
   { key: 'row', name: 'รายการแนวนอน', desc: 'รูปเล็กซ้าย ราคาขวา อ่านง่าย ดูได้ทีละหลายชิ้น' },
   { key: 'poster', name: 'โปสเตอร์', desc: 'รูปเต็มการ์ด ชื่อ-ราคาทับบนรูป แบบแอปดูหนัง' },
   { key: 'tile', name: 'ไอคอนกลาง', desc: 'รูปกลมกลางการ์ด ราคาเป็นปุ่มแคปซูล น่ารัก' },
+  { key: 'big', name: 'การ์ดใหญ่ 2 ปุ่ม', desc: 'รูปใหญ่เต็มการ์ด ป้ายส่วนลด · หมวดบนรูป · เหลือกี่ชิ้น · ช่วงราคา · ปุ่ม "ซื้อทันที" + "เพิ่ม" ลงตะกร้า' },
 ];
 /** การ์ดตั้งต้นของแต่ละธีม (ร้านเลือกทับเองได้ที่ "สี · หัว/ท้ายเว็บ") */
 export const THEME_CARD: Record<string, CardLayout> = {

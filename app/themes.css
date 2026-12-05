@@ -1094,3 +1094,39 @@
 .store.store[data-tag="ribbon"] .pcard-img .tag { top: auto; bottom: 0; left: 0; right: 0; transform: none; justify-content: center; text-align: center; border-radius: 0; box-shadow: none; padding: 3px 4px; background: color-mix(in srgb, var(--accent) 88%, transparent); }
 .store.store[data-tag="ribbon"] .pcard-img .tag.warn { background: color-mix(in srgb, var(--warn) 90%, transparent); color: #fff; }
 .store.store[data-tag="none"] .pcard-img .tag { display: none; }
+
+/* --- big: การ์ดใหญ่ 2 ปุ่ม (รูปเต็มกว้าง · ป้ายส่วนลด · หมวดบนรูป · เหลือกี่ชิ้น · ช่วงราคา · ซื้อทันที + เพิ่ม) --- */
+.pcard-off, .pcard-cat, .pcard-info, .pcard-range, .pcard-btns { display: none; }
+.store.store[data-pc="big"] .grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 18px; }
+.store.store[data-pc="big"] .hb-scroll { grid-auto-columns: minmax(240px, 280px); }
+.store.store[data-pc="big"] .pcard { padding: 14px; gap: 0; text-align: left; align-items: stretch; border-top: 3px solid var(--accent); }
+.store.store[data-pc="big"] .pcard::before, .store.store[data-pc="big"] .pcard::after { content: none; }
+.store.store[data-pc="big"] .pcard-img { width: 100%; aspect-ratio: 1; border-radius: 14px; overflow: hidden; clip-path: none; border: 0; background: var(--surface-2, #f4f4f5); }
+.store.store[data-pc="big"] .pcard-img::before { content: none !important; }
+.store.store[data-pc="big"] .pcard-img .applogo.xl { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; box-shadow: none; transform: none; font-size: 72px; }
+.store.store[data-pc="big"] .pcard:hover .pcard-img :is(img, .applogo) { transform: scale(1.04); transition: transform .3s; }
+.store.store[data-pc="big"] .pcard-off { display: block; position: absolute; z-index: 2; top: 10px; left: 10px; padding: 4px 10px; border-radius: 99px; background: var(--bad, #e11d48); color: #fff; font-size: 12.5px; font-weight: 800; letter-spacing: .02em; box-shadow: 0 4px 10px -4px rgba(0, 0, 0, .35); }
+.store.store[data-pc="big"] .pcard-img:has(.pcard-off) .tag { top: 42px; }
+.store.store[data-pc="big"] .pcard-cat { display: block; position: absolute; z-index: 2; left: 10px; bottom: 10px; max-width: calc(100% - 20px); padding: 4px 10px; border-radius: 8px; background: rgba(30, 30, 35, .72); color: #fff; font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; backdrop-filter: blur(4px); }
+.store.store[data-pc="big"] .pcard-body { padding: 12px 2px 0; gap: 8px; flex: 1; display: flex; flex-direction: column; align-items: stretch; }
+.store.store[data-pc="big"] .pcard-name { font-size: 17px; font-weight: 700; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.store.store[data-pc="big"] :is(.pcard-price, .pcard-meta, .pcard-cta) { display: none; }
+.store.store[data-pc="big"] .pcard-info { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); }
+.store.store[data-pc="big"] .pcard-stock { padding: 3px 10px; border-radius: 99px; background: var(--ok-soft, #dcfce7); color: var(--ok, #15803d); font-weight: 700; }
+.store.store[data-pc="big"] .pcard-stock.no { background: var(--surface-2, #eee); color: var(--muted); }
+.store.store[data-pc="big"] .pcard-range { display: grid; gap: 2px; margin-top: auto; padding-top: 6px; min-height: 44px; align-content: end; }
+.store.store[data-pc="big"] .pcard-range b { font-size: 18px; font-weight: 800; color: var(--bad, #dc2626); line-height: 1.2; }
+.store.store[data-pc="big"] .pcard-range s { font-size: 12px; color: var(--muted); }
+.store.store[data-pc="big"] .pcard-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px; }
+.store.store[data-pc="big"] :is(.pcard-buy, .pcard-add) { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 42px; border: 0; border-radius: 10px; background: var(--accent); color: var(--accent-ink, #fff); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; transition: filter .15s, transform .15s; }
+.store.store[data-pc="big"] :is(.pcard-buy, .pcard-add):hover { filter: brightness(1.08); transform: translateY(-1px); }
+.store.store[data-pc="big"] .pcard-add:disabled, .store.store[data-pc="big"] .pcard.out .pcard-buy { background: var(--surface-2, #eee); color: var(--muted); cursor: default; transform: none; filter: none; }
+@media (max-width: 760px) {
+  .store.store[data-pc="big"] .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .store.store[data-pc="big"] .pcard { padding: 8px; }
+  .store.store[data-pc="big"] .pcard-name { font-size: 14.5px; }
+  .store.store[data-pc="big"] .pcard-range b { font-size: 15px; }
+  .store.store[data-pc="big"] .pcard-btns { gap: 6px; }
+  .store.store[data-pc="big"] :is(.pcard-buy, .pcard-add) { height: 36px; font-size: 13px; border-radius: 8px; }
+  .store.store[data-pc="big"] :is(.pcard-off, .pcard-cat) { font-size: 11px; padding: 3px 7px; }
+}

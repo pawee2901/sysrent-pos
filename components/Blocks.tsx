@@ -17,6 +17,9 @@ import { CONTACT_KINDS, contactHref } from '@/lib/contacts';
 import { can } from '@/lib/plan';
 import { RequestForm } from '@/components/RequestForm';
 import { BrandIcon } from '@/components/BrandIcon';
+import { CardAdd } from '@/components/CardAdd';
+
+const short = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(/\.0$/, '')}K` : String(n));
 
 const mask = (u: string) => (u.length <= 2 ? u[0] + '*' : `${u[0]}***${u[u.length - 1]}`);
 const ago = (iso: string) => {
@@ -26,15 +29,24 @@ const ago = (iso: string) => {
 
 function Card({ p }: { p: Product }) {
   const compare = Math.max(0, ...p.options.map((o) => o.compareAt ?? 0));
+  // การ์ดใหญ่ 2 ปุ่ม: ช่วงราคา · ส่วนลด · แพ็กเกจที่ใส่ตะกร้าได้
+  const live = p.options.filter((o) => o.active), prices = live.map((o) => o.price), hi = prices.length ? Math.max(...prices) : null;
+  const cmp = live.map((o) => (o.compareAt && o.compareAt > o.price ? o.compareAt : null)).filter((x): x is number => x !== null);
+  const off = Math.max(0, ...live.map((o) => (o.compareAt && o.compareAt > o.price ? Math.round((1 - o.price / o.compareAt) * 100) : 0)));
+  const canAdd = live.filter((o) => o.stock === null || o.stock > 0).map((o) => ({ id: o.id, name: o.name, price: o.price, max: p.fulfillment === 'stock' ? Math.min(20, o.stock ?? 0) : 1 }));
   return (
     <Link href={to(`/p/${p.id}`)} className={`card pcard${p.inStock || p.preorder ? '' : ' out'}`} data-tier={p.tier || undefined}>
-      <div className="pcard-img"><AppLogo image={p.image} template={p.template} name={p.name} size="xl" />{(!p.inStock && p.preorder) || (p.fulfillment === 'manual' && !p.badge) ? <span className="pill warn tag">พรีออเดอร์</span> : p.badge && <span className="pill accent plain tag">{p.badge}</span>}</div>
+      <div className="pcard-img"><AppLogo image={p.image} template={p.template} name={p.name} size="xl" />{(!p.inStock && p.preorder) || (p.fulfillment === 'manual' && !p.badge) ? <span className="pill warn tag">พรีออเดอร์</span> : p.badge && <span className="pill accent plain tag">{p.badge}</span>}{off > 0 && <span className="pcard-off">PROMO {off}%</span>}{p.category && <span className="pcard-cat">{p.category}</span>}</div>
       <div className="pcard-body">
         <span className="pcard-name">{p.name}</span>
         <span className="pcard-price">{p.from !== null && <>{p.options.length > 1 && <small>เริ่ม </small>}{baht(p.from)}</>}{compare > (p.from ?? 0) && <s className="faint" style={{ fontSize: 13, marginLeft: 6, fontWeight: 400 }}>{baht(compare)}</s>}</span>
         <span className="pcard-meta"><span>{p.rating ? <span className="pcard-rate">★ {p.rating.avg.toFixed(1)} <small>({p.rating.count})</small></span> : p.left === null ? (p.fulfillment === 'manual' ? 'พรีออเดอร์' : 'พร้อมส่ง') : p.left ? `เหลือ ${p.left}` : p.preorder ? 'เปิดจอง' : 'หมด'}</span><span>ขายแล้ว {p.sold.toLocaleString('th-TH')}</span></span>
         {/* ปุ่มซื้อ: โชว์เฉพาะการ์ดบางแบบ (.store[data-pc]) */}
         <span className="pcard-cta" aria-hidden>{p.inStock ? 'ซื้อเลย' : p.preorder ? 'จองเลย' : 'หมด'}</span>
+        {/* การ์ดใหญ่ 2 ปุ่ม (.store[data-pc="big"]) */}
+        <span className="pcard-info"><span className={`pcard-stock${p.inStock ? '' : ' no'}`}>{p.fulfillment === 'manual' ? 'พรีออเดอร์' : p.left === null ? 'พร้อมส่ง' : p.left ? `เหลือ ${p.left} ชิ้น` : p.preorder ? 'เปิดจอง' : 'หมด'}</span><small>· ขายแล้ว {short(p.sold)} ชิ้น</small></span>
+        <span className="pcard-range">{p.from !== null && <b>{baht(p.from)}{hi !== null && hi > p.from ? ` – ${baht(hi)}` : ''}</b>}{cmp.length > 0 && <s>{baht(Math.min(...cmp))}{Math.max(...cmp) > Math.min(...cmp) ? ` – ${baht(Math.max(...cmp))}` : ''}</s>}</span>
+        <span className="pcard-btns"><span className="pcard-buy">{p.inStock ? 'ซื้อทันที' : p.preorder ? 'จองเลย' : 'หมด'}</span><CardAdd href={to(`/p/${p.id}`)} product={{ id: p.id, name: p.name, image: p.image, template: p.template, ask: p.askInfo }} options={p.inStock ? canAdd : []} /></span>
       </div>
     </Link>
   );
