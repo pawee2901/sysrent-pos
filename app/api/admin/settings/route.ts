@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
+import { isQrPayload, readThaiQr } from '@/lib/thaiqr';
 import { db } from '@/lib/db';
 import { body, fail, requireAdmin } from '@/lib/api';
 import { adminKind, hashPassword } from '@/lib/auth';
@@ -59,7 +60,10 @@ const schema = z.discriminatedUnion('action', [
     action: z.literal('shop'),
     name: z.string().trim().min(1, 'ใส่ชื่อร้าน').max(40), tagline: z.string().trim().max(60), logo_url: https(500),
     accent: z.string().trim().toLowerCase().refine(isAccent, 'สีร้านไม่ถูกต้อง'), line_url: https(200), announcement: z.string().trim().max(120),
-    promptpay_id: z.string().regex(/^(\d{10}|\d{13}|\d{15})?$/, 'พร้อมเพย์ต้องเป็นเบอร์ 10 หลัก, เลข 13 หลัก หรือ e-Wallet 15 หลัก'),
+    promptpay_id: z.string().trim().max(512).superRefine((v, ctx) => {
+      if (isQrPayload(v)) { const r = readThaiQr(v); if ('error' in r) ctx.addIssue({ code: 'custom', message: r.error }); return; }
+      if (!/^(\d{10}|\d{13}|\d{15})?$/.test(v)) ctx.addIssue({ code: 'custom', message: 'พร้อมเพย์ต้องเป็นเบอร์ 10 หลัก, เลข 13 หลัก หรือ e-Wallet 15 หลัก' });
+    }),
     receiver_name: z.string().trim().max(200),
   }),
   z.object({

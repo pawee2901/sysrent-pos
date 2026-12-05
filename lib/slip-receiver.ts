@@ -1,4 +1,5 @@
 import 'server-only';
+import { payIdOf } from '@/lib/thaiqr';
 
 /**
  * ตรวจว่าสลิปโอนเข้าบัญชีของร้านนี้จริง (SlipOK ตั้ง log=false จึงไม่ได้เช็คผู้รับให้)
@@ -8,7 +9,7 @@ const TITLES = /^(นาย|นางสาว|นาง|น\.\s*ส\.?|บร�
 const norm = (s: string) => s.trim().replace(TITLES, '').replace(/[\s.\-_]/g, '').toLowerCase();
 
 function promptPayIds(id: string): string[] {
-  const d = id.replace(/\D/g, '');
+  const d = payIdOf(id); // โหมด QR = เลขที่อยู่ใน QR
   if (d.length < 4) return [];
   return d.length === 10 && d.startsWith('0') ? [d, '66' + d.slice(1)] : [d];
 }

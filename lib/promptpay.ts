@@ -1,4 +1,5 @@
 import 'server-only';
+import { isQrPayload, payloadWithAmount, crc16 } from '@/lib/thaiqr';
 
 /**
  * สร้างข้อความ QR พร้อมเพย์ (มาตรฐาน EMVCo / Thai QR Payment) พร้อมจำนวนเงิน
@@ -6,6 +7,7 @@ import 'server-only';
  * สแกนจ่ายได้จากแอปธนาคารทุกธนาคาร ไม่ต้องให้ลูกค้าเลือกธนาคาร
  */
 export function promptPayPayload(id: string, amount: number): string {
+  if (isQrPayload(id)) return payloadWithAmount(id, amount); // ร้านอัป QR ไว้ = ใช้ QR นั้น + ใส่ยอด
   const target = id.replace(/\D/g, '');
   let acc: string;
   if (target.length === 10) acc = f('01', ('0066' + target.slice(1)).padStart(13, '0')); // เบอร์มือถือ
@@ -26,16 +28,6 @@ export function promptPayPayload(id: string, amount: number): string {
 
 function f(tag: string, value: string) {
   return tag + String(value.length).padStart(2, '0') + value;
-}
-
-/** CRC-16/CCITT-FALSE ตามที่ EMVCo กำหนด */
-function crc16(s: string) {
-  let crc = 0xffff;
-  for (let i = 0; i < s.length; i++) {
-    crc ^= s.charCodeAt(i) << 8;
-    for (let b = 0; b < 8; b++) crc = crc & 0x8000 ? ((crc << 1) ^ 0x1021) & 0xffff : (crc << 1) & 0xffff;
-  }
-  return crc.toString(16).toUpperCase().padStart(4, '0');
 }
 
 /** รูป QR (PNG) สำหรับส่งเข้าแชท LINE (ต่อเมล) */
