@@ -75,8 +75,8 @@ export function ImportText({ categories, onClose }: { categories: string[]; onCl
 
   return (
     <>
-      <div className="drawer-bg" onClick={() => !busy && onClose()} />
-      <aside className="drawer" style={{ width: 'min(760px, 100vw)' }} aria-label="เพิ่มสินค้าจากข้อความ">
+      <div className="drawer-bg open" onClick={() => !busy && onClose()} />
+      <aside className="drawer open" style={{ width: 'min(760px, 100vw)' }} aria-label="เพิ่มสินค้าจากข้อความ">
         <div className="drawer-head"><b style={{ flex: 1, fontSize: 17 }}>📋 เพิ่มสินค้าจากข้อความ</b><button type="button" className="icon-btn" disabled={busy} onClick={onClose} aria-label="ปิด">✕</button></div>
         <div className="drawer-body" style={{ display: 'grid', gap: 14, alignContent: 'start' }}>
           {!items ? <>
