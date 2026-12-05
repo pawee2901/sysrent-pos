@@ -56,6 +56,7 @@ const design = z.object({
 });
 const schema = z.discriminatedUnion('action', [
   design,
+  z.object({ action: z.literal('logo_size'), logoH: z.number().int().min(32).max(160).nullable() }),
   z.object({
     action: z.literal('shop'),
     name: z.string().trim().min(1, 'ใส่ชื่อร้าน').max(40), tagline: z.string().trim().max(60), logo_url: https(500),
@@ -268,6 +269,15 @@ async function handlePOST(req: Request) {
   if (b.data.action === 'page_delete') {
     const { error } = await d.from('shop_pages').delete().eq('id', b.data.id).eq('shop_id', a.shop.id);
     return error ? fail('ลบไม่สำเร็จ', 500) : NextResponse.json({ ok: true });
+  }
+  if (b.data.action === 'logo_size') {
+    // ปรับแค่ขนาดโลโก้ (แท็บข้อมูลร้าน) · ค่าอื่นของหัว/ท้ายเว็บคงเดิม
+    const { data: cur, error: e1 } = await d.from('shops').select('site_frame').eq('id', a.shop.id).maybeSingle();
+    if (e1) return fail(/site_frame/.test(e1.message) ? 'ยังไม่ได้รัน SQL 0056_shop_design.sql' : 'บันทึกไม่สำเร็จ', 500);
+    const frame = { ...((cur?.site_frame as Record<string, unknown> | null) ?? {}) };
+    if (b.data.logoH === null || b.data.logoH === 56) delete frame.logoH; else frame.logoH = b.data.logoH;
+    const { error } = await d.from('shops').update({ site_frame: frame }).eq('id', a.shop.id);
+    return error ? fail('บันทึกไม่สำเร็จ', 500) : NextResponse.json({ ok: true });
   }
   if (b.data.action === 'design') {
     const clean = Object.fromEntries(Object.entries(b.data.palette).filter(([, v]) => v));

@@ -1,6 +1,7 @@
 'use client';
 import { LineIcon } from '@/components/LineIcon';
 import { PayTarget } from './PayTarget';
+import { LogoSize } from './LogoSize';
 import { isQrPayload, payTargetError } from '@/lib/thaiqr';
 import { ask } from '@/components/dialog';
 import { ImgHint } from '@/components/ImgHint';
@@ -200,6 +201,7 @@ export function SettingsClient({ flow, shape: shapeInit, initial, look: lookInit
                 <input ref={file} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => { upload(e.target.files?.[0]); e.target.value = ''; }} />
                 <ImgHint kind="shopLogo" />
               </div></div>
+              {f.logo_url && <LogoSize key={f.logo_url} logo={f.logo_url} init={layout.design?.frame?.logoH} />}
               <label className="field"><span>ประกาศแถบบน (ไม่บังคับ)</span><input className="input" value={f.announcement} maxLength={120} placeholder="เช่น Netflix ลด 20%" onChange={(e) => setF({ ...f, announcement: e.target.value })} /></label>
               <p className="muted" style={{ margin: 0, fontSize: 13 }}>เวลาแชร์ลิงก์ร้านใน LINE / Facebook จะแสดงรูปหน้าแรก (ไม่มีรูป = ใช้โลโก้)</p>
             </div></section>}
