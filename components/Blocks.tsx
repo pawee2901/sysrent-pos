@@ -112,10 +112,10 @@ export async function Blocks({ blocks: input, c = '', q = '', topbar = true }: {
   for (const r of (buyerRows ?? []) as { customer_id: string }[]) perBuyer.set(r.customer_id, (perBuyer.get(r.customer_id) ?? 0) + 1);
   const repeaters = [...perBuyer.values()].filter((n) => n > 1).length;
   const n = (v: number | null | undefined) => (v ? v.toLocaleString('th-TH') : null);
-  /** ค่าจริงของตัวเลข · ยังไม่มีข้อมูล = null (ไม่แสดงช่องนั้น) */
-  const numVal = (s: NumSrc): string | null => (
-    s === 'members' ? n(members) : s === 'orders' ? n(paidCount) : s === 'sold' ? n(sold) : s === 'ready' ? n(ready) : s === 'reviews' ? n(revCount)
-      : s === 'rating' ? (revCount ? revAvg.toFixed(1) : null) : perBuyer.size ? `${Math.round((repeaters / perBuyer.size) * 100)}%` : null);
+  /** ค่าจริงของตัวเลข · ยังไม่มีข้อมูล = 0 / – (แสดงครบทุกช่องตามที่ร้านตั้งไว้) */
+  const numVal = (s: NumSrc): string => (
+    s === 'members' ? n(members) ?? '0' : s === 'orders' ? n(paidCount) ?? '0' : s === 'sold' ? n(sold) ?? '0' : s === 'ready' ? n(ready) ?? '0' : s === 'reviews' ? n(revCount) ?? '0'
+      : s === 'rating' ? (revCount ? revAvg.toFixed(1) : '–') : perBuyer.size ? `${Math.round((repeaters / perBuyer.size) * 100)}%` : '–');
   type R = { paid_at: string; customer_id: string | null; shop_customers: { username: string } | null; shop_order_items: { name: string }[] };
   const recentRows = (recent ?? []) as unknown as R[];
   // รูปโปรไฟล์ลูกค้า (เฉพาะเมื่อมีการ์ดกิจกรรม · ยังไม่รัน 0043 = error = ใช้ตัวอักษรแรก)
@@ -334,7 +334,7 @@ export async function Blocks({ blocks: input, c = '', q = '', topbar = true }: {
         {b.label && b.link && go(b.link, 'btn lg', b.label)}
       </section>);
     if (b.type === 'features' || b.type === 'numbers' || b.type === 'badges') {
-      const list = (b.items ?? []).map((x) => { const s = b.type === 'numbers' ? numSrc(x) : null; return s ? { ...x, q: numVal(s) ?? '' } : x; }).filter((x) => x.q);
+      const list = (b.items ?? []).map((x) => { const s = b.type === 'numbers' ? numSrc(x) : null; return s ? { ...x, q: numVal(s) } : x; }).filter((x) => x.q);
       if (!list.length) return null;
       const cls = b.type === 'features' ? 'hb-feats' : b.type === 'numbers' ? 'hb-nums' : 'hb-badges';
       return <section className="hb">{b.title && <div className="sec-head"><h2>{b.title}</h2></div>}<div className={cls} style={{ ['--cols' as string]: b.cols ?? Math.min(4, list.length) } as React.CSSProperties}>{list.map((x, i) => (
