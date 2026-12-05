@@ -41,6 +41,7 @@ const block = z.object({
     border: z.enum(['none', 'line', 'accent']).optional(), shadow: z.enum(['none', 'soft', 'strong']).optional(),
   }).optional(),
   cols: z.number().int().min(1).max(4).optional(), flip: z.boolean().optional(), grid: z.enum(RICH_KEYS as [RichGrid, ...RichGrid[]]).optional(), cats: z.array(z.string().trim().min(1).max(30)).max(40).optional(),
+  period: z.enum(['week', 'month', 'all']).optional(), hideAmount: z.boolean().optional(),
   code: z.string().trim().max(40).optional(), until: z.string().regex(/^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2})?$/, 'วันเวลาไม่ถูกต้อง').optional(),
 });
 const pageTitle = z.string().trim().min(1, 'ใส่ชื่อหน้า').max(60);
@@ -50,7 +51,7 @@ const hexOpt = z.string().trim().refine((c) => !c || HEX6.test(c), 'สีไม
 const design = z.object({
   action: z.literal('design'),
   palette: z.object({ accent: hexOpt, accent2: hexOpt, bg: hexOpt, surface: hexOpt, text: hexOpt, head: hexOpt }),
-  frame: z.object({ logo: z.enum(['left', 'center']).optional(), search: z.boolean().optional(), footer: z.string().trim().max(300).optional(), footerLinks: z.boolean().optional(), tabbar: z.boolean().optional(), catnav: z.boolean().optional() }),
+  frame: z.object({ logo: z.enum(['left', 'center']).optional(), search: z.boolean().optional(), footer: z.string().trim().max(300).optional(), footerLinks: z.boolean().optional(), tabbar: z.boolean().optional(), catnav: z.boolean().optional(), modeToggle: z.boolean().optional() }),
 });
 const schema = z.discriminatedUnion('action', [
   design,

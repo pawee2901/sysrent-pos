@@ -181,3 +181,12 @@ export function notifyReport(shop: Pick<Shop, 'id' | 'name' | 'slug'>, username:
     ...(image ? { image: { url: image } } : {}),
   }] }));
 }
+
+/** ลูกค้าส่งฟอร์มขอสินค้า (คำขอพิเศษ) → หลังบ้าน → คำขอพิเศษ */
+export function notifyRequest(shop: Pick<Shop, 'id' | 'name' | 'slug'>, item: string, detail: string, contact: string, who: string) {
+  fire(shop, 'report', async () => ({ content: 'มีคำขอพิเศษใหม่', embeds: [{
+    title: `📨 คำขอพิเศษ · ${item}`, color: COLOR.report, url: adminUrl(shop, to('/admin/requests')),
+    description: detail.slice(0, 1000) || undefined,
+    fields: [{ name: 'ติดต่อกลับ', value: contact.slice(0, 120), inline: true }, { name: 'ลูกค้า', value: who || 'ไม่ได้ล็อกอิน', inline: true }],
+  }] }));
+}

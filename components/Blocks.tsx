@@ -14,6 +14,8 @@ import { CouponBox, Countdown, FlashTimer, Slider } from '@/components/HomeBits'
 import { shopContacts } from '@/lib/contacts-server';
 import { latestReviews } from '@/lib/reviews';
 import { CONTACT_KINDS, contactHref } from '@/lib/contacts';
+import { can } from '@/lib/plan';
+import { RequestForm } from '@/components/RequestForm';
 
 const mask = (u: string) => (u.length <= 2 ? u[0] + '*' : `${u[0]}***${u[u.length - 1]}`);
 const ago = (iso: string) => {
@@ -55,6 +57,30 @@ export async function Blocks({ blocks: input, c = '', q = '', topbar = true }: {
   const contacts = layout.some((b) => b.type === 'contact') ? await shopContacts(shop) : [];
   // กล่องรีวิวจริง: โหลดตามเงื่อนไขของแต่ละกล่อง
   const realRev = new Map(await Promise.all(layout.filter((b) => b.type === 'realreviews').map(async (b) => [b.id, await latestReviews(shop.id, Math.min(24, b.limit ?? 6), b.minStars ?? 1, b.ids?.[0])] as const)));
+  // อันดับคนเติมเงิน (แพ็กที่มีระบบนี้): รวมยอดเติมที่จ่ายแล้วต่อคน ตามช่วงของแต่ละกล่อง
+  const rankBlocks = can(shop.plan, 'leaderboard') ? layout.filter((b) => b.type === 'toprank') : [];
+  const ranks = new Map<string, { name: string; total: number; times: number }[]>();
+  if (rankBlocks.length) {
+    const sinceOf = (p: Block['period']) => {
+      if (p === 'all') return null;
+      const now = new Date(Date.now() + 7 * 3_600_000);
+      const start = p === 'week' ? new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - ((now.getUTCDay() + 6) % 7))) : new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+      return new Date(start.getTime() - 7 * 3_600_000).toISOString();
+    };
+    const periods = [...new Set(rankBlocks.map((b) => b.period ?? 'month'))];
+    await Promise.all(periods.map(async (p) => {
+      let q = d.from('shop_topups').select('customer_id, amount, shop_customers(username)').eq('shop_id', shop.id).eq('status', 'paid');
+      const since = sinceOf(p);
+      if (since) q = q.gte('paid_at', since);
+      const { data: tops } = await q.order('paid_at', { ascending: false }).limit(20000);
+      const sum = new Map<string, { name: string; total: number; times: number }>();
+      for (const t of (tops ?? []) as unknown as { customer_id: string; amount: number; shop_customers: { username: string } | null }[]) {
+        const x = sum.get(t.customer_id) ?? { name: t.shop_customers?.username ?? '', total: 0, times: 0 };
+        x.total += Number(t.amount); x.times++; sum.set(t.customer_id, x);
+      }
+      ranks.set(p, [...sum.values()].sort((a, z) => z.total - a.total));
+    }));
+  }
   const promos = (Array.isArray(pc?.promo_cards) ? pc.promo_cards as { image?: string; link?: string }[] : []).filter((x) => x.image);
   // ตัวแทน (ร้าน Pro): เห็นราคาตัวแทน · ราคาปกติขีดฆ่า
   const agent = await getAgent(shop, me?.id);
@@ -235,6 +261,30 @@ export async function Blocks({ blocks: input, c = '', q = '', topbar = true }: {
                 <b>{p.name}</b>{p.from !== null && <small>{baht(p.from)}</small>}</span>
             </Link>))}</div>
         </section>);
+    }
+    if (b.type === 'toprank') {
+      const list = (ranks.get(b.period ?? 'month') ?? []).slice(0, Math.min(10, Math.max(3, b.limit ?? 5)));
+      if (!list.length) return null;
+      const medal = ['🥇', '🥈', '🥉'];
+      const span = b.period === 'week' ? 'สัปดาห์นี้' : b.period === 'all' ? 'ตั้งแต่เปิดร้าน' : 'เดือนนี้';
+      return (
+        <section className="hb hb-rank">
+          <div className="sec-head"><h2>{b.title || 'อันดับคนเติมเงิน'}</h2><span className="hb-rank-span">{span}</span></div>
+          <div className={`hb-rank-podium n${Math.min(3, list.length)}`}>{list.slice(0, 3).map((x, i) => (
+            <div key={i} className={`card hb-rank-top r${i + 1}`}>
+              <span className="hb-rank-medal" aria-label={`อันดับ ${i + 1}`}>{medal[i]}</span>
+              <span className="hb-rank-av">{(x.name || '?').slice(0, 1).toUpperCase()}</span>
+              <b>{mask(x.name || 'ลูกค้า')}</b>
+              {!b.hideAmount && <span className="hb-rank-amt">{baht(x.total)}</span>}
+              <small className="muted">เติม {x.times} ครั้ง</small>
+            </div>))}</div>
+          {list.length > 3 && <ol className="card hb-rank-list" start={4}>{list.slice(3).map((x, i) => (
+            <li key={i}><span className="hb-rank-n">{i + 4}</span><b>{mask(x.name || 'ลูกค้า')}</b>{!b.hideAmount && <span className="hb-rank-amt">{baht(x.total)}</span>}</li>))}</ol>}
+        </section>);
+    }
+    if (b.type === 'request') {
+      if (!can(shop.plan, 'requests')) return null;
+      return <RequestForm title={b.title} text={b.text} label={b.label} loggedIn={!!me} />;
     }
     if (b.type === 'text') return b.title || b.text ? <section className={`card hb hb-text${b.align === 'center' ? ' center' : ''}`}>{b.title && <h2>{b.title}</h2>}{b.text && <p>{b.text}</p>}</section> : null;
     if (b.type === 'richmenu') {

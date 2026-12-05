@@ -1180,3 +1180,53 @@ a.pf-stat:hover { border-color: var(--accent); }
 .store[data-head][data-style] .top .search input { background: var(--surface); color: var(--text); border-color: var(--line); }
 .store[data-head][data-style] .top .page-nav a, .store[data-head][data-style] .top .cat-nav a { color: color-mix(in srgb, var(--head-ink) 78%, transparent); background: color-mix(in srgb, var(--head-ink) 7%, transparent); border-color: transparent; }
 .store[data-head][data-style] .top .page-nav a:hover, .store[data-head][data-style] .top .cat-nav a:hover { color: var(--head-ink); background: color-mix(in srgb, var(--head-ink) 15%, transparent); }
+
+/* ---------- อันดับคนเติมเงิน (ใช้สีของธีม) ---------- */
+.hb-rank .hb-rank-span { font-size: 13px; color: var(--muted); padding: 3px 10px; border-radius: 99px; background: var(--surface-2); border: 1px solid var(--line); }
+.hb-rank-podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: end; }
+.hb-rank-top { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 18px 10px 14px; text-align: center; position: relative; }
+.hb-rank-top.r1 { order: 2; padding-top: 26px; border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); box-shadow: 0 14px 30px -18px var(--accent); }
+.hb-rank-top.r2 { order: 1; }
+.hb-rank-top.r3 { order: 3; }
+.hb-rank-medal { font-size: 26px; line-height: 1; }
+.hb-rank-top.r1 .hb-rank-medal { font-size: 34px; }
+.hb-rank-av { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: #fff; background: var(--grad, var(--accent)); }
+.hb-rank-top.r1 .hb-rank-av { width: 56px; height: 56px; font-size: 20px; }
+.hb-rank-top b { font-size: 15px; word-break: break-all; }
+.hb-rank-amt { font-weight: 800; color: var(--accent); }
+.hb-rank-top small { font-size: 12px; }
+.hb-rank-list { list-style: none; margin: 12px 0 0; padding: 6px 14px; }
+.hb-rank-list li { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.hb-rank-list li:last-child { border-bottom: 0; }
+.hb-rank-n { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; background: var(--surface-2); color: var(--muted); }
+.hb-rank-list b { flex: 1; font-weight: 600; }
+@media (max-width: 560px) { .hb-rank-podium { gap: 6px; } .hb-rank-top { padding: 14px 4px 10px; } .hb-rank-top b { font-size: 13px; } }
+
+/* ---------- ฟอร์มขอสินค้า ---------- */
+.hb-req { padding: 22px; display: grid; gap: 14px; }
+.hb-req-head { display: flex; gap: 14px; align-items: flex-start; }
+.hb-req-head h2 { margin: 0; }
+.hb-req-head p { margin: 4px 0 0; }
+.hb-req-ic { flex: none; width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; font-size: 24px; background: var(--accent-soft, var(--surface-2)); }
+.hb-req-form { display: grid; gap: 10px; position: relative; }
+.hb-req-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+.hb-req-form .btn { justify-self: start; }
+.hb-req-ok { margin: 0; color: var(--ok, #16a34a); font-weight: 600; }
+.hb-req-err { margin: 0; color: var(--bad, #dc2626); font-weight: 600; }
+
+/* ---------- ลูกค้าสลับโหมดมืด / สว่าง (ร้านเปิดที่ ตั้งค่า → หัวเว็บ) — !important ชนะสีที่ร้านตั้งเอง (inline) ---------- */
+.mode-btn { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--line); background: var(--surface); color: var(--text); cursor: pointer; font-size: 17px; }
+.store.store[data-mode="dark"] {
+  --bg: #0d0f16 !important; --surface: #161924 !important; --surface-2: #1e2230 !important; --line: rgba(255, 255, 255, .1) !important;
+  --text: #eef0f7 !important; --muted: #a6abbd !important; --faint: #737a90 !important; --ink: #0d0f16 !important; --tint: #0d0f16 !important;
+  color-scheme: dark; background: var(--bg);
+}
+.store.store[data-mode="light"] {
+  --bg: #f6f7fb !important; --surface: #ffffff !important; --surface-2: #f2f3f8 !important; --line: #e6e8f0 !important;
+  --text: #10121c !important; --muted: #5d6276 !important; --faint: #959bb0 !important; --ink: #10121c !important; --tint: #f6f7fb !important;
+  color-scheme: light; background: var(--bg);
+}
+.store[data-mode] .shop-bg { opacity: .18; }
+.hb-rank-podium.n1 { grid-template-columns: minmax(0, 260px); justify-content: center; }
+.hb-rank-podium.n2 { grid-template-columns: repeat(2, minmax(0, 260px)); justify-content: center; }
+.hb-rank-podium.n1 .hb-rank-top, .hb-rank-podium.n2 .hb-rank-top { order: 0; }

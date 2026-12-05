@@ -26,8 +26,8 @@ export const SLIP_QUOTA = Object.fromEntries(PLANS.map((p) => [p, 0])) as Record
 /** ค่าตรวจสลิปต่อครั้ง (บาท) */
 export const SLIP_PRICE = 0.3;
 
-export type Feature = 'report' | 'agents' | 'appearance' | 'mail' | 'renewals' | 'line_shop' | 'otp' | 'accounting' | 'staff' | 'export' | 'premium_themes' | 'loyalty' | 'supplier';
-const F175: Feature[] = ['report', 'appearance', 'export', 'loyalty', 'otp', 'mail', 'renewals', 'premium_themes'];
+export type Feature = 'report' | 'agents' | 'appearance' | 'mail' | 'renewals' | 'line_shop' | 'otp' | 'accounting' | 'staff' | 'export' | 'premium_themes' | 'loyalty' | 'supplier' | 'offline' | 'requests' | 'leaderboard';
+const F175: Feature[] = ['report', 'appearance', 'export', 'loyalty', 'otp', 'mail', 'renewals', 'premium_themes', 'offline', 'requests', 'leaderboard'];
 const F299: Feature[] = [...F175, 'staff'];
 const F399: Feature[] = [...F299, 'line_shop', 'accounting'];
 const ALL: Feature[] = [...F399, 'agents', 'supplier'];
@@ -36,22 +36,24 @@ export const FEATURE_LABEL: Record<Feature, string> = {
   report: 'ปุ่มแจ้งปัญหา', agents: 'ระบบตัวแทนราคาส่ง', appearance: 'ฟอนต์ · เอฟเฟกต์ · เพลง', mail: 'อีเมลแจ้งลูกค้า', renewals: 'ต่อเมลอัตโนมัติผ่าน LINE', line_shop: 'ขายสินค้าใน LINE',
   otp: 'ค้นหา OTP', accounting: 'บัญชี รายรับ ต้นทุน กำไร', staff: 'แอดมินพนักงาน', export: 'ส่งออก Excel', premium_themes: 'ธีมพิเศษทุกแบบ',
   loyalty: 'ชวนเพื่อน · แต้มสะสม', supplier: 'API ร้านส่ง (ซัพพลายเออร์)',
+  offline: 'ขายนอกเว็บ (ลูกค้า · ออเดอร์ออฟไลน์)', requests: 'ฟอร์มขอสินค้า (คำขอพิเศษ)', leaderboard: 'อันดับคนเติมเงิน',
 };
 
 /** จำนวนสูงสุดต่อแพ็ก (null = ไม่จำกัด · 0 = ยังไม่มีในแพ็กนี้) */
-export type Limit = 'products' | 'coupons' | 'otp_mailboxes' | 'mail_senders' | 'renewals' | 'staff';
+/** offline_orders / requests นับต่อเดือน (เวลาไทย) · ที่เหลือนับที่มีอยู่ */
+export type Limit = 'products' | 'coupons' | 'otp_mailboxes' | 'mail_senders' | 'renewals' | 'staff' | 'offline_orders' | 'requests';
 /** กล่องเมล OTP ที่ระบบค้นได้ต่อครั้ง (แพ็ก "ไม่จำกัด" ก็หยุดที่จำนวนนี้ กันค้นช้า / เซิร์ฟเวอร์หนัก) */
 export const OTP_MAILBOX_CAP = 100;
-const TOP: Record<Limit, number | null> = { products: null, coupons: null, otp_mailboxes: OTP_MAILBOX_CAP, mail_senders: null, renewals: null, staff: null };
+const TOP: Record<Limit, number | null> = { products: null, coupons: null, otp_mailboxes: OTP_MAILBOX_CAP, mail_senders: null, renewals: null, staff: null, offline_orders: null, requests: null };
 const LIMITS: Record<Plan, Record<Limit, number | null>> = {
-  p99: { products: 10, coupons: 3, otp_mailboxes: 0, mail_senders: 0, renewals: 0, staff: 0 },
-  p175: { products: null, coupons: null, otp_mailboxes: 20, mail_senders: 10, renewals: 10, staff: 0 },
-  p299: { products: null, coupons: null, otp_mailboxes: 50, mail_senders: 50, renewals: 50, staff: 2 },
-  p399: { products: null, coupons: null, otp_mailboxes: 75, mail_senders: 75, renewals: 75, staff: 5 },
+  p99: { products: 10, coupons: 3, otp_mailboxes: 0, mail_senders: 0, renewals: 0, staff: 0, offline_orders: 0, requests: 0 },
+  p175: { products: null, coupons: null, otp_mailboxes: 20, mail_senders: 10, renewals: 10, staff: 0, offline_orders: 50, requests: 50 },
+  p299: { products: null, coupons: null, otp_mailboxes: 50, mail_senders: 50, renewals: 50, staff: 2, offline_orders: 300, requests: 200 },
+  p399: { products: null, coupons: null, otp_mailboxes: 75, mail_senders: 75, renewals: 75, staff: 5, offline_orders: 1000, requests: 500 },
   p599: TOP, starter: TOP, pro: TOP, max: TOP,
 };
-export const LIMIT_LABEL: Record<Limit, string> = { products: 'สินค้า', coupons: 'คูปอง', otp_mailboxes: 'กล่องเมลค้นหา OTP', mail_senders: 'Gmail ผู้ส่งอีเมล', renewals: 'ลูกค้าต่อเมล', staff: 'แอดมินพนักงาน' };
-export const LIMIT_UNIT: Record<Limit, string> = { products: 'รายการ', coupons: 'โค้ด', otp_mailboxes: 'กล่อง', mail_senders: 'บัญชี', renewals: 'บัญชี', staff: 'คน' };
+export const LIMIT_LABEL: Record<Limit, string> = { products: 'สินค้า', coupons: 'คูปอง', otp_mailboxes: 'กล่องเมลค้นหา OTP', mail_senders: 'Gmail ผู้ส่งอีเมล', renewals: 'ลูกค้าต่อเมล', staff: 'แอดมินพนักงาน', offline_orders: 'ออเดอร์นอกเว็บ', requests: 'คำขอพิเศษ' };
+export const LIMIT_UNIT: Record<Limit, string> = { products: 'รายการ', coupons: 'โค้ด', otp_mailboxes: 'กล่อง', mail_senders: 'บัญชี', renewals: 'บัญชี', staff: 'คน', offline_orders: 'รายการ/เดือน', requests: 'คำขอ/เดือน' };
 /** แพ็กที่โฆษณาว่าไม่จำกัด แต่ระบบมีเพดานเพื่อความเร็ว */
 const ADVERTISED_UNLIMITED: Partial<Record<Limit, number>> = { otp_mailboxes: OTP_MAILBOX_CAP };
 
@@ -94,6 +96,7 @@ export const featureMsg = (feature: Feature) => { const p = minPlan(feature); re
 /** ตารางเทียบแพ็ก (หน้าแพ็กเกจในหลังบ้าน) */
 export const COMPARE: { label: string; key?: Limit; feature?: Feature; core?: true }[] = [
   { label: 'หน้าร้าน · ส่งของอัตโนมัติ · ตรวจสลิป · กระเป๋าเงิน', core: true },
+  { label: 'ลูกค้าสลับโหมดมืด / สว่าง', core: true },
   { label: 'สินค้า', key: 'products' },
   { label: 'คูปอง', key: 'coupons' },
   { label: 'ปุ่มแจ้งปัญหา', feature: 'report' },
@@ -101,6 +104,9 @@ export const COMPARE: { label: string; key?: Limit; feature?: Feature; core?: tr
   { label: 'ฟอนต์ · เอฟเฟกต์ · เพลง', feature: 'appearance' },
   { label: 'ส่งออก Excel', feature: 'export' },
   { label: 'ธีมพิเศษทุกแบบ', feature: 'premium_themes' },
+  { label: 'อันดับคนเติมเงิน (กล่องหน้าร้าน)', feature: 'leaderboard' },
+  { label: 'ขายนอกเว็บ (ออเดอร์ออฟไลน์)', key: 'offline_orders' },
+  { label: 'ฟอร์มขอสินค้า (คำขอพิเศษ)', key: 'requests' },
   { label: 'กล่องเมลค้นหา OTP', key: 'otp_mailboxes' },
   { label: 'Gmail ผู้ส่งอีเมลแจ้งลูกค้า', key: 'mail_senders' },
   { label: 'ลูกค้าต่อเมลอัตโนมัติผ่าน LINE', key: 'renewals' },

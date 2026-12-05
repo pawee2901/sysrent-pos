@@ -35,7 +35,7 @@ type Drag = { kind: 'new'; type: BlockType } | { kind: 'move'; id: string };
 /** สีแนะนำในสไตล์กล่อง */
 const SWATCHES = ['#ffffff', '#f8fafc', '#111827', '#0f172a', '#14532d', '#1e3a8a', '#7c3aed', '#db2777', '#dc2626', '#ea580c', '#f59e0b', '#16a34a', '#0ea5e9', '#fdf2f8', '#ecfdf5', '#fef3c7'];
 /** กล่องที่มีช่อง "หัวข้อ" */
-const TITLED: BlockType[] = ['realreviews', 'featured', 'flashsale', 'top10', 'cats', 'text', 'video', 'imgtext', 'contact', 'faq', 'coupon', 'countdown', 'heading', 'cta', 'features', 'steps', 'reviews', 'pricelist', 'numbers', 'logos', 'social', 'spotlight', 'quote', 'linkcards'];
+const TITLED: BlockType[] = ['toprank', 'request', 'realreviews', 'featured', 'flashsale', 'top10', 'cats', 'text', 'video', 'imgtext', 'contact', 'faq', 'coupon', 'countdown', 'heading', 'cta', 'features', 'steps', 'reviews', 'pricelist', 'numbers', 'logos', 'social', 'spotlight', 'quote', 'linkcards'];
 const TONES: [NonNullable<Block['tone']>, string][] = [['accent', 'สีร้าน'], ['dark', 'ดำ'], ['ok', 'เขียว'], ['warn', 'ส้ม'], ['info', 'ฟ้า']];
 
 /** ปุ่มเลือกแบบแถว (segmented) */
@@ -146,6 +146,8 @@ function Preview({ b, d }: { b: Block; d: LayoutInit }) {
     }
     case 'video': { const id = youtubeId(b.video); return <>{head(b.title)}<div className="cv-video" style={id ? { backgroundImage: `url(https://i.ytimg.com/vi/${id}/hqdefault.jpg)` } : undefined}><span>▶</span>{!id && <small>ใส่ลิงก์ YouTube ทางขวา</small>}</div></>; }
     case 'divider': return <hr className="cv-hr" />;
+    case 'toprank': return <>{head(b.title)}<div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6, alignItems: 'end' }}>{[['🥈', 'p***2', 800], ['🥇', 'm***9', 1500], ['🥉', 'k***a', 500]].map(([m, n, v], i) => <div key={i} style={{ textAlign: 'center', padding: i === 1 ? '12px 4px 8px' : '8px 4px', borderRadius: 10, background: 'var(--surface)', border: '1px solid var(--line)' }}><div style={{ fontSize: i === 1 ? 22 : 18 }}>{m}</div><b style={{ fontSize: 11 }}>{n}</b>{!b.hideAmount && <div style={{ fontSize: 11, color: 'var(--accent)', fontWeight: 700 }}>{baht(v as number)}</div>}</div>)}</div><small className="muted">ตัวอย่าง · หน้าร้านแสดงยอดเติมจริง{b.period === 'week' ? 'สัปดาห์นี้' : b.period === 'all' ? 'ทั้งหมด' : 'เดือนนี้'} (ยังไม่มีคนเติม = ไม่แสดง)</small></>;
+    case 'request': return <>{head(b.title)}{b.text && <small className="muted">{b.text}</small>}<div style={{ display: 'grid', gap: 5, marginTop: 6 }}>{['อยากได้สินค้าอะไร', 'ติดต่อกลับทาง'].map((t) => <div key={t} style={{ height: 24, borderRadius: 7, border: '1px solid var(--line)', background: 'var(--surface)', fontSize: 10.5, padding: '4px 8px', color: 'var(--muted)' }}>{t}</div>)}<span style={{ justifySelf: 'start', fontSize: 11, padding: '4px 12px', borderRadius: 99, background: 'var(--accent)', color: '#fff', fontWeight: 700 }}>{b.label || 'ส่งคำขอ'}</span></div></>;
     case 'realreviews': return <>{head(b.title)}<div className="cv-reviews">{[['ส่งไวมาก ได้รหัสทันที', 5], ['ใช้งานได้จริง คุ้มราคา', 5], ['แอดมินตอบไว', 4]].map(([t, n], i) => <div key={i}><span className="cv-stars">{'★'.repeat(n as number)}<i>{'★'.repeat(5 - (n as number))}</i></span><p>{t}</p><small>— ลูกค้าจริง</small></div>)}</div><small className="muted">ตัวอย่าง · หน้าร้านแสดงรีวิวจริงของลูกค้า (ยังไม่มีรีวิว = ไม่แสดงกล่องนี้)</small></>;
     case 'heading': return <div className={`cv-heading ${b.size ?? 'm'}${b.align === 'left' ? '' : ' center'}`}>{b.title && <b>{b.title}</b>}{b.text && <p>{b.text}</p>}</div>;
     case 'slider': { const pics = (b.items ?? []).filter((x) => x.image); return pics.length ? <div className="cv-slider"><img src={pics[0].image} alt="" className="cv-img round" /><div>{pics.map((_, i) => <i key={i} className={i ? '' : 'on'} />)}</div></div> : <Ph>เพิ่มรูปสไลด์ทางขวา</Ph>; }
@@ -644,6 +646,17 @@ export function HomeLayout({ init }: { init: LayoutInit }) {
                 {b.type === 'flashsale' && <>
                   <label className="field"><span>จบโปรเมื่อ (เวลาไทย)</span><input className="input" type="datetime-local" value={b.until ?? ''} onChange={(e) => patch(b.id, { until: e.target.value })} /></label>
                   <p className="muted lb-note">หมดเวลาแล้วกล่องนี้จะหายจากหน้าร้านเอง · ราคาที่ขีดฆ่า = &quot;ราคาเต็ม&quot; ที่ตั้งไว้ในแพ็กเกจ (สินค้า → แพ็กเกจ) · ตั้งราคาลดจริงที่ช่องราคาขาย</p>
+                </>}
+                {b.type === 'toprank' && <>
+                  <div className="field"><span>นับยอดเติม</span><Seg value={b.period ?? 'month'} set={(v) => patch(b.id, { period: v })} opts={[['week', 'สัปดาห์นี้'], ['month', 'เดือนนี้'], ['all', 'ทั้งหมด']]} /></div>
+                  <label className="field"><span>จำนวนอันดับ</span><select className="input" value={b.limit ?? 5} onChange={(e) => patch(b.id, { limit: Number(e.target.value) })}>{[3, 5, 10].map((n) => <option key={n} value={n}>{n} อันดับ</option>)}</select></label>
+                  <label className="lb-check" style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13.5 }}><input type="checkbox" checked={!!b.hideAmount} onChange={(e) => patch(b.id, { hideAmount: e.target.checked })} />ซ่อนยอดเงิน (โชว์แค่อันดับ)</label>
+                  <p className="muted lb-note">นับจากการเติมเงินที่สำเร็จจริง · ชื่อลูกค้าแสดงแบบปิดบางตัว (เช่น m***9) · กล่องนี้อยู่ในแพ็ก ฿175 ขึ้นไป</p>
+                </>}
+                {b.type === 'request' && <>
+                  {txt('text', 'คำอธิบาย (ไม่บังคับ)', { rows: 2, max: 300 })}
+                  {txt('label', 'ข้อความบนปุ่ม', { max: 40 })}
+                  <p className="muted lb-note">คำขอที่ลูกค้าส่งจะไปที่ หลังบ้าน → ออเดอร์ → คำขอพิเศษ (แจ้งใน Discord ด้วยถ้าเปิดแจ้งเรื่อง &quot;ลูกค้าแจ้งปัญหา&quot;) · อยู่ในแพ็ก ฿175 ขึ้นไป · ทำหน้าแยกได้ เช่น สร้างหน้า &quot;ขอสินค้า&quot; แล้ววางกล่องนี้</p>
                 </>}
                 {b.type === 'top10' && <>
                   <label className="field"><span>จำนวนอันดับ</span><select className="input" value={b.limit ?? 10} onChange={(e) => patch(b.id, { limit: Number(e.target.value) })}>{[3, 5, 8, 10].map((n) => <option key={n} value={n}>{n} อันดับ</option>)}</select></label>

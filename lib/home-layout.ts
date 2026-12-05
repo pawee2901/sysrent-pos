@@ -7,7 +7,7 @@ export type BlockType =
   | 'hero' | 'promos' | 'live' | 'stats' | 'products' | 'how'
   | 'featured' | 'flashsale' | 'top10' | 'cats' | 'text' | 'image' | 'gallery' | 'imgtext' | 'notice' | 'button' | 'contact' | 'faq'
   | 'coupon' | 'countdown' | 'video' | 'divider' | 'space'
-  | 'heading' | 'slider' | 'cta' | 'features' | 'steps' | 'reviews' | 'pricelist' | 'numbers' | 'marquee' | 'logos' | 'social' | 'spotlight' | 'quote' | 'linkcards' | 'badges' | 'realreviews' | 'richmenu' | 'catrows' | 'content';
+  | 'heading' | 'slider' | 'cta' | 'features' | 'steps' | 'reviews' | 'pricelist' | 'numbers' | 'marquee' | 'logos' | 'social' | 'spotlight' | 'quote' | 'linkcards' | 'badges' | 'realreviews' | 'richmenu' | 'catrows' | 'content' | 'toprank' | 'request';
 /** รายการย่อยในกล่อง (รูปในแกลเลอรี · คำถามในถาม-ตอบ) */
 export type NumSrc = 'members' | 'orders' | 'sold' | 'rating' | 'reviews' | 'ready' | 'repeat';
 export type BlockItem = { image?: string; link?: string; q?: string; a?: string; icon?: string; stars?: number; kind?: SocialKind; src?: NumSrc | 'manual' };
@@ -54,6 +54,8 @@ export type Block = {
   cats?: string[];
   /** ป้ายเมนู: แบบช่อง (2 ช่อง · 2×2 · ใหญ่บน + 3 ฯลฯ) */
   grid?: RichGrid;
+  /** อันดับคนเติมเงิน: นับยอดสัปดาห์นี้ / เดือนนี้ / ทั้งหมด · ซ่อนยอดเงิน (โชว์แค่อันดับ) */
+  period?: 'week' | 'month' | 'all'; hideAmount?: boolean;
   /** สไตล์ที่ร้านปรับเอง (ไม่ใส่ = ตามธีม) */
   style?: BlockStyle;
 };
@@ -116,7 +118,7 @@ export function blockStyle(s?: BlockStyle): { className: string; style: Record<s
 export const BUILTIN: BlockType[] = ['hero', 'promos', 'live', 'stats', 'products', 'how'];
 /** กล่องที่ตั้งเป็นครึ่งแถวได้ */
 export const HALF_OK: BlockType[] = ['richmenu', 'live', 'featured', 'cats', 'text', 'image', 'gallery', 'notice', 'button', 'contact', 'faq', 'coupon', 'countdown', 'video',
-  'heading', 'slider', 'cta', 'features', 'steps', 'reviews', 'pricelist', 'numbers', 'logos', 'social', 'spotlight', 'quote', 'linkcards', 'badges', 'realreviews'];
+  'heading', 'slider', 'cta', 'features', 'steps', 'reviews', 'pricelist', 'numbers', 'logos', 'social', 'spotlight', 'quote', 'linkcards', 'badges', 'realreviews', 'toprank', 'request'];
 export const LAYOUT_MAX = 60;
 export const PAGES_MAX = 50;
 /** ชื่อหน้าในลิงก์ (/s/ชื่อ) */
@@ -163,6 +165,8 @@ export const BLOCK_INFO: Record<BlockType, { icon: string; label: string; desc: 
   linkcards: { icon: '🗃️', label: 'การ์ดลิงก์', desc: 'รูป + หัวข้อ กดไปหน้าอื่น' },
   badges: { icon: '✅', label: 'แถบความมั่นใจ', desc: 'ส่งไว · ปลอดภัย · มีประกัน' },
   realreviews: { icon: '🌟', label: 'รีวิวจากผู้ซื้อจริง', desc: 'ดึงรีวิว + คะแนนจริงของลูกค้าอัตโนมัติ' },
+  toprank: { icon: '🏅', label: 'อันดับคนเติมเงิน', desc: 'ลูกค้าที่เติมเงินมากสุด สัปดาห์ / เดือน / ทั้งหมด (แพ็ก ฿175+)' },
+  request: { icon: '📨', label: 'ฟอร์มขอสินค้า', desc: 'ลูกค้าบอกว่าอยากได้อะไร → หลังบ้าน "คำขอพิเศษ" (แพ็ก ฿175+)' },
   content: { icon: '📄', label: 'เนื้อหาของหน้า', desc: 'ส่วนที่ระบบแสดงเอง (ย้ายตำแหน่งได้ ลบไม่ได้)' },
   catrows: { icon: '🗂️', label: 'หมวดหมู่แบบยาว', desc: 'ทุกหมวดเรียงเป็นแถบยาว หัวหมวด + แถวสินค้าในหมวด' },
   richmenu: { icon: '🔲', label: 'ป้ายเมนู', desc: 'รูปหลายช่อง กดแต่ละช่องไปคนละหน้า (แบบ Rich menu LINE)' },
@@ -190,8 +194,8 @@ export const PALETTE: [string, BlockType[]][] = [
   ['สินค้า', ['catrows', 'featured', 'flashsale', 'top10', 'spotlight', 'cats', 'pricelist', 'products']],
   ['รูป · วิดีโอ', ['image', 'slider', 'gallery', 'imgtext', 'cta', 'video', 'logos', 'hero', 'promos']],
   ['ข้อความ', ['heading', 'text', 'notice', 'marquee', 'quote', 'faq', 'steps']],
-  ['ความน่าเชื่อถือ', ['realreviews', 'reviews', 'features', 'numbers', 'badges']],
-  ['ลิงก์ · ติดต่อ', ['richmenu', 'button', 'linkcards', 'contact', 'social']],
+  ['ความน่าเชื่อถือ', ['realreviews', 'toprank', 'reviews', 'features', 'numbers', 'badges']],
+  ['ลิงก์ · ติดต่อ', ['request', 'richmenu', 'button', 'linkcards', 'contact', 'social']],
   ['โปรโมชัน', ['coupon', 'countdown']],
   ['ตกแต่ง · อื่น ๆ', ['divider', 'space', 'live', 'stats', 'how']],
 ];
@@ -234,6 +238,8 @@ export function newBlock(type: BlockType): Block {
     case 'quote': return { ...base, text: 'ซื้อง่าย ได้ไว ใช้ได้จริง', title: 'ร้านของเรา', align: 'center' };
     case 'linkcards': return { ...base, title: 'ลิงก์ที่น่าสนใจ', cols: 3, items: [{ q: 'ประวัติการซื้อ', a: 'ดูไอดีที่ซื้อไว้', link: '/history' }, { q: 'เติมเงิน', a: 'เติมเข้ากระเป๋า', link: '/balance' }] };
     case 'realreviews': return { ...base, title: 'รีวิวจากผู้ซื้อจริง', limit: 6, minStars: 4 };
+    case 'toprank': return { ...base, title: 'อันดับคนเติมเงินประจำเดือน', limit: 5, period: 'month' };
+    case 'request': return { ...base, title: 'หาสินค้าไม่เจอ? บอกเราได้เลย', text: 'บอกชื่อแอป / แพ็กเกจที่อยากได้ ร้านจะติดต่อกลับ', label: 'ส่งคำขอ' };
     case 'catrows': return { ...base, variant: 'scroll', limit: 8 };
     case 'richmenu': return { ...base, grid: '2x2', items: [{ q: 'เติมเงิน', link: '/balance' }, { q: 'สินค้าทั้งหมด', link: '/#cat' }, { q: 'ประวัติการซื้อ', link: '/history' }, { q: 'ติดต่อร้าน', link: '' }] };
     case 'badges': return { ...base, items: [{ icon: '⚡', q: 'ส่งอัตโนมัติ' }, { icon: '🔒', q: 'จ่ายปลอดภัย' }, { icon: '🛡️', q: 'มีประกัน' }, { icon: '💬', q: 'ทักได้ทุกวัน' }] };

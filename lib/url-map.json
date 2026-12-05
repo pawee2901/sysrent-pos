@@ -38,6 +38,8 @@
     "/import": "/migrate",
     "/loyalty": "/perks",
     "/activity": "/audit",
-    "/plan": "/package"
+    "/plan": "/package",
+    "/offline": "/walkin",
+    "/requests": "/wishes"
   }
 }

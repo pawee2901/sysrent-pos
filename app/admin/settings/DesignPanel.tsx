@@ -60,7 +60,8 @@ export function DesignPanel({ init, onLive, onClose }: { init: DesignInit; onLiv
       <div className="field"><span>หัวเว็บ</span>
         <div className="lb-seg">{([['left', 'โลโก้ชิดซ้าย'], ['center', 'โลโก้ตรงกลาง']] as const).map(([k, l]) => <button key={k} type="button" className={(f.logo ?? 'left') === k ? 'on' : ''} onClick={() => setF({ ...f, logo: k })}>{l}</button>)}</div>
         <label className="lb-check" style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13.5 }}><input type="checkbox" checked={f.search !== false} onChange={(e) => setF({ ...f, search: e.target.checked })} />โชว์ช่องค้นหาที่หัวเว็บ</label>
-        <label className="lb-check" style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13.5 }}><input type="checkbox" checked={!!f.catnav} onChange={(e) => setF({ ...f, catnav: e.target.checked })} />เมนูหมวดสินค้าใต้หัวเว็บ (ทุกหน้า)</label></div>
+        <label className="lb-check" style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13.5 }}><input type="checkbox" checked={!!f.catnav} onChange={(e) => setF({ ...f, catnav: e.target.checked })} />เมนูหมวดสินค้าใต้หัวเว็บ (ทุกหน้า)</label>
+        <label className="lb-check" style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13.5 }}><input type="checkbox" checked={!!f.modeToggle} onChange={(e) => setF({ ...f, modeToggle: e.target.checked })} />ปุ่มให้ลูกค้าสลับโหมดมืด / สว่าง 🌙</label></div>
       <p className="muted" style={{ margin: 0, fontSize: 12.5, lineHeight: 1.6 }}>อยากให้กล่องไหนขึ้น<b>ทุกหน้า</b> (เช่น แถบโปรโมชั่น · แถบความมั่นใจ) แตะกล่องนั้น แล้วเลือก &quot;แสดงที่หน้า: ทุกหน้า&quot;</p>
 
       <div className="field"><span>ท้ายเว็บ</span>

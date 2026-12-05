@@ -30,6 +30,7 @@ import { otpWhere } from '@/lib/otp-link';
 import { mergeCategories, shopCategories } from '@/lib/categories';
 import { Blocks } from '@/components/Blocks';
 import '../store.css';
+import { ModeScript, ModeToggle } from '@/components/ModeToggle';
 
 /** โครงหน้าร้าน: หัวเว็บ · เนื้อหา · ท้ายเว็บ · ปุ่ม LINE · เมนูล่าง (มือถือ) */
 export default async function StoreLayout({ children }: { children: React.ReactNode }) {
@@ -72,7 +73,8 @@ export default async function StoreLayout({ children }: { children: React.ReactN
   const bg = (shop.bg_style === 'image' && !shop.bg_image) || (shop.bg_style === 'color' && !shop.bg_color) ? 'default' : shop.bg_style;
   return (
     <CartProvider shop={shop.slug}>
-    <div className="store" data-style={theme} data-card={shop.card_style ?? 'white'} data-fest={fest ?? undefined} data-hover={hover} data-head={headOf(design.palette) ? '' : undefined} {...shape.attrs} style={{ ...paletteVars(design.palette), ...shape.vars, ...(bg === 'color' ? { ['--tint' as string]: shop.bg_color } : {}), ...(font ? { ['--font' as string]: fontStack(font.family), ['--font-head' as string]: fontStack(font.family) } : {}) }}>
+    <div className="store" suppressHydrationWarning data-style={theme} data-card={shop.card_style ?? 'white'} data-fest={fest ?? undefined} data-hover={hover} data-head={headOf(design.palette) ? '' : undefined} {...shape.attrs} style={{ ...paletteVars(design.palette), ...shape.vars, ...(bg === 'color' ? { ['--tint' as string]: shop.bg_color } : {}), ...(font ? { ['--font' as string]: fontStack(font.family), ['--font-head' as string]: fontStack(font.family) } : {}) }}>
+      {frame.modeToggle && <ModeScript slug={shop.slug} />}
       {font && <link rel="stylesheet" href={fontHref(font.key)} precedence="default" />}
       <RefCatch />
       <PageLoader kind={look?.loader ?? 'none'} logo={shop.logo_url} />
@@ -97,6 +99,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
             <input className="input" name="q" placeholder="ค้นหาแอป เช่น Netflix, YouTube" aria-label="ค้นหา" />
           </form>}
           <div className="top-acts">
+            {frame.modeToggle && <ModeToggle slug={shop.slug} />}
             {me && <Link href={to('/wallet')} className="wallet-chip" title="เติมเงิน"><Icon name="wallet" size={18} />{baht(me.balance)}</Link>}
             <Link href={to('/cart')} className="icon-btn" aria-label="ตะกร้า"><Icon name="bag" size={22} /><CartCount /></Link>
             {me
