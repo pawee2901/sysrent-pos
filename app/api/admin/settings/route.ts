@@ -43,6 +43,7 @@ const block = z.object({
   }).optional(),
   cols: z.number().int().min(1).max(4).optional(), flip: z.boolean().optional(), grid: z.enum(RICH_KEYS as [RichGrid, ...RichGrid[]]).optional(), ratio: z.number().int().min(15).max(150).optional(), cats: z.array(z.string().trim().min(1).max(30)).max(40).optional(),
   period: z.enum(['week', 'month', 'all']).optional(), hideAmount: z.boolean().optional(),
+  sort: z.enum(['shop', 'best', 'low', 'high']).optional(), noChips: z.boolean().optional(), noCount: z.boolean().optional(),
   code: z.string().trim().max(40).optional(), until: z.string().regex(/^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2})?$/, 'วันเวลาไม่ถูกต้อง').optional(),
 });
 const pageTitle = z.string().trim().min(1, 'ใส่ชื่อหน้า').max(60);

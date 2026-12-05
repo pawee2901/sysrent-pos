@@ -43,7 +43,7 @@ function Card({ p }: { p: Product }) {
 const Stars = ({ n = 5 }: { n?: number }) => <span className="hb-stars" aria-label={`${n} ดาว`}>{'★'.repeat(n)}<i>{'★'.repeat(5 - n)}</i></span>;
 
 /** แสดงกล่องที่ร้านจัดไว้ (หน้าแรก + หน้าเพิ่มเติม) · c / q = หมวด / คำค้นของกล่องสินค้าทั้งหมด */
-export async function Blocks({ blocks: input, c = '', q = '', topbar = true }: { blocks: Block[]; c?: string; q?: string; topbar?: boolean }) {
+export async function Blocks({ blocks: input, c = '', q = '', all: showAll = false, topbar = true }: { blocks: Block[]; c?: string; q?: string; all?: boolean; topbar?: boolean }) {
   const shop = (await getShop())!;
   const d = db();
   // กล่องกิจกรรม: คนสมัครสมาชิกใหม่ (เฉพาะเมื่อมีกล่องที่ต้องแสดงคนสมัคร)
@@ -217,6 +217,26 @@ export async function Blocks({ blocks: input, c = '', q = '', topbar = true }: {
       if (b.variant === 'ticker') return (
         <div className="hb hb-marquee hb-ticker" aria-label="ลูกค้าที่เพิ่งซื้อ"><div aria-hidden>{[0, 1].map((k) => <span key={k}>{list.map((l) => `•  ${l.who} ${act(l, true)} · ${l.when}`).join('     ')}</span>)}</div></div>);
       return <div className="live"><span className="live-dot" />{list.map((l, i) => <span key={i}>{i > 0 && <span className="faint">• </span>}<b>{l.who}</b> {act(l, true)} · {l.when}</span>)}</div>;
+    }
+    if (b.type === 'products') {
+      // สินค้าทั้งหมด: ร้านตั้งหัวข้อ · รูปแบบ · การเรียง · จำนวน ได้ (ค้นหา / กดหมวด = แสดงครบทุกชิ้น)
+      const by = b.sort ?? 'shop';
+      const sorted = by === 'best' ? [...shown].sort((a, z) => z.sold - a.sold) : by === 'low' ? [...shown].sort((a, z) => (a.from ?? 1e9) - (z.from ?? 1e9)) : by === 'high' ? [...shown].sort((a, z) => (z.from ?? -1) - (a.from ?? -1)) : shown;
+      const list = !term && !c && !showAll && b.limit ? sorted.slice(0, b.limit) : sorted;
+      const body = !list.length ? <div className="card success"><p className="muted">{products.length ? 'ไม่พบสินค้าที่ค้นหา' : 'ร้านกำลังเตรียมสินค้า แวะมาใหม่เร็ว ๆ นี้นะ'}</p></div>
+        : b.variant === 'list' ? <div className="card hb-plist">{list.map((p) => <Link key={p.id} href={to(`/p/${p.id}`)}><AppLogo image={p.image} template={p.template} name={p.name} /><span>{p.name}<small>{p.fulfillment === 'manual' ? 'พรีออเดอร์' : p.left === null ? 'พร้อมส่ง' : p.left ? `เหลือ ${p.left}` : p.preorder ? 'เปิดจอง' : 'หมด'}</small></span><b>{p.from !== null ? baht(p.from) : ''}</b></Link>)}</div>
+        : <div className={b.variant === 'scroll' ? 'hb-scroll' : 'grid'}>{list.map((p) => <Card key={p.id} p={p} />)}</div>;
+      return (<section className="sec" id="cat">
+        <div className="sec-head"><h2>{term ? `ผลการค้นหา "${q}"` : b.title || 'สินค้าทั้งหมด'}</h2>{!b.noCount && <span className="muted" style={{ fontSize: 14 }}>{shown.length} รายการ</span>}</div>
+        {cats.length > 1 && !b.noChips && (
+          <div className="chips" style={{ marginBottom: 14 }}>
+            <Link href="/#cat" className={`chip${c ? '' : ' on'}`}>ทั้งหมด</Link>
+            {cats.map((x) => <Link key={x} href={`/?c=${encodeURIComponent(x)}#cat`} className={`chip${x === c ? ' on' : ''}`}>{x}</Link>)}
+          </div>
+        )}
+        {body}
+        {list.length < sorted.length && <div style={{ textAlign: 'center', marginTop: 14 }}><Link href="/?all=1#cat" className="btn">ดูสินค้าทั้งหมด ({sorted.length}) ›</Link></div>}
+      </section>);
     }
     if (b.type in builtin) return builtin[b.type];
     if (b.type === 'featured') {

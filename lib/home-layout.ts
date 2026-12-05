@@ -58,6 +58,8 @@ export type Block = {
   ratio?: number;
   /** อันดับคนเติมเงิน: นับยอดสัปดาห์นี้ / เดือนนี้ / ทั้งหมด · ซ่อนยอดเงิน (โชว์แค่อันดับ) */
   period?: 'week' | 'month' | 'all'; hideAmount?: boolean;
+  /** สินค้าทั้งหมด: เรียงตามลำดับร้าน / ขายดี / ราคาต่ำ→สูง / ราคาสูง→ต่ำ · ซ่อนแถบหมวด · ซ่อนจำนวนรายการ */
+  sort?: 'shop' | 'best' | 'low' | 'high'; noChips?: boolean; noCount?: boolean;
   /** สไตล์ที่ร้านปรับเอง (ไม่ใส่ = ตามธีม) */
   style?: BlockStyle;
 };

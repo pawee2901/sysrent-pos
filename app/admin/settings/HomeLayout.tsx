@@ -81,7 +81,14 @@ function Preview({ b, d }: { b: Block; d: LayoutInit }) {
       return <div className="cv-live"><i />@s***a ซื้อ {names[0]} · 5 นาทีที่แล้ว</div>;
     }
     case 'stats': return <div className="cv-cols" style={{ ['--c' as string]: 3 } as React.CSSProperties}>{['สมาชิก', 'ขายไปแล้ว', 'พร้อมส่ง'].map((x) => <div key={x} className="cv-stat"><b>123</b><small>{x}</small></div>)}</div>;
-    case 'products': return <>{head('สินค้าทั้งหมด')}{d.categories.length > 1 && <div className="cv-chips"><span className="on">ทั้งหมด</span>{d.categories.slice(0, 5).map((c) => <span key={c}>{c}</span>)}</div>}<Cards list={d.products.slice(0, 8)} /></>;
+    case 'products': {
+      const by = b.sort ?? 'shop', all = by === 'best' ? [...d.products].sort((a, z) => z.sold - a.sold) : by === 'low' ? [...d.products].sort((a, z) => (a.from ?? 1e9) - (z.from ?? 1e9)) : by === 'high' ? [...d.products].sort((a, z) => (z.from ?? -1) - (a.from ?? -1)) : d.products;
+      const list = all.slice(0, b.limit ?? 8);
+      return <>{head(b.title || 'สินค้าทั้งหมด')}{d.categories.length > 1 && !b.noChips && <div className="cv-chips"><span className="on">ทั้งหมด</span>{d.categories.slice(0, 5).map((c) => <span key={c}>{c}</span>)}</div>}
+        {b.variant === 'list' && list.length ? <div className="cv-plist">{list.map((p) => <div key={p.id}><AppLogo image={p.image} template={p.template} name={p.name} /><span>{p.name}</span><b>{p.from !== null ? baht(p.from) : ''}</b></div>)}</div>
+        : b.variant === 'scroll' && list.length ? <div className="cv-hscroll">{list.map((p) => <div key={p.id} className="cv-pcard"><AppLogo image={p.image} template={p.template} name={p.name} /><b>{p.name}</b>{p.from !== null && <span>{baht(p.from)}</span>}</div>)}</div>
+        : <Cards list={list} />}</>;
+    }
     case 'how': return <>{head('ซื้อง่าย 3 ขั้นตอน')}<div className="cv-cols" style={{ ['--c' as string]: 3 } as React.CSSProperties}>{['เลือกแอป', 'สแกนจ่าย', 'ได้รหัสทันที'].map((x, i) => <div key={x} className="cv-stat"><b>{i + 1}</b><small>{x}</small></div>)}</div></>;
     case 'featured': {
       const list = pickProducts(b, d.products);
@@ -663,6 +670,17 @@ export function HomeLayout({ init }: { init: LayoutInit }) {
                   {txt('text', 'คำอธิบาย (ไม่บังคับ)', { rows: 2, max: 300 })}
                   {txt('label', 'ข้อความบนปุ่ม', { max: 40 })}
                   <p className="muted lb-note">คำขอที่ลูกค้าส่งจะไปที่ หลังบ้าน → ออเดอร์ → คำขอพิเศษ (แจ้งใน Discord ด้วยถ้าเปิดแจ้งเรื่อง &quot;ลูกค้าแจ้งปัญหา&quot;) · อยู่ในแพ็ก ฿175 ขึ้นไป · ทำหน้าแยกได้ เช่น สร้างหน้า &quot;ขอสินค้า&quot; แล้ววางกล่องนี้</p>
+                </>}
+                {b.type === 'products' && <>
+                  {txt('title', 'หัวข้อ (ว่าง = "สินค้าทั้งหมด")')}
+                  <div className="field"><span>รูปแบบ</span><Seg value={b.variant ?? 'grid'} set={(v) => patch(b.id, { variant: v === 'grid' ? undefined : v })} opts={[['grid', 'ตาราง (การ์ดตามธีม)'], ['scroll', 'เลื่อนข้าง'], ['list', 'รายการ']]} /></div>
+                  <label className="field"><span>เรียงสินค้า</span><select className="input" value={b.sort ?? 'shop'} onChange={(e) => patch(b.id, { sort: e.target.value === 'shop' ? undefined : e.target.value as Block['sort'] })}>
+                    <option value="shop">ตามลำดับที่ร้านจัด (สินค้า → ลากเรียง)</option><option value="best">ขายดีก่อน</option><option value="low">ราคาต่ำ → สูง</option><option value="high">ราคาสูง → ต่ำ</option></select></label>
+                  <label className="field"><span>จำนวนที่โชว์</span><select className="input" value={b.limit ?? 0} onChange={(e) => patch(b.id, { limit: Number(e.target.value) || undefined })}>
+                    <option value={0}>ทั้งหมด</option>{[4, 6, 8, 12, 16, 24].map((n) => <option key={n} value={n}>{n} ชิ้น + ปุ่ม &quot;ดูสินค้าทั้งหมด&quot;</option>)}</select></label>
+                  <label className="lb-check" style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13.5 }}><input type="checkbox" checked={!b.noChips} onChange={(e) => patch(b.id, { noChips: e.target.checked ? undefined : true })} />แถบเลือกหมวด (ทั้งหมด · Netflix · …)</label>
+                  <label className="lb-check" style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13.5 }}><input type="checkbox" checked={!b.noCount} onChange={(e) => patch(b.id, { noCount: e.target.checked ? undefined : true })} />บอกจำนวนรายการ (เช่น 15 รายการ)</label>
+                  <p className="muted lb-note">หน้าตาการ์ดเปลี่ยนได้ที่ ปุ่ม สี · หัว/ท้ายเว็บ → รูปแบบการ์ดสินค้า · ลูกค้าค้นหาหรือกดหมวด จะเห็นสินค้าครบทุกชิ้นเสมอ</p>
                 </>}
                 {b.type === 'top10' && <>
                   <label className="field"><span>จำนวนอันดับ</span><select className="input" value={b.limit ?? 10} onChange={(e) => patch(b.id, { limit: Number(e.target.value) })}>{[3, 5, 8, 10].map((n) => <option key={n} value={n}>{n} อันดับ</option>)}</select></label>
