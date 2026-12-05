@@ -211,15 +211,16 @@ export function SettingsClient({ flow, shape: shapeInit, initial, look: lookInit
               const ok = canUseTheme(t.key, owned);
               return (
                 <div key={t.key} className={`theme-card${theme === t.key ? ' on' : ''}${ok ? '' : ' locked'}`}>
-                  <div className="store theme-mini" data-style={t.key} style={accentVars(f.accent) as React.CSSProperties}>
-                    <span className="shop-bg" data-bg="default" />
-                    <div className="tm-hero"><b>แอปพรีเมียม{({ cute: '', candy: '', kitty: '', cloud: '', sticker: '', carbon: '', tactical: ' ⌖', steel: '', cyber: ' ▸', noir: ' ◆', clay: '', arcade: ' ★', stream: ' ▶' } as Record<string, string>)[t.key] ?? ''}</b><span className="btn primary sm">ซื้อเลย</span></div>
-                    <div className="tm-row"><span className="card" /><span className="card" /></div>
-                  </div>
+                  {/* ภาพหน้าร้านจริงของธีมนี้ (แคปจากร้านตัวอย่าง พร้อมการจัดหน้าของธีม) */}
+                  <a className="theme-shot" href={`/api/admin/theme-preview?t=${t.key}`} target="_blank" rel="noopener noreferrer" title={`ดูหน้าร้านของคุณในธีม${t.name}`}>
+                    <img src={`/themes/${t.key}.jpg`} alt={`ตัวอย่างธีม${t.name}`} loading="lazy" width={600} height={420} />
+                    <span className="theme-shot-go">👀 ดูกับร้านของฉัน</span>
+                  </a>
                   <div className="theme-meta">
                     <b>{t.name}</b>{t.premium && <span className={`pill ${ok ? 'ok' : 'accent'} plain`}>{ok ? 'ซื้อแล้ว' : 'ธีมพิเศษ'}</span>}
                     <small className="muted">{t.desc}</small>
                   </div>
+                  <a className="btn ghost sm block" href={`/api/admin/theme-preview?t=${t.key}`} target="_blank" rel="noopener noreferrer">ดูตัวอย่างกับร้านของฉัน ↗</a>
                   {theme === t.key ? <span className="btn soft sm block" aria-current="true">✓ ใช้อยู่</span>
                     : ok ? <button type="button" className="btn sm block" disabled={busy} onClick={() => saveTheme(t.key)}>ใช้ธีมนี้</button>
                     : <a className="btn primary sm block" href="https://sysrent.shop" target="_blank" rel="noopener noreferrer">ปลดล็อกที่ sysrent.shop</a>}

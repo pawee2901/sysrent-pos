@@ -59,6 +59,12 @@ export function DesignPanel({ init, onLive, onClose }: { init: DesignInit; onLiv
 
       <div className="field"><span>หัวเว็บ</span>
         <div className="lb-seg">{([['left', 'โลโก้ชิดซ้าย'], ['center', 'โลโก้ตรงกลาง']] as const).map(([k, l]) => <button key={k} type="button" className={(f.logo ?? 'left') === k ? 'on' : ''} onClick={() => setF({ ...f, logo: k })}>{l}</button>)}</div>
+        <div style={{ display: 'grid', gap: 6, margin: '4px 0' }}>
+          <span style={{ fontSize: 13.5, fontWeight: 600 }}>ขนาดโลโก้ <small className="faint">({f.logoH ?? 56}px{f.logoH ? '' : ' · ปกติ'})</small></span>
+          <div className="lb-seg">{([[44, 'เล็ก'], [56, 'ปกติ'], [80, 'ใหญ่'], [110, 'ใหญ่มาก']] as const).map(([v, l]) => <button key={v} type="button" className={(f.logoH ?? 56) === v ? 'on' : ''} onClick={() => setF({ ...f, logoH: v === 56 ? undefined : v })}>{l}</button>)}</div>
+          <input type="range" min={32} max={160} step={2} value={f.logoH ?? 56} aria-label="ขนาดโลโก้" onChange={(e) => setF({ ...f, logoH: Number(e.target.value) })} style={{ width: '100%', accentColor: 'var(--accent)' }} />
+          <small className="faint" style={{ fontSize: 11.5 }}>ใช้กับโลโก้ที่อัปไว้ (แท็บข้อมูลร้าน) · มือถือย่อลงให้พอดีจออัตโนมัติ · โลโก้แนวยาวควรใช้รูปพื้นใส</small>
+        </div>
         <label className="lb-check" style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13.5 }}><input type="checkbox" checked={f.search !== false} onChange={(e) => setF({ ...f, search: e.target.checked })} />โชว์ช่องค้นหาที่หัวเว็บ</label>
         <label className="lb-check" style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13.5 }}><input type="checkbox" checked={!!f.catnav} onChange={(e) => setF({ ...f, catnav: e.target.checked })} />เมนูหมวดสินค้าใต้หัวเว็บ (ทุกหน้า)</label>
         <label className="lb-check" style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13.5 }}><input type="checkbox" checked={!!f.modeToggle} onChange={(e) => setF({ ...f, modeToggle: e.target.checked })} />ปุ่มให้ลูกค้าสลับโหมดมืด / สว่าง 🌙</label></div>

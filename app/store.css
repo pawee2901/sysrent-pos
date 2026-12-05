@@ -324,9 +324,9 @@ a.banner:hover img { transform: scale(1.02); }
   .fb-fab { bottom: 160px; } .fb-fab.solo { bottom: 96px; }
   .line-info { padding-left: 0; }
 }
-.shop-logo { height: 56px; width: auto; max-width: 240px; object-fit: contain; border-radius: 12px; }
-.top-row:has(.shop-logo) { height: 80px; }
-@media (max-width: 760px) { .shop-logo { height: 44px; max-width: 170px; border-radius: 10px; } .top-row:has(.shop-logo) { height: 64px; } }
+.shop-logo { height: var(--logo-h, 56px); width: auto; max-width: calc(var(--logo-h, 56px) * 4.3); object-fit: contain; border-radius: 12px; }
+.top-row:has(.shop-logo) { height: calc(var(--logo-h, 56px) + 24px); }
+@media (max-width: 760px) { .shop-logo { height: calc(var(--logo-h, 56px) * .8); max-width: min(62vw, calc(var(--logo-h, 56px) * 3.4)); border-radius: 10px; } .top-row:has(.shop-logo) { height: calc(var(--logo-h, 56px) * .8 + 20px); } }
 
 /* ---------- เมนูผู้ใช้ (กดรูปโปรไฟล์) ---------- */
 .wallet-chip svg { flex: none; }
@@ -1237,3 +1237,9 @@ a.pf-stat:hover { border-color: var(--accent); }
 .hb-rank-podium.n1 { grid-template-columns: minmax(0, 260px); justify-content: center; }
 .hb-rank-podium.n2 { grid-template-columns: repeat(2, minmax(0, 260px)); justify-content: center; }
 .hb-rank-podium.n1 .hb-rank-top, .hb-rank-podium.n2 .hb-rank-top { order: 0; }
+
+/* แถบดูตัวอย่างธีม (เห็นเฉพาะแอดมิน) */
+.theme-preview-bar { position: fixed; z-index: 90; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center;
+  max-width: calc(100vw - 24px); padding: 10px 12px 10px 16px; border-radius: 16px; background: #111827; color: #fff; font-size: 14px; box-shadow: 0 16px 40px -12px rgba(0, 0, 0, .5); }
+.theme-preview-bar .btn:not(.primary) { background: rgba(255, 255, 255, .12); color: #fff; border-color: transparent; }
+@media (max-width: 760px) { .theme-preview-bar { bottom: 84px; font-size: 13px; } }

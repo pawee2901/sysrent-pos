@@ -31,6 +31,9 @@ import { mergeCategories, shopCategories } from '@/lib/categories';
 import { Blocks } from '@/components/Blocks';
 import '../store.css';
 import { ModeScript, ModeToggle } from '@/components/ModeToggle';
+import { previewTheme } from '@/lib/theme-preview';
+import { themeOf } from '@/lib/themes';
+import { accentVars } from '@/lib/colors';
 
 /** โครงหน้าร้าน: หัวเว็บ · เนื้อหา · ท้ายเว็บ · ปุ่ม LINE · เมนูล่าง (มือถือ) */
 export default async function StoreLayout({ children }: { children: React.ReactNode }) {
@@ -68,12 +71,16 @@ export default async function StoreLayout({ children }: { children: React.ReactN
   const look = apErr || !can(shop.plan, 'appearance') ? null : ap;
   const font = fontOf(look?.font ?? '');
   const fest = festOf(look?.effect ?? '');
-  const theme = activeTheme(shop.theme ?? 'modern', ownedThemes(shop.plan, shop.themes_owned));
+  const pv = await previewTheme();
+  const theme = pv ?? activeTheme(shop.theme ?? 'modern', ownedThemes(shop.plan, shop.themes_owned));
   // พื้นหลัง: ธีมโมเดิร์น + แบบมาตรฐาน = ใช้แสงสีของ body · ที่เหลือวาดชั้นพื้นหลังตามธีม / แบบที่ร้านเลือก
-  const bg = (shop.bg_style === 'image' && !shop.bg_image) || (shop.bg_style === 'color' && !shop.bg_color) ? 'default' : shop.bg_style;
+  // ดูตัวอย่างธีม = เห็นแบบที่จะได้จริงหลังกดใช้ (เปลี่ยนธีมจริงรีเซ็ตพื้นหลัง · สีที่ตั้งเอง · สีหลัก เป็นของธีม)
+  const bg = pv ? 'default' : (shop.bg_style === 'image' && !shop.bg_image) || (shop.bg_style === 'color' && !shop.bg_color) ? 'default' : shop.bg_style;
+  const pal = pv ? {} : design.palette;
+  const pvAccent = pv ? accentVars(themeOf(pv)?.accent ?? 'indigo') : {};
   return (
     <CartProvider shop={shop.slug}>
-    <div className="store" suppressHydrationWarning data-style={theme} data-card={shop.card_style ?? 'white'} data-fest={fest ?? undefined} data-hover={hover} data-head={headOf(design.palette) ? '' : undefined} {...shape.attrs} style={{ ...paletteVars(design.palette), ...shape.vars, ...(bg === 'color' ? { ['--tint' as string]: shop.bg_color } : {}), ...(font ? { ['--font' as string]: fontStack(font.family), ['--font-head' as string]: fontStack(font.family) } : {}) }}>
+    <div className="store" suppressHydrationWarning data-style={theme} data-card={shop.card_style ?? 'white'} data-fest={fest ?? undefined} data-hover={hover} data-head={headOf(pal) ? '' : undefined} {...shape.attrs} style={{ ...pvAccent, ...paletteVars(pal), ...shape.vars, ...(bg === 'color' ? { ['--tint' as string]: shop.bg_color } : {}), ...(frame.logoH ? { ['--logo-h' as string]: `${frame.logoH}px` } : {}), ...(font ? { ['--font' as string]: fontStack(font.family), ['--font-head' as string]: fontStack(font.family) } : {}) }}>
       {frame.modeToggle && <ModeScript slug={shop.slug} />}
       {font && <link rel="stylesheet" href={fontHref(font.key)} precedence="default" />}
       <RefCatch />
@@ -131,6 +138,13 @@ export default async function StoreLayout({ children }: { children: React.ReactN
         </div>
       </footer>
       <ContactFab links={contacts} />
+      {pv && (
+        <div className="theme-preview-bar" role="status">
+          <span>👀 กำลังดูตัวอย่างธีม <b>{themeOf(pv)?.name}</b> · ยังไม่บันทึก ลูกค้าไม่เห็น</span>
+          <a className="btn sm" href={to('/admin/settings')}>ไปเลือกธีม</a>
+          <a className="btn primary sm" href="/api/admin/theme-preview?off=1">ออกจากตัวอย่าง</a>
+        </div>
+      )}
       {(shop.popup_text || shop.popup_image) && <Popup shop={shop.slug} text={shop.popup_text} image={shop.popup_image} link={shop.popup_link} />}
       {frame.tabbar !== false && <TabBar loggedIn={!!me} otp={otpInStore} />}
     </div>
