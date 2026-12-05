@@ -1,5 +1,6 @@
 'use client';
 import { LineIcon } from '@/components/LineIcon';
+import { ImportText } from './ImportText';
 import { ImgHint } from '@/components/ImgHint';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -63,6 +64,7 @@ export function ProductsClient({ catImages = {}, catImgReady = false, products, 
   const file = useRef<HTMLInputElement>(null);
   const editing = f?.id ? products.find((p) => p.id === f.id) : undefined;
   const [drafts, setDrafts] = useState<Draft[]>([]);
+  const [importing, setImporting] = useState(false);
   const [cloud, setCloud] = useState(false);
   async function loadDrafts(): Promise<void> {
     const r = await api<{ ready: boolean; drafts: DraftRow[] }>('/api/admin/product-drafts', { action: 'list' });
@@ -157,8 +159,9 @@ export function ProductsClient({ catImages = {}, catImgReady = false, products, 
 
   return (
     <>
+      {importing && <ImportText categories={categories} onClose={() => setImporting(false)} />}
       <div className="page-head"><div><h1>สินค้า</h1><p>สินค้าและแพ็กเกจที่ขายในร้าน · กดแถวเพื่อแก้ไข</p></div>
-        <div className="acts"><button type="button" className="btn primary" onClick={() => { setF(blank()); setUsage(''); setUsageImgs([]); setGallery([]); setOtpApp(''); setMsg(''); }}>+ เพิ่มสินค้า</button></div></div>
+        <div className="acts"><button type="button" className="btn" onClick={() => setImporting(true)}>📋 เพิ่มจากข้อความ</button><button type="button" className="btn primary" onClick={() => { setF(blank()); setUsage(''); setUsageImgs([]); setGallery([]); setOtpApp(''); setMsg(''); }}>+ เพิ่มสินค้า</button></div></div>
       <div className="kpis">
         <div className="card kpi"><span className="lbl">เปิดขาย</span><span className="val num">{live.length}</span><span className="delta mute">จาก {products.length} สินค้า</span></div>
         <div className="card kpi"><span className="lbl">ของหมด</span><span className="val num">{live.filter((p) => !p.inStock).length}</span><span className="delta mute">{live.filter((p) => !p.inStock).map((p) => p.name).slice(0, 2).join(', ') || 'ไม่มี'}</span></div>
