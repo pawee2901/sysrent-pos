@@ -424,7 +424,7 @@ body::before { height: 360px; }
 .stock-preview { display: grid; gap: 6px; padding-top: 6px; border-top: 1px dashed var(--line); }
 .usage-thumb { width: 100%; max-height: 320px; object-fit: contain; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); }
 @media (max-width: 900px) {
-  .drawer.pe-full .drawer-body { grid-template-columns: 1fr; }
+  .drawer.pe-full .drawer-body { grid-template-columns: minmax(0, 1fr); }
   .drawer.pe-full .drawer-foot .btn { flex: 1; }
 }
 
@@ -1437,3 +1437,15 @@ body.lb-dragging, body.lb-dragging * { cursor: grabbing !important; user-select:
 .opt-head > b { font-size: 12px; white-space: nowrap; }
 .opt-head .opt-grp { flex: 1; min-width: 0; height: 32px; font-size: 13px; }
 .opt-head .btn { min-width: 32px; padding-inline: 0; justify-content: center; }
+
+/* แพ็กเกจในหน้าแก้ไขสินค้า: ไม่ล้นจอ (มือถือไม่ต้องเลื่อนซ้าย-ขวา) */
+.drawer.pe-full .drawer-body { overflow-x: hidden; }
+.drawer.pe-full .field, .drawer.pe-full .field > .input, .drawer.pe-full .input { min-width: 0; }
+.opt-r1 { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.opt-r2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px; align-items: end; }
+@media (max-width: 560px) {
+  .opt-r1 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .opt-r1 > :first-child { grid-column: 1 / -1; }
+  .opt-r2 .field > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .opt-head .opt-grp { font-size: 12.5px; }
+}

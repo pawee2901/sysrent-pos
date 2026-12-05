@@ -250,7 +250,7 @@ export function ProductsClient({ catImages = {}, catImgReady = false, products, 
                 : <small className="faint" style={{ fontSize: 12 }}>ต้องรัน SQL 0029_product_images.sql ก่อน ถึงจะใส่รูปสินค้าได้หลายรูป</small>}
               {galleryReady && <small className="faint" style={{ fontSize: 12 }}>รูปบนสุด (โลโก้) ใช้ในการ์ดสินค้า · รูปเพิ่มเติมแสดงต่อท้ายในหน้าสินค้า · กด ‹ เพื่อเลื่อนลำดับ · ระบบย่อรูปให้อัตโนมัติก่อนอัป</small>}</div>
             <label className="field"><span>ชื่อสินค้า</span><input className="input" value={f.name} maxLength={80} onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+            <div className="pe-two" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: 10 }}>
               <label className="field"><span>หมวด</span>
                 <select className="input" value={f.category} onChange={async (e) => {
                   if (e.target.value !== '__new') { setF({ ...f, category: e.target.value }); return; }
@@ -311,14 +311,14 @@ export function ProductsClient({ catImages = {}, catImgReady = false, products, 
                     <button type="button" className="btn ghost sm" disabled={i === 0} onClick={() => moveOpt(i, -1)} aria-label="ย้ายขึ้น" title="ย้ายขึ้น">↑</button>
                     <button type="button" className="btn ghost sm" disabled={i === f.options.length - 1} onClick={() => moveOpt(i, 1)} aria-label="ย้ายลง" title="ย้ายลง">↓</button>
                   </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1.3fr 1fr 1fr', gap: 8 }}>
+                  <div className="opt-r1">
                     <label className="field"><span>ชื่อแพ็กเกจ</span><input className="input" value={o.name} placeholder="เช่น 30 วัน" onChange={(e) => setOpt(i, { name: e.target.value })} /></label>
                     <label className="field"><span>ราคาขาย ฿</span><input className="input" value={o.price} placeholder="เช่น 99" inputMode="decimal" onChange={(e) => setOpt(i, { price: e.target.value.replace(/[^\d.]/g, '') })} /></label>
                     <label className="field"><span>ราคาก่อนลด ฿</span><input className="input" value={o.compare_at} placeholder="ไม่บังคับ" inputMode="decimal" onChange={(e) => setOpt(i, { compare_at: e.target.value.replace(/[^\d.]/g, '') })} /></label>
                   </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr auto', gap: 8, alignItems: 'end' }}>
+                  <div className="opt-r2">
                     <label className="field"><span>ใช้ได้กี่วัน</span><input className="input" value={o.duration_days} placeholder="เช่น 30" inputMode="numeric" onChange={(e) => setOpt(i, { duration_days: e.target.value.replace(/\D/g, '') })} /></label>
-                    <label className="field"><span>ต้นทุน ฿ (ร้านเห็นคนเดียว)</span><input className="input" value={o.cost} placeholder="ไม่บังคับ" inputMode="decimal" onChange={(e) => setOpt(i, { cost: e.target.value.replace(/[^\d.]/g, '') })} /></label>
+                    <label className="field"><span>ต้นทุน ฿</span><input className="input" value={o.cost} placeholder="ร้านเห็นคนเดียว" inputMode="decimal" onChange={(e) => setOpt(i, { cost: e.target.value.replace(/[^\d.]/g, '') })} /></label>
                     <button type="button" className="btn ghost sm" onClick={() => setF({ ...f, options: f.options.filter((_, j) => j !== i) })} aria-label="ลบแพ็กเกจ"><LineIcon icon="🗑" size={16} /></button>
                   </div>
                   {agentsOn && (
