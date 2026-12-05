@@ -173,13 +173,13 @@ function Preview({ b, d }: { b: Block; d: LayoutInit }) {
   }
 }
 
-/** จัดหน้าแรกแบบลากวาง: แถบกล่อง (ซ้าย) · หน้าร้านจำลอง (กลาง) · ตั้งค่ากล่องที่เลือก (ขวา) */
 /** ขนาดรูปแนะนำต่อช่องของแบบช่อง g (กว้างป้าย 1600 px) — ช่องใหญ่บอกแยก */
 function cellSize(g: keyof typeof RICH_GRIDS, ratio?: number) {
   const gi = RICH_GRIDS[g], H = Math.round((1600 * richRatio(g, ratio)) / 100), cw = Math.round(1600 / gi.cols), ch = Math.round(H / gi.rows);
   return gi.big ? `ใหญ่ ${cw * (gi.big.col ?? 1)}×${ch * (gi.big.row ?? 1)} · เล็ก ${cw}×${ch}` : `ช่องละ ${cw}×${ch} px`;
 }
 
+/** จัดหน้าแรกแบบลากวาง: แถบกล่อง (ซ้าย) · หน้าร้านจำลอง (กลาง) · ตั้งค่ากล่องที่เลือก (ขวา) */
 export function HomeLayout({ init }: { init: LayoutInit }) {
   const router = useRouter();
   const [blocks, setBlocks] = useState<Block[]>(init.blocks);
