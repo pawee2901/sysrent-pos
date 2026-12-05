@@ -80,7 +80,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
   const pvAccent = pv ? accentVars(themeOf(pv)?.accent ?? 'indigo') : {};
   return (
     <CartProvider shop={shop.slug}>
-    <div className="store" suppressHydrationWarning data-style={theme} data-card={shop.card_style ?? 'white'} data-pc={cardLayoutOf(theme, pv ? null : frame.card)} data-fest={fest ?? undefined} data-hover={hover} data-head={headOf(pal) ? '' : undefined} {...shape.attrs} style={{ ...pvAccent, ...paletteVars(pal), ...shape.vars, ...(bg === 'color' ? { ['--tint' as string]: shop.bg_color } : {}), ...(frame.logoH ? { ['--logo-h' as string]: `${frame.logoH}px` } : {}), ...(font ? { ['--font' as string]: fontStack(font.family), ['--font-head' as string]: fontStack(font.family) } : {}) }}>
+    <div className="store" suppressHydrationWarning data-style={theme} data-card={shop.card_style ?? 'white'} data-pc={cardLayoutOf(theme, pv ? null : frame.card)} data-tag={frame.tag ?? 'box'} data-fest={fest ?? undefined} data-hover={hover} data-head={headOf(pal) ? '' : undefined} {...shape.attrs} style={{ ...pvAccent, ...paletteVars(pal), ...shape.vars, ...(bg === 'color' ? { ['--tint' as string]: shop.bg_color } : {}), ...(frame.logoH ? { ['--logo-h' as string]: `${frame.logoH}px` } : {}), ...(font ? { ['--font' as string]: fontStack(font.family), ['--font-head' as string]: fontStack(font.family) } : {}) }}>
       {frame.modeToggle && <ModeScript slug={shop.slug} />}
       {font && <link rel="stylesheet" href={fontHref(font.key)} precedence="default" />}
       <RefCatch />

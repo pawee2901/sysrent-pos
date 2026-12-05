@@ -77,6 +77,8 @@ export function DesignPanel({ init, onLive, onClose }: { init: DesignInit; onLiv
             <button key={c.key} type="button" onClick={() => setF({ ...f, card: c.key })} style={tile(f.card === c.key)} title={c.desc}>
               <CardSketch k={c.key} /><small><b>{c.name}</b></small></button>))}
         </div>
+        <span style={{ fontSize: 13.5, fontWeight: 600, marginTop: 6 }}>ป้ายบนรูปสินค้า <small className="faint">(พรีออเดอร์ · ป้ายที่ร้านตั้ง)</small></span>
+        <div className="lb-seg">{([['box', '▭ สี่เหลี่ยม'], ['ribbon', '▬ แถบล่างรูป'], ['pill', '⬭ แคปซูล'], ['none', 'ไม่แสดง']] as const).map(([k, l]) => <button key={k} type="button" className={(f.tag ?? 'box') === k ? 'on' : ''} onClick={() => setF({ ...f, tag: k === 'box' ? undefined : k })}>{l}</button>)}</div>
         <small className="faint" style={{ fontSize: 11.5 }}>{f.card ? CARD_LAYOUTS.find((c) => c.key === f.card)?.desc : 'ใช้แบบที่ธีมตั้งไว้ เปลี่ยนธีมแล้วการ์ดเปลี่ยนตาม'}</small></div>
 
       <p className="muted" style={{ margin: 0, fontSize: 12.5, lineHeight: 1.6 }}>อยากให้กล่องไหนขึ้น<b>ทุกหน้า</b> (เช่น แถบโปรโมชั่น · แถบความมั่นใจ) แตะกล่องนั้น แล้วเลือก &quot;แสดงที่หน้า: ทุกหน้า&quot;</p>

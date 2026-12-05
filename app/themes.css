@@ -1082,3 +1082,15 @@
 .store .plan-grp:first-child { margin-top: 0; }
 .store .plan-grp::after { content: ''; flex: 1; height: 1px; background: currentColor; opacity: .15; }
 .store .plan-grp span { opacity: .85; }
+
+/* ป้ายบนรูปสินค้า: สี่เหลี่ยม (ค่าเริ่มต้น) · แถบล่างรูป · แคปซูล (ตามธีม) · ไม่แสดง */
+.store.store[data-tag="box"] .pcard-img .tag,
+.store.store[data-tag="ribbon"] .pcard-img .tag { gap: 0; padding: 3px 7px; font-size: 11px; font-weight: 700; line-height: 1.35; letter-spacing: 0; border: 0; box-shadow: 0 2px 6px rgba(0, 0, 0, .18); background: var(--accent); color: var(--accent-ink, #fff); }
+.store.store[data-tag="box"] .pcard-img .tag::before,
+.store.store[data-tag="ribbon"] .pcard-img .tag::before { display: none; }
+.store.store[data-tag="box"] .pcard-img .tag { top: 6px; left: 6px; right: auto; transform: none; border-radius: 4px; }
+.store.store[data-tag="box"] .pcard-img .tag.warn { background: var(--warn); color: #fff; }
+.store.store[data-tag="ribbon"] .pcard-img { overflow: hidden; }
+.store.store[data-tag="ribbon"] .pcard-img .tag { top: auto; bottom: 0; left: 0; right: 0; transform: none; justify-content: center; text-align: center; border-radius: 0; box-shadow: none; padding: 3px 4px; background: color-mix(in srgb, var(--accent) 88%, transparent); }
+.store.store[data-tag="ribbon"] .pcard-img .tag.warn { background: color-mix(in srgb, var(--warn) 90%, transparent); color: #fff; }
+.store.store[data-tag="none"] .pcard-img .tag { display: none; }
