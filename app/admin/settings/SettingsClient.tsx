@@ -175,7 +175,7 @@ export function SettingsClient({ flow, shape: shapeInit, initial, look: lookInit
       {msg && <p role="status" className={`save-toast ${msg.includes('✓') ? 'ok' : 'bad'}`} onClick={() => setMsg('')}>{msg}</p>}
       <div className="tabs-wrap" ref={tabsBox}>
         <nav className="set-tabs" role="tablist">{TABS.map(([k, l]) => (
-          <button key={k} type="button" role="tab" data-tab={k} aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => pickTab(k)}>
+          <button key={k} type="button" role="tab" data-tab={k} aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => (tab === k && matchMedia('(max-width: 1100px)').matches ? setMenu(!menu) : pickTab(k))}>
             {l}{k === 'pay' && !payReady && <i className="dot-warn" title="ยังตั้งไม่ครบ" />}
           </button>))}</nav>
         {/* ☰ ดูทุกแท็บในครั้งเดียว ไม่ต้องเลื่อนข้าง */}
