@@ -13,7 +13,7 @@ export function UserMenu({ username, contact, balance, isAdmin, isAgent = false,
   const [mail, setMail] = useState(email);
   async function editMail() {
     setOpen(false);
-    const v = await input('อีเมลรับแจ้งเตือน', { text: 'แจ้งเมื่อร้านส่งสินค้าสั่งทำ หรือคืนเงิน', value: mail, placeholder: 'you@email.com', ok: 'บันทึก', max: 120, check: (s) => (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s) ? null : 'อีเมลไม่ถูกต้อง') });
+    const v = await input('อีเมลรับแจ้งเตือน', { text: 'แจ้งเมื่อร้านส่งสินค้าพรีออเดอร์ หรือคืนเงิน', value: mail, placeholder: 'you@email.com', ok: 'บันทึก', max: 120, check: (s) => (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s) ? null : 'อีเมลไม่ถูกต้อง') });
     if (!v) return;
     const r = await api('/api/auth/email', { email: v });
     if (!r.ok) { notify(r.error, 'error'); return; }

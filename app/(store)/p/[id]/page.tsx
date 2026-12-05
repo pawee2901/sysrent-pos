@@ -63,7 +63,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
           <div className="pd-sub">
             {p.rating && <a href="#reviews" className="pd-rate">★ {p.rating.avg.toFixed(1)} <small>({p.rating.count} รีวิว)</small></a>}
             <span>ขายแล้ว {p.sold.toLocaleString('th-TH')}</span>
-            {p.inStock ? <span className="pill ok">{p.left === null ? 'พร้อมส่ง' : `พร้อมส่ง ${p.left}`}</span> : p.preorder ? <span className="pill warn">เปิดพรีออเดอร์</span> : <span className="pill bad">หมดชั่วคราว</span>}
+            {p.fulfillment === 'manual' && p.inStock ? <span className="pill warn">พรีออเดอร์</span> : p.inStock ? <span className="pill ok">{p.left === null ? 'พร้อมส่ง' : `พร้อมส่ง ${p.left}`}</span> : p.preorder ? <span className="pill warn">เปิดพรีออเดอร์</span> : <span className="pill bad">หมดชั่วคราว</span>}
             {p.from !== null && <span>เริ่ม {baht(p.from)}</span>}
           </div>
           <BuyBox open={shopOpen(shop)} product={{ id: p.id, name: p.name, image: p.image, template: p.template, fulfillment: p.fulfillment, askInfo: p.askInfo }} options={p.options} preorder={p.preorder ? { note: p.preorderNote } : null}>
@@ -71,7 +71,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
             {p.description && <div className="card desc"><h3>รายละเอียด</h3><p className="muted" style={{ margin: 0, whiteSpace: 'pre-line' }}>{p.description}</p></div>}
           </BuyBox>
           <div className="perks">
-            <div className="card perk"><i><LineIcon icon="⚡" size={20} /></i><span>{p.fulfillment === 'manual' ? 'สินค้าสั่งทำ: จ่ายแล้วร้านทำให้ รับของได้ที่หน้าประวัติการซื้อ' : !p.inStock && p.preorder ? 'พรีออเดอร์: จองแล้วระบบส่งรหัสให้เองทันทีที่ร้านเติมของ (จองก่อนได้ก่อน)' : 'จ่ายแล้วได้รหัสทันที ไม่ต้องรอแอดมิน'}</span></div>
+            <div className="card perk"><i><LineIcon icon="⚡" size={20} /></i><span>{p.fulfillment === 'manual' ? 'พรีออเดอร์: จ่ายแล้วร้านทำให้ รับของได้ที่หน้าประวัติการซื้อ' : !p.inStock && p.preorder ? 'พรีออเดอร์: จองแล้วระบบส่งรหัสให้เองทันทีที่ร้านเติมของ (จองก่อนได้ก่อน)' : 'จ่ายแล้วได้รหัสทันที ไม่ต้องรอแอดมิน'}</span></div>
             <div className="card perk"><i><LineIcon icon="🛡️" size={20} /></i><span>รับประกันตลอดอายุแพ็กเกจ</span></div>
             <div className="card perk"><i><LineIcon icon="🔑" size={20} /></i><span>ดูรหัสได้เองที่ &quot;บัญชีของฉัน&quot;</span></div>
           </div>
