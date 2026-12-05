@@ -19,14 +19,16 @@ const EMAIL = /[^\s|:：,;]+@[^\s|:：,;]+\.[a-z]{2,}/i;
 const clean = (s: string) => s.replace(/\r\n/g, '\n');
 const noSep = (s: string) => s.replace(/^\s*-{3,}\s*$/gm, '───────');
 
-export function StockPanel({ productId, option, left, form, onForm, otp, otpApp, setOtpApp, savedOtpApp, onAdded, targets = [], otpLimit = 0 }: {
+export function StockPanel({ productId, option, left, form, onForm, otp, otpApp, setOtpApp, savedOtpApp, onAdded, targets = [], otpLimit = 0, tab0 = 'add', onTab }: {
   productId: string; option: { id: string; name: string; days: string }; left: number;
   form: DForm | null; onForm: (f: DForm | null) => void;
   otp: Otp; otpApp: string; setOtpApp: (v: string) => void; savedOtpApp: string;
   onAdded: (notice: string) => void; targets?: MoveTarget[]; otpLimit?: number;
+  tab0?: 'add' | 'list'; onTab?: (t: 'add' | 'list') => void;
 }) {
   const [lim, setLim] = useState(String(otpLimit));
-  const [tab, setTab] = useState<'add' | 'list'>('add');
+  const [tab, setTabState] = useState<'add' | 'list'>(tab0);
+  const setTab = (t: 'add' | 'list') => { setTabState(t); onTab?.(t); };
   const [shared, setShared] = useState(false);
   const [split, setSplit] = useState<Split>('line');
   const [text, setText] = useState('');
