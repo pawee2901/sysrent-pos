@@ -1096,8 +1096,12 @@ body.lb-dragging, body.lb-dragging * { cursor: grabbing !important; user-select:
 .cv-links small { color: var(--muted); font-size: 11px; }
 .cv-links i { font-style: normal; color: var(--accent); }
 .lb-canvas.phone .cv-features, .lb-canvas.phone .cv-links { grid-template-columns: 1fr; }
-.lb-canvas.phone .cv-numbers { grid-template-columns: repeat(2, 1fr); }
-.cv-block.half .cv-features, .cv-block.half .cv-numbers, .cv-block.half .cv-links { grid-template-columns: repeat(2, 1fr); }
+/* ตัวเลขเด่นบนมือถือ = เรียงแถวเดียวครบทุกกล่อง (4 กล่องขึ้นไป = 2 แถว) */
+.lb-canvas.phone .cv-numbers { grid-template-columns: repeat(var(--c, 3), minmax(0, 1fr)); gap: 6px; }
+.lb-canvas.phone .cv-numbers[style*="--c:4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.lb-canvas.phone .cv-numbers > div { padding: 8px 4px; min-width: 0; }
+.lb-canvas.phone .cv-numbers b { font-size: 13px; }
+.cv-block.half .cv-features, .cv-block.half .cv-links { grid-template-columns: repeat(2, 1fr); }
 /* แม่แบบ */
 .lb-tpl-btn { background: var(--accent-soft); color: var(--accent); border-color: transparent; font-weight: 600; }
 .lb-tpl-bg { z-index: 120; align-items: flex-start; overflow-y: auto; padding: 40px 16px; }
