@@ -119,7 +119,7 @@ export function BankCard({ bank, amount, dim }: { bank: BankInfo; amount: number
   return (
     <div className="qr bank-card" style={{ opacity: dim ? .35 : 1 }}>
       <div className="qr-head" style={{ display: 'flex', alignItems: 'center', gap: 10, justifyContent: 'center' }}>
-        <span aria-hidden style={{ display: 'grid', placeItems: 'center', width: 34, height: 34, borderRadius: 10, background: bank.color, color: '#fff', fontSize: 10.5, fontWeight: 800 }}>{bank.short}</span>
+        <img src={`/banks/${bank.code}.png`} alt="" width={36} height={36} style={{ borderRadius: '50%' }} />
         <span>ธนาคาร{bank.name}</span>
       </div>
       <div style={{ display: 'grid', gap: 10, padding: '14px 4px 4px' }}>

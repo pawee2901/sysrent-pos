@@ -68,7 +68,7 @@ export function PayTarget({ value, onChange, holder }: { value: string; onChange
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(118px, 1fr))', gap: 6 }}>{BANKS.map((b) => (
               <button key={b.code} type="button" aria-pressed={bankCode === b.code} onClick={() => setBank(b.code, acc)}
                 style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '7px 9px', borderRadius: 10, border: `1.5px solid ${bankCode === b.code ? 'var(--accent)' : 'var(--line)'}`, background: bankCode === b.code ? 'var(--accent-soft)' : 'var(--surface)', font: 'inherit', color: 'inherit', cursor: 'pointer', textAlign: 'left' }}>
-                <span aria-hidden style={{ flex: 'none', display: 'grid', placeItems: 'center', width: 28, height: 28, borderRadius: 8, background: b.color, color: '#fff', fontSize: 9, fontWeight: 800 }}>{b.short}</span>
+                <img src={`/banks/${b.code}.png`} alt="" width={30} height={30} style={{ flex: 'none', borderRadius: '50%' }} />
                 <span style={{ fontSize: 12.5, lineHeight: 1.25 }}>{b.name}</span></button>))}</div>
             <input className="input" inputMode="numeric" value={acc} maxLength={15} placeholder="เลขบัญชี (ตัวเลขล้วน 10–15 หลัก)" aria-label="เลขบัญชีธนาคาร" onChange={(e) => setBank(bankCode, e.target.value.replace(/\D/g, ''))} />
             {!bankCode && acc && <small style={{ color: 'var(--bad)' }}>เลือกธนาคารด้วย</small>}
