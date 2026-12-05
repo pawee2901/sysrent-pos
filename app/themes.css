@@ -1053,3 +1053,8 @@
   .store.store[data-pc="tile"] .pcard-meta > span:last-child { display: none; }
 }
 .hb-social a .hb-social-ic { box-shadow: 0 0 0 2px rgba(255, 255, 255, .35); }
+
+/* รูปโปรไฟล์ในเมนูบัญชี: เต็มกรอบวงกลม (ไม่โดนระยะขอบ / มุม / พื้นหลังของรายการเมนู) */
+.umenu-pop button.umenu-pic { display: grid; place-items: center; flex: none; width: 56px; height: 56px; padding: 0; border-radius: 50%; overflow: visible; }
+.umenu-pop button.umenu-pic img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.umenu-pop button.umenu-pic:hover, .umenu-pop button.umenu-pic:focus-visible { background: var(--grad); filter: brightness(1.05); }
