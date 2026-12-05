@@ -25,6 +25,7 @@ const opt = z.object({
   duration_days: z.number().int().min(1).max(3650).nullable().default(null),
   agent_price: money.nullable().default(null), // ราคาตัวแทน (ร้าน Pro) · null = ตัวแทนซื้อราคาปกติ
   active: z.boolean().default(true),
+  grp: z.string().trim().max(40).default(''), // ตัวคั่นกลุ่มแพ็กเกจ (ไม่บังคับ)
 });
 const prod = z.object({
   name: z.string().trim().min(1, 'ใส่ชื่อสินค้า').max(80),
@@ -119,11 +120,17 @@ async function handlePOST(req: Request) {
     const { data: cur } = await d.from('shop_options').select('id').eq('product_id', pid);
     const keep = new Set(options.filter((o) => o.id).map((o) => o.id!));
     // บันทึกทุกแพ็กเกจพร้อมกัน (เดิมทีละตัว = ช้าเมื่อมีหลายแพ็กเกจ)
+    let grpErr = false;
     const agentRows = (await Promise.all(options.map(async (o, i) => {
       const row = { name: o.name, price: o.price, compare_at: o.compare_at, cost: o.cost, duration_days: o.duration_days, active: o.active, sort: i };
       let oid = o.id;
       if (o.id && (cur ?? []).some((c) => c.id === o.id)) await d.from('shop_options').update(row).eq('id', o.id);
       else oid = (await d.from('shop_options').insert({ ...row, product_id: pid }).select('id').single()).data?.id;
+      if (oid) {
+        // กลุ่ม (ตัวคั่น) · ยังไม่รัน 0069 = ข้ามถ้าไม่ได้ใส่กลุ่ม
+        const { error: ge } = await d.from('shop_options').update({ grp: o.grp }).eq('id', oid);
+        if (ge && o.grp) grpErr = true;
+      }
       return oid ? { option_id: oid, agent_price: o.agent_price ?? null, price: o.price } : null;
     }))).filter((r): r is { option_id: string; agent_price: number | null; price: number } => !!r);
     // ราคาตัวแทน: มีค่า (และถูกกว่าราคาขาย) = บันทึก · ว่าง = ลบ (ตัวแทนซื้อราคาปกติ) · ยังไม่รัน 0016 = ข้าม
@@ -143,6 +150,7 @@ async function handlePOST(req: Request) {
       const list = await shopCategories(sid);
       if (!list.includes(p.category) && list.length < 40) await d.from('shops').update({ categories: [...list, p.category] }).eq('id', sid);
     }
+    if (grpErr) return fail('บันทึกสินค้าแล้ว แต่ยังใส่ตัวคั่นกลุ่มแพ็กเกจไม่ได้: รัน SQL 0069_option_groups.sql ก่อน', 500);
     return NextResponse.json({ ok: true, id: pid });
   }
 

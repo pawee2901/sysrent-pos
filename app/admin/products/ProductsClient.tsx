@@ -15,15 +15,15 @@ import type { DForm } from './DeliveryForm';
 import dcss from './dform.module.css';
 import { StockModal } from './StockModal';
 
-type OptF = { id?: string; name: string; price: string; compare_at: string; cost: string; duration_days: string; agent_price: string; active: boolean };
+type OptF = { id?: string; name: string; price: string; compare_at: string; cost: string; duration_days: string; agent_price: string; active: boolean; grp: string };
 type Form = { id?: string; name: string; category: string; description: string; image: string; template: string; fulfillment: 'stock' | 'slot' | 'manual'; badge: string; askInfo: string; active: boolean; options: OptF[]; preorder: boolean; preorderNote: string; preorderLimit: string; tier: string; stockOrder: string; draftKey?: string };
 const num = (s: string) => (s.trim() === '' ? null : Number(s));
 /** ช่องที่ยังไม่ได้กรอก (ว่าง = ครบแล้ว) */
 const missing = (f: Form) => [!f.name.trim() && 'ชื่อสินค้า', !f.options.length && 'แพ็กเกจ', f.options.some((o) => !(Number(o.price) > 0)) && 'ราคาขาย', f.options.some((o) => !o.name.trim()) && 'ชื่อแพ็กเกจ'].filter(Boolean).join(' · ');
-const blank = (): Form => ({ name: '', category: '', description: '', image: '', template: '', fulfillment: 'stock', badge: '', askInfo: '', active: true, preorder: false, preorderNote: '', preorderLimit: '', tier: '', stockOrder: 'oldest', options: [{ name: '30 วัน', price: '', compare_at: '', cost: '', duration_days: '30', agent_price: '', active: true }] });
+const blank = (): Form => ({ name: '', category: '', description: '', image: '', template: '', fulfillment: 'stock', badge: '', askInfo: '', active: true, preorder: false, preorderNote: '', preorderLimit: '', tier: '', stockOrder: 'oldest', options: [{ name: '30 วัน', price: '', compare_at: '', cost: '', duration_days: '30', agent_price: '', active: true, grp: '' }] });
 const fromProduct = (p: Product, ap: Record<string, number> = {}): Form => ({
   id: p.id, name: p.name, category: p.category, description: p.description, image: p.image, template: p.template, fulfillment: p.fulfillment, badge: p.badge, askInfo: p.askInfo, active: p.active, preorder: p.preorder, preorderNote: p.preorderNote, preorderLimit: p.preorderLimit ? String(p.preorderLimit) : '', tier: p.tier ?? '', stockOrder: p.stockOrder ?? 'oldest',
-  options: p.options.map((o) => ({ id: o.id, name: o.name, price: String(o.price), compare_at: o.compareAt?.toString() ?? '', cost: o.cost?.toString() ?? '', duration_days: o.durationDays?.toString() ?? '', agent_price: ap[o.id]?.toString() ?? '', active: o.active })),
+  options: p.options.map((o) => ({ id: o.id, name: o.name, price: String(o.price), compare_at: o.compareAt?.toString() ?? '', cost: o.cost?.toString() ?? '', duration_days: o.durationDays?.toString() ?? '', agent_price: ap[o.id]?.toString() ?? '', active: o.active, grp: o.group ?? '' })),
 });
 
 /** แบบร่างสินค้า (กรอกไม่ครบก็เก็บได้ · กลับมาทำต่อทีหลัง): รัน 0066 แล้ว = ฐานข้อมูล (ทุกเครื่อง / ทุกคนในทีม) · ยังไม่รัน = เก็บในเครื่องนี้ */
@@ -114,7 +114,7 @@ export function ProductsClient({ catImages = {}, catImgReady = false, products, 
     const r = await api<{ id: string }>('/api/admin/products', { action: 'save', id: f.id, data: {
       name: f.name, category: f.category, description: f.description, image: f.image, template: f.template, fulfillment: f.fulfillment, badge: f.badge, ask_info: f.askInfo, active: f.active,
       preorder: f.fulfillment === 'stock' && f.preorder, preorder_note: f.preorderNote.trim(), preorder_limit: f.preorderLimit ? Number(f.preorderLimit) : null, tier: f.tier, stock_order: f.stockOrder,
-      options: f.options.map((o) => ({ id: o.id, name: o.name, price: Number(o.price), compare_at: num(o.compare_at), cost: num(o.cost), duration_days: num(o.duration_days), agent_price: num(o.agent_price), active: o.active })),
+      options: f.options.map((o) => ({ id: o.id, name: o.name, price: Number(o.price), compare_at: num(o.compare_at), cost: num(o.cost), duration_days: num(o.duration_days), agent_price: num(o.agent_price), active: o.active, grp: o.grp.trim() })),
     } });
     setBusy(false);
     if (!r.ok) { setMsg(r.error); return; }
@@ -153,6 +153,7 @@ export function ProductsClient({ catImages = {}, catImgReady = false, products, 
     if (r.data.notice) notify(r.data.notice, 'info');
     router.refresh();
   }
+  const moveOpt = (i: number, d: -1 | 1) => { if (!f) return; const o = [...f.options]; const j = i + d; if (j < 0 || j >= o.length) return; [o[i], o[j]] = [o[j], o[i]]; setF({ ...f, options: o }); };
   const setOpt = (i: number, patch: Partial<OptF>) => f && setF({ ...f, options: f.options.map((o, j) => (j === i ? { ...o, ...patch } : o)) });
   const shown = products.filter((p) => !q.trim() || p.name.toLowerCase().includes(q.trim().toLowerCase()));
   const live = products.filter((p) => p.active);
@@ -303,7 +304,13 @@ export function ProductsClient({ catImages = {}, catImgReady = false, products, 
             <div style={{ display: 'grid', gap: 8 }}>
               <span className="faint" style={{ fontSize: 12 }}>ราคาก่อนลด = ราคาเดิมที่โชว์ขีดฆ่าข้าง ๆ ราคาขาย (เช่น <s>฿129</s> ฿99) · ไม่ใส่ก็ได้</span>
               {f.options.map((o, i) => (
-                <div key={i} className="card" style={{ padding: 10, display: 'grid', gap: 8, opacity: o.active ? 1 : .6 }}>
+                <div key={o.id ?? `n${i}`} className="card" style={{ padding: 10, display: 'grid', gap: 8, opacity: o.active ? 1 : .6 }}>
+                  <div className="opt-head">
+                    <b className="faint">แพ็กเกจ {i + 1}</b>
+                    <input className="input opt-grp" list="opt-grps" value={o.grp} maxLength={40} placeholder="ตัวคั่นกลุ่ม (ไม่บังคับ) เช่น ทุกอุปกรณ์" aria-label="ตัวคั่นกลุ่ม" onChange={(e) => setOpt(i, { grp: e.target.value })} />
+                    <button type="button" className="btn ghost sm" disabled={i === 0} onClick={() => moveOpt(i, -1)} aria-label="ย้ายขึ้น" title="ย้ายขึ้น">↑</button>
+                    <button type="button" className="btn ghost sm" disabled={i === f.options.length - 1} onClick={() => moveOpt(i, 1)} aria-label="ย้ายลง" title="ย้ายลง">↓</button>
+                  </div>
                   <div style={{ display: 'grid', gridTemplateColumns: '1.3fr 1fr 1fr', gap: 8 }}>
                     <label className="field"><span>ชื่อแพ็กเกจ</span><input className="input" value={o.name} placeholder="เช่น 30 วัน" onChange={(e) => setOpt(i, { name: e.target.value })} /></label>
                     <label className="field"><span>ราคาขาย ฿</span><input className="input" value={o.price} placeholder="เช่น 99" inputMode="decimal" onChange={(e) => setOpt(i, { price: e.target.value.replace(/[^\d.]/g, '') })} /></label>
@@ -325,7 +332,9 @@ export function ProductsClient({ catImages = {}, catImgReady = false, products, 
                   )}
                 </div>
               ))}
-              <button type="button" className="btn sm" onClick={() => setF({ ...f, options: [...f.options, { name: '', price: '', compare_at: '', cost: '', duration_days: '', agent_price: '', active: true }] })}>+ เพิ่มแพ็กเกจ</button>
+              <datalist id="opt-grps">{[...new Set(f.options.map((o) => o.grp.trim()).filter(Boolean))].map((g) => <option key={g} value={g} />)}</datalist>
+              <span className="faint" style={{ fontSize: 12 }}>ตัวคั่นกลุ่ม = หัวข้อเหนือแพ็กเกจในหน้าสินค้า · แพ็กเกจที่อยู่ติดกันและกลุ่มเดียวกันจะอยู่ใต้หัวข้อเดียว · ว่าง = ไม่มีหัวข้อ</span>
+              <button type="button" className="btn sm" onClick={() => setF({ ...f, options: [...f.options, { name: '', price: '', compare_at: '', cost: '', duration_days: '', agent_price: '', active: true, grp: f.options[f.options.length - 1]?.grp ?? '' }] })}>+ เพิ่มแพ็กเกจ</button>
             </div>
             {msg && <p style={{ color: msg.startsWith('เพิ่มสต็อก') ? 'var(--ok)' : 'var(--bad)', margin: 0 }} role="alert">{msg}</p>}
             </div>

@@ -2,7 +2,7 @@ import { ratings } from '@/lib/reviews';
 import 'server-only';
 import { db } from '@/lib/db';
 
-export type Option = { id: string; name: string; price: number; compareAt: number | null; cost: number | null; durationDays: number | null; active: boolean; stock: number | null };
+export type Option = { id: string; name: string; price: number; compareAt: number | null; cost: number | null; durationDays: number | null; active: boolean; stock: number | null; group?: string };
 export type Product = {
   id: string; name: string; category: string; description: string; image: string; template: string; badge: string; askInfo: string;
   fulfillment: 'stock' | 'slot' | 'manual'; options: Option[]; from: number | null; left: number | null; inStock: boolean; sold: number; active: boolean; sort: number;
@@ -33,7 +33,7 @@ export async function loadProducts(shopId: string, opts: { id?: string; includeH
   const rows = (data ?? []) as unknown as Row[];
   const optionIds = rows.flatMap((r) => r.shop_options.map((o) => o.id));
   const productIds = rows.map((r) => r.id);
-  const [stock, slots, sold, pre, rates, tiers, orders] = await Promise.all([
+  const [stock, slots, sold, pre, rates, tiers, orders, grps] = await Promise.all([
     optionIds.length ? d.from('shop_option_stock').select('option_id, available').in('option_id', optionIds) : Promise.resolve({ data: [] }),
     productIds.length ? d.from('shop_slots').select('shop_accounts!inner(product_id, renew_at)').eq('status', 'free').eq('shop_accounts.status', 'active').in('shop_accounts.product_id', productIds).limit(5000) : Promise.resolve({ data: [] }),
     productIds.length ? d.from('shop_order_items').select('product_id, qty').in('product_id', productIds).eq('status', 'delivered').limit(20000) : Promise.resolve({ data: [] }),
@@ -44,7 +44,10 @@ export async function loadProducts(shopId: string, opts: { id?: string; includeH
     productIds.length ? d.from('shop_products').select('id, tier').in('id', productIds) : Promise.resolve({ data: [] }),
     // ลำดับส่งของ (ยังไม่รัน 0064 = error → ลงก่อนส่งก่อน)
     productIds.length ? d.from('shop_products').select('id, stock_order').in('id', productIds) : Promise.resolve({ data: [] }),
+    // กลุ่มแพ็กเกจ (ยังไม่รัน 0069 = error → ไม่มีตัวคั่น)
+    optionIds.length ? d.from('shop_options').select('id, grp').in('id', optionIds) : Promise.resolve({ data: [] }),
   ]);
+  const grpBy = new Map(((grps.data ?? []) as { id: string; grp: string }[]).map((x) => [x.id, x.grp ?? '']));
   const orderBy = new Map(((orders.data ?? []) as { id: string; stock_order: string }[]).map((x) => [x.id, x.stock_order ?? 'oldest']));
   const tierBy = new Map(((tiers.data ?? []) as { id: string; tier: string }[]).map((x) => [x.id, x.tier ?? '']));
   const preBy = new Map(((pre.data ?? []) as { id: string; preorder: boolean; preorder_note: string; preorder_limit: number | null }[]).map((x) => [x.id, x]));
@@ -64,7 +67,7 @@ export async function loadProducts(shopId: string, opts: { id?: string; includeH
 
   return rows.map((r) => {
     const options = r.shop_options.filter((o) => o.active || opts.includeHidden).sort((a, b) => a.sort - b.sort || a.price - b.price).map((o) => ({
-      id: o.id, name: o.name, price: Number(o.price), compareAt: o.compare_at === null ? null : Number(o.compare_at), cost: o.cost === null ? null : Number(o.cost), durationDays: o.duration_days, active: o.active,
+      id: o.id, name: o.name, price: Number(o.price), compareAt: o.compare_at === null ? null : Number(o.compare_at), cost: o.cost === null ? null : Number(o.cost), durationDays: o.duration_days, active: o.active, group: grpBy.get(o.id) ?? '',
       stock: r.fulfillment === 'stock' ? avail.get(o.id) ?? 0 : r.fulfillment === 'slot' ? fitting(r.id, o.duration_days ?? 30) : null,
     }));
     const live = options.filter((o) => o.active);

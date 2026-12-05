@@ -2,13 +2,13 @@
 import { LineIcon } from '@/components/LineIcon';
 import { loginUrl } from '@/lib/routes';
 import { to } from '@/lib/routes';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useCart, baht, api } from '@/components/Cart';
 import { input } from '@/components/dialog';
 
-type Opt = { id: string; name: string; price: number; compareAt: number | null; stock: number | null };
+type Opt = { id: string; name: string; price: number; compareAt: number | null; stock: number | null; group?: string };
 type P = { id: string; name: string; image: string; template: string; fulfillment: string; askInfo: string };
 
 /** เลือกแพ็กเกจ → ใส่ตะกร้า / ซื้อเลย (ไปหน้าจ่ายเงินทันที) */
@@ -55,12 +55,17 @@ export function BuyBox({ product, options, open, preorder = null, children }: { 
       <div className="plans" role="radiogroup" aria-label="แพ็กเกจ">
         {options.map((x, i) => {
           const out = x.stock !== null && x.stock < 1 && !isPre(x);
+          const g = x.group?.trim() ?? '';
+          const head = g && g !== (options[i - 1]?.group?.trim() ?? '');
           return (
-            <button key={x.id} type="button" role="radio" aria-checked={i === pick} disabled={out} className={`plan${i === pick ? ' on' : ''}`} onClick={() => { setPick(i); setMsg(''); setAdded(false); }} style={out ? { opacity: .5 } : undefined}>
+            <Fragment key={x.id}>
+            {head && <div className="plan-grp" role="presentation"><span>{g}</span></div>}
+            <button type="button" role="radio" aria-checked={i === pick} disabled={out} className={`plan${i === pick ? ' on' : ''}`} onClick={() => { setPick(i); setMsg(''); setAdded(false); }} style={out ? { opacity: .5 } : undefined}>
               {i === pick && <i className="plan-check" aria-hidden>✓</i>}
               {x.compareAt && x.compareAt > x.price && <em className="plan-off">-{Math.round((1 - x.price / x.compareAt) * 100)}%</em>}
               <span className="muted" style={{ fontSize: 14 }}>{x.name}{out ? ' · หมด' : isPre(x) ? ' · พรีออเดอร์' : ''}</span><b>{baht(x.price)}</b>{x.compareAt && x.compareAt > x.price ? <s>{baht(x.compareAt)}</s> : <s>&nbsp;</s>}
             </button>
+            </Fragment>
           );
         })}
       </div>

@@ -1431,3 +1431,9 @@ body.lb-dragging, body.lb-dragging * { cursor: grabbing !important; user-select:
 .kp-list li > b { color: var(--accent); }
 @keyframes kp-in { from { opacity: 0; transform: translateY(-4px) scale(.98); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .kp-list { animation: none; } }
+
+/* หัวแพ็กเกจ: ลำดับ · ตัวคั่นกลุ่ม · ย้ายขึ้นลง */
+.opt-head { display: flex; align-items: center; gap: 6px; }
+.opt-head > b { font-size: 12px; white-space: nowrap; }
+.opt-head .opt-grp { flex: 1; min-width: 0; height: 32px; font-size: 13px; }
+.opt-head .btn { min-width: 32px; padding-inline: 0; justify-content: center; }

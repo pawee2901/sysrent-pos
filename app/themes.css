@@ -1076,3 +1076,9 @@
   .store .plan { padding: 11px 14px 11px 12px; }
   .store .plan b { font-size: 18px; }
 }
+
+/* ตัวคั่นกลุ่มแพ็กเกจ (หน้าสินค้า) */
+.store .plan-grp { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; margin: 6px 0 -2px; font-size: 13px; font-weight: 700; color: var(--text, inherit); }
+.store .plan-grp:first-child { margin-top: 0; }
+.store .plan-grp::after { content: ''; flex: 1; height: 1px; background: currentColor; opacity: .15; }
+.store .plan-grp span { opacity: .85; }
