@@ -5,6 +5,7 @@ import { pushLine, shopLine, signLink, type LineMessage } from '@/lib/line';
 import { notifyRenewal } from '@/lib/notify';
 import { slipServiceConfigured, verifySlip } from '@/lib/slip-service';
 import { receiverIsShop } from '@/lib/slip-receiver';
+import { fmtAccount, isBankTarget, parseBank, payTargetError } from '@/lib/thaiqr';
 import type { Shop } from '@/lib/shop';
 
 /**
@@ -127,6 +128,7 @@ const shopUrl = (slug: string) => `https://${slug}.${process.env.SHOP_ROOT_DOMAI
 /** ลูกค้ากดปุ่มแพ็กเกจ → สร้าง QR ยอด = ราคาแพ็กเกจ + ค่าธรรมเนียม (คิดที่เซิร์ฟเวอร์ ลูกค้าแก้ไม่ได้) */
 export async function createRenewalPay(shop: ShopLite, lineUserId: string, renewalId: string, optionId: string): Promise<{ ok: true; messages: LineMessage[] } | { ok: false; error: string }> {
   if (!shop.promptpay_id) return { ok: false, error: 'ร้านยังไม่ได้ตั้งพร้อมเพย์ กรุณาติดต่อร้าน' };
+  if (payTargetError(shop.promptpay_id)) return { ok: false, error: 'ช่องทางรับเงินของร้านตั้งค่าไม่ถูกต้อง กรุณาติดต่อร้าน' };
   const d = db();
   const { data: rr } = await d.from('shop_renewals').select('*').eq('id', renewalId).eq('shop_id', shop.id).eq('line_user_id', lineUserId).maybeSingle();
   const r = rr as RenewalRow | null;
@@ -149,6 +151,7 @@ export async function createRenewalPay(shop: ShopLite, lineUserId: string, renew
   if (error || !p) { console.error('[renewals] pay insert', error?.message); return { ok: false, error: 'สร้าง QR ไม่สำเร็จ กรุณาลองใหม่' }; }
 
   const qr = `${shopUrl(shop.slug)}/api/line/qr/${p.id}?t=${signLink(p.id)}`;
+  const bank = isBankTarget(shop.promptpay_id) ? parseBank(shop.promptpay_id) : null; // บัญชีธนาคาร = ส่งเลขบัญชีแทนรูป QR
   return { ok: true, messages: [
     { type: 'flex', altText: `ต่ออายุ ${r.customer_email} · ยอดชำระ ${baht(amount)}`, contents: {
       type: 'bubble',
@@ -162,11 +165,12 @@ export async function createRenewalPay(shop: ShopLite, lineUserId: string, renew
           { type: 'text', text: 'ยอดชำระ', weight: 'bold' },
           { type: 'text', text: baht(amount), weight: 'bold', align: 'end', color: ACCENT },
         ] },
-        { type: 'text', text: `สแกนจ่ายภายใน ${hhmm(p.expires_at)} น.`, size: 'xs', color: MUTED },
+        { type: 'text', text: `${bank ? "โอน" : "สแกนจ่าย"}ภายใน ${hhmm(p.expires_at)} น.`, size: 'xs', color: MUTED },
       ] },
     } },
-    { type: 'image', originalContentUrl: qr, previewImageUrl: qr },
-    { type: 'text', text: `สแกน QR พร้อมเพย์ด้านบน ยอด ${baht(amount)}\nโอนแล้วส่ง "รูปสลิป" ในแชทนี้ได้เลย ระบบตรวจและต่ออายุให้อัตโนมัติ` },
+    ...(bank ? [{ type: 'text', text: `โอนเข้าบัญชี\n🏦 ${bank.name}\nเลขบัญชี ${fmtAccount(bank.account)}\nชื่อ ${shop.receiver_name.split(',')[0]?.trim() ?? ''}\nยอด ${baht(amount)}\n\nโอนแล้วส่ง "รูปสลิป" ในแชทนี้ได้เลย ระบบตรวจและต่ออายุให้อัตโนมัติ` }]
+      : [{ type: 'image', originalContentUrl: qr, previewImageUrl: qr },
+        { type: 'text', text: `สแกน QR พร้อมเพย์ด้านบน ยอด ${baht(amount)}\nโอนแล้วส่ง "รูปสลิป" ในแชทนี้ได้เลย ระบบตรวจและต่ออายุให้อัตโนมัติ` }]),
   ] };
 }
 

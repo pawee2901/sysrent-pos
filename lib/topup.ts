@@ -1,6 +1,7 @@
 import 'server-only';
 import { db } from '@/lib/db';
 import { promptPayQrSvg } from '@/lib/promptpay';
+import { isBankTarget, parseBank, payTargetError, type BankAcc } from '@/lib/thaiqr';
 import type { Shop } from '@/lib/shop';
 import { bankAutoOn, uniqueAmount } from '@/lib/bank';
 import { slipServiceConfigured } from '@/lib/slip-service';
@@ -10,12 +11,14 @@ export const QR_TTL_MS = 10 * 60_000;     // QR ใช้ได้ 10 นาท�
 export const SLIP_GRACE_MS = 10 * 60_000; // อัปสลิปได้อีก 10 นาทีหลัง QR หมด
 export const MAX_ATTEMPTS = 5;            // 1 QR อัปสลิปได้ไม่เกิน 5 ครั้ง (กันเปลืองโควตาตรวจสลิปของร้าน)
 
-export type TopupQr = { topupId: string; amount: number; expiresAt: string; deadline: string; qrSvg: string; auto: boolean; slip: boolean };
+export type TopupQr = { topupId: string; amount: number; expiresAt: string; deadline: string; qrSvg: string; auto: boolean; slip: boolean; bank?: BankAcc & { holder: string } };
 export type TopupErr = { error: string; status: number };
 
 /** สร้าง QR พร้อมเพย์ของร้าน (เติมกระเป๋า หรือจ่ายออเดอร์ตรงเมื่อมี payOrder) */
 export async function createTopup(shop: Shop, customerId: string, amount: number, payOrder: string | null): Promise<TopupQr | TopupErr> {
   if (!shop.promptpay_id) return { error: 'ร้านยังไม่ได้ตั้งค่าพร้อมเพย์ กรุณาติดต่อร้านทาง LINE', status: 503 };
+  // เลขที่ตั้งผิดรูปแบบ (เช่น เลขบัญชีใส่ในช่องพร้อมเพย์) = ไม่สร้าง QR กันเงินไปผิดคน
+  if (payTargetError(shop.promptpay_id)) return { error: 'ช่องทางรับเงินของร้านตั้งค่าไม่ถูกต้อง กรุณาติดต่อร้านทาง LINE', status: 503 };
   const d = db();
   const { count } = await d.from('shop_topups').select('id', { count: 'exact', head: true }).eq('customer_id', customerId).gte('created_at', new Date(Date.now() - 3_600_000).toISOString());
   if ((count ?? 0) >= 10) return { error: 'สร้าง QR บ่อยเกินไป กรุณาลองใหม่ภายหลัง', status: 429 };
@@ -37,12 +40,16 @@ export async function createTopup(shop: Shop, customerId: string, amount: number
   }
   if (!data) return { error: 'สร้าง QR ไม่สำเร็จ กรุณาลองใหม่', status: 500 };
   const pay = Number(data.amount);
-  let qrSvg: string;
-  try { qrSvg = await promptPayQrSvg(shop.promptpay_id, pay); } catch { return { error: 'เลขพร้อมเพย์ของร้านไม่ถูกต้อง กรุณาติดต่อร้าน', status: 503 }; }
+  // บัญชีธนาคาร = ไม่มี QR ลูกค้าโอนตามเลขบัญชีแล้วอัปสลิป
+  const bankAcc = isBankTarget(shop.promptpay_id) ? parseBank(shop.promptpay_id) : null;
+  let qrSvg = '';
+  if (bankAcc) { /* ไม่มี QR */ }
+  else try { qrSvg = await promptPayQrSvg(shop.promptpay_id, pay); } catch { return { error: 'เลขพร้อมเพย์ของร้านไม่ถูกต้อง กรุณาติดต่อร้าน', status: 503 }; }
   return {
     topupId: data.id, amount: pay, expiresAt: data.expires_at,
     deadline: new Date(new Date(data.expires_at).getTime() + SLIP_GRACE_MS).toISOString(), qrSvg,
     // อัปสลิปได้เมื่อ: มีบริการตรวจสลิป (Thunder / SlipOK) · หรือเปิดรับเงินอัตโนมัติ (สลิปช่วยจับคู่) · หรือมี AI อ่านสลิป
     auto, slip: slipServiceConfigured() || auto || slipAiConfigured(),
+    ...(bankAcc ? { bank: { ...bankAcc, holder: shop.receiver_name.split(',')[0]?.trim() ?? '' } } : {}),
   };
 }

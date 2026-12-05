@@ -1,5 +1,5 @@
 import { WALLET_LOW, ownerWallet } from '@/lib/sysrent-wallet';
-import { isQrPayload } from '@/lib/thaiqr';
+import { isQrPayload, parseBank } from '@/lib/thaiqr';
 import { WalletTopup } from '@/components/WalletTopup';
 import { db } from '@/lib/db';
 import { baht } from '@/lib/shop';
@@ -29,7 +29,7 @@ export default async function AdminPayments() {
         <div className="card kpi"><span className="lbl">กระเป๋าเงิน SysRent</span><span className="val num" style={{ color: wallet !== null && wallet < WALLET_LOW ? 'var(--bad)' : undefined }}>{wallet === null ? '—' : baht(wallet)}</span>
           <span className={`delta${wallet !== null && wallet < WALLET_LOW ? ' down' : ' mute'}`} style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>{wallet !== null && wallet < WALLET_LOW ? 'ใกล้หมด' : 'จ่ายค่าตรวจสลิป'} <WalletTopup label="เติมเงิน" className="btn primary sm" /></span></div>
         <div className="card kpi"><span className="lbl">ค่าตรวจสลิปเดือนนี้</span><span className="val num">{baht(Number(usage?.charged ?? 0))}</span><span className="delta mute">฿{shop.slip_overage.toFixed(2)}/สลิป · ตัดจากกระเป๋า SysRent</span></div>
-        <div className="card kpi"><span className="lbl">พร้อมเพย์ของร้าน</span><span className="val" style={{ fontSize: 18 }}>{!shop.promptpay_id ? 'ยังไม่ตั้ง' : isQrPayload(shop.promptpay_id) ? 'QR Code' : `•••${shop.promptpay_id.replace(/\D/g, '').slice(-4)}`}</span><span className={`delta${shop.promptpay_id ? ' mute' : ' down'}`}>{shop.promptpay_id ? shop.receiver_name || 'ตั้งชื่อบัญชีด้วย' : 'ตั้งในหน้าตั้งค่าร้าน'}</span></div>
+        <div className="card kpi"><span className="lbl">พร้อมเพย์ของร้าน</span><span className="val" style={{ fontSize: 18 }}>{!shop.promptpay_id ? 'ยังไม่ตั้ง' : isQrPayload(shop.promptpay_id) ? 'QR Code' : parseBank(shop.promptpay_id) ? `${parseBank(shop.promptpay_id)!.short} •••${parseBank(shop.promptpay_id)!.account.slice(-4)}` : `•••${shop.promptpay_id.replace(/\D/g, '').slice(-4)}`}</span><span className={`delta${shop.promptpay_id ? ' mute' : ' down'}`}>{shop.promptpay_id ? shop.receiver_name || 'ตั้งชื่อบัญชีด้วย' : 'ตั้งในหน้าตั้งค่าร้าน'}</span></div>
       </div>
       <section className="card"><div className="card-head"><h2>รายการโอนล่าสุด</h2><span className="muted">สลิปที่ไม่ผ่านจะบอกสาเหตุ</span></div>
         {!rows?.length ? <p className="muted card-pad" style={{ margin: 0 }}>ยังไม่มีรายการ</p> : (

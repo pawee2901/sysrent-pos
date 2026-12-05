@@ -3,11 +3,42 @@
  * ร้านเลือกได้ 2 แบบ เก็บในช่อง promptpay_id ช่องเดียว:
  *   - ตัวเลข: เบอร์ 10 หลัก / เลข 13 หลัก / e-Wallet 15 หลัก
  *   - QR Code: ข้อความในรูป QR (ขึ้นต้น 000201) เช่น QR พร้อมเพย์ของบัญชี · QR ร้านค้า (K SHOP / แม่มณี / ถุงเงิน)
+ *   - บัญชีธนาคาร: bank:<รหัสธนาคาร>:<เลขบัญชี> → ลูกค้าเห็นชื่อธนาคาร + เลขบัญชี (กดคัดลอก) โอนแล้วอัปสลิป (ไม่มี QR)
  * ตอนลูกค้าจ่าย ระบบสร้าง QR ใหม่จากข้อความนั้น + ใส่ยอดเงิน → ลูกค้าสแกนแล้วยอดขึ้นเอง
  */
 export type Tlv = { tag: string; value: string };
 
 export const isQrPayload = (v: string | null | undefined) => !!v && /^0002\d{2}/.test(v) && v.length > 30;
+
+/* ---------- บัญชีธนาคาร ---------- */
+export const BANKS: { code: string; name: string; short: string; color: string }[] = [
+  { code: 'kbank', name: 'กสิกรไทย', short: 'KBANK', color: '#138f2d' },
+  { code: 'scb', name: 'ไทยพาณิชย์', short: 'SCB', color: '#4e2e7f' },
+  { code: 'bbl', name: 'กรุงเทพ', short: 'BBL', color: '#1e4598' },
+  { code: 'ktb', name: 'กรุงไทย', short: 'KTB', color: '#1ba5e1' },
+  { code: 'bay', name: 'กรุงศรีอยุธยา', short: 'BAY', color: '#fec43b' },
+  { code: 'ttb', name: 'ทหารไทยธนชาต', short: 'ttb', color: '#0050f0' },
+  { code: 'gsb', name: 'ออมสิน', short: 'GSB', color: '#eb198d' },
+  { code: 'baac', name: 'ธ.ก.ส.', short: 'BAAC', color: '#4b9b1d' },
+  { code: 'ghb', name: 'อาคารสงเคราะห์', short: 'GHB', color: '#f57d23' },
+  { code: 'uob', name: 'ยูโอบี', short: 'UOB', color: '#0b3979' },
+  { code: 'cimb', name: 'ซีไอเอ็มบี ไทย', short: 'CIMB', color: '#7e2f36' },
+  { code: 'kkp', name: 'เกียรตินาคินภัทร', short: 'KKP', color: '#635f98' },
+  { code: 'lhb', name: 'แลนด์ แอนด์ เฮ้าส์', short: 'LH', color: '#6d6e71' },
+  { code: 'tisco', name: 'ทิสโก้', short: 'TISCO', color: '#12549f' },
+  { code: 'icbc', name: 'ไอซีบีซี (ไทย)', short: 'ICBC', color: '#c50f1c' },
+  { code: 'ibank', name: 'อิสลามแห่งประเทศไทย', short: 'iBank', color: '#184615' },
+];
+export type BankAcc = { code: string; name: string; short: string; color: string; account: string };
+export const isBankTarget = (v: string | null | undefined) => !!v && v.startsWith('bank:');
+export const bankTarget = (code: string, account: string) => `bank:${code}:${account.replace(/\D/g, '')}`;
+export function parseBank(v: string): BankAcc | null {
+  const m = v.match(/^bank:([a-z]+):(\d{10,15})$/);
+  const b = m && BANKS.find((x) => x.code === m[1]);
+  return b ? { ...b, account: m![2] } : null;
+}
+/** 123-4-56789-0 (แบบที่ธนาคารส่วนใหญ่ใช้กับเลข 10 หลัก) */
+export const fmtAccount = (a: string) => (a.length === 10 ? `${a.slice(0, 3)}-${a.slice(3, 4)}-${a.slice(4, 9)}-${a.slice(9)}` : a);
 
 export function parseTlv(s: string): Tlv[] | null {
   const out: Tlv[] = [];
@@ -78,7 +109,17 @@ export function payloadWithAmount(payload: string, amount: number): string {
 
 /** เลขพร้อมเพย์ที่ใช้เทียบกับสลิป (โหมดตัวเลข = เลขนั้น · โหมด QR = เลขที่อยู่ใน QR · QR ร้านค้า = รหัสร้าน) */
 export function payIdOf(v: string): string {
+  if (isBankTarget(v)) return parseBank(v)?.account ?? '';
   if (!isQrPayload(v)) return v.replace(/\D/g, '');
   const r = readThaiQr(v);
   return 'error' in r ? '' : r.id.replace(/\D/g, '');
+}
+
+/** ตรวจค่าที่ร้านตั้ง (ทั้ง 3 แบบ) · null = ใช้ได้ */
+export function payTargetError(v: string): string | null {
+  if (!v) return null;
+  if (isBankTarget(v)) return parseBank(v) ? null : 'เลือกธนาคาร และใส่เลขบัญชี 10–15 หลัก';
+  if (isQrPayload(v)) { const r = readThaiQr(v); return 'error' in r ? r.error : null; }
+  if (/^\d{10}$/.test(v) && !v.startsWith('0')) return 'เบอร์พร้อมเพย์ต้องขึ้นต้นด้วย 0 · ถ้าเป็นเลขบัญชีธนาคาร ให้เลือกแบบ "บัญชีธนาคาร"';
+  return /^(\d{10}|\d{13}|\d{15})$/.test(v) ? null : 'พร้อมเพย์ต้องเป็นเบอร์ 10 หลัก, เลข 13 หลัก หรือ e-Wallet 15 หลัก';
 }

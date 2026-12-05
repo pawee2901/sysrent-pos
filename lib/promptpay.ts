@@ -1,5 +1,5 @@
 import 'server-only';
-import { isQrPayload, payloadWithAmount, crc16 } from '@/lib/thaiqr';
+import { isQrPayload, isBankTarget, payloadWithAmount, crc16 } from '@/lib/thaiqr';
 
 /**
  * สร้างข้อความ QR พร้อมเพย์ (มาตรฐาน EMVCo / Thai QR Payment) พร้อมจำนวนเงิน
@@ -7,6 +7,7 @@ import { isQrPayload, payloadWithAmount, crc16 } from '@/lib/thaiqr';
  * สแกนจ่ายได้จากแอปธนาคารทุกธนาคาร ไม่ต้องให้ลูกค้าเลือกธนาคาร
  */
 export function promptPayPayload(id: string, amount: number): string {
+  if (isBankTarget(id)) throw new Error('บัญชีธนาคาร: ไม่มี QR');
   if (isQrPayload(id)) return payloadWithAmount(id, amount); // ร้านอัป QR ไว้ = ใช้ QR นั้น + ใส่ยอด
   const target = id.replace(/\D/g, '');
   let acc: string;

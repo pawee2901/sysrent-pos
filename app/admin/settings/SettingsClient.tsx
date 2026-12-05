@@ -1,7 +1,7 @@
 'use client';
 import { LineIcon } from '@/components/LineIcon';
 import { PayTarget } from './PayTarget';
-import { isQrPayload } from '@/lib/thaiqr';
+import { isQrPayload, payTargetError } from '@/lib/thaiqr';
 import { ask } from '@/components/dialog';
 import { ImgHint } from '@/components/ImgHint';
 import { useEffect, useRef, useState } from 'react';
@@ -165,7 +165,7 @@ export function SettingsClient({ flow, shape: shapeInit, initial, look: lookInit
     setMsg(b.ok ? 'บันทึกแล้ว ✓' : b.error);
     if (b.ok) { Object.entries(accentVars(f.accent)).forEach(([k, v]) => document.documentElement.style.setProperty(k, v)); router.refresh(); }
   }
-  const payReady = !!(f.promptpay_id && f.receiver_name);
+  const payReady = !!(f.promptpay_id && f.receiver_name) && !payTargetError(f.promptpay_id);
   const withPreview = tab === 'shop' || tab === 'look' || tab === 'home';
 
   return (
@@ -288,7 +288,7 @@ export function SettingsClient({ flow, shape: shapeInit, initial, look: lookInit
 
           {tab === 'pay' && <section className="card"><div className="card-head"><h2>รับเงิน</h2><span className={`pill ${payReady ? 'ok' : 'warn'}`}>{payReady ? 'พร้อมใช้' : 'ยังตั้งไม่ครบ'}</span><button type="button" className="btn primary sm" disabled={busy} onClick={() => save()}>บันทึก</button></div>
             <div className="form">
-              <PayTarget value={f.promptpay_id} onChange={(v) => setF({ ...f, promptpay_id: v })} />
+              <PayTarget value={f.promptpay_id} holder={f.receiver_name} onChange={(v) => setF({ ...f, promptpay_id: v })} />
               <label className="field"><span>ชื่อบัญชีตามสลิป (คั่น , ได้หลายแบบ)</span><input className="input" value={f.receiver_name} maxLength={200} placeholder="นาย สมชาย ใจดี, MR. SOMCHAI J" onChange={(e) => setF({ ...f, receiver_name: e.target.value })} /></label>
               <p className="muted" style={{ margin: 0, fontSize: 13 }}>✓ ตรวจสลิปอัตโนมัติโดย SysRent — ระบบเช็กว่าโอนเข้าเลขพร้อมเพย์ / ชื่อบัญชีนี้จริง · เงินเข้าบัญชีร้านโดยตรง{isQrPayload(f.promptpay_id) ? ' · ใช้ QR ร้านค้า ระบบเทียบชื่อบัญชีในสลิป ใส่ชื่อให้ตรงกับที่ขึ้นในสลิป' : ''}</p>
             </div></section>}
