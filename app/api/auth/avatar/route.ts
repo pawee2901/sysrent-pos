@@ -24,8 +24,16 @@ export async function POST(req: Request) {
   if (cur.error) return fail(MISSING, 500);
   let buf: Buffer;
   try {
-    buf = await sharp(Buffer.from(await file.arrayBuffer()), { limitInputPixels: 40_000_000 })
-      .rotate().resize(256, 256, { fit: 'cover', position: 'attention' }).webp({ quality: 82 }).toBuffer();
+    const src = await sharp(Buffer.from(await file.arrayBuffer()), { limitInputPixels: 40_000_000 }).rotate().toBuffer();
+    // รูปที่แคปมาจากหน้าจอ (รูปโปรไฟล์วงกลมบนพื้นดำ/ขาว) = ตัดขอบสีพื้นเดียวกันออกก่อน รูปจะได้เต็มวง
+    // ตัดได้แค่ขอบ — ถ้าตัดแล้วเหลือไม่ถึงครึ่ง (รูปพื้นเรียบทั้งรูป) ใช้รูปเดิม
+    let pic = src;
+    try {
+      const meta = await sharp(src).metadata();
+      const t = await sharp(src).trim({ threshold: 24 }).toBuffer({ resolveWithObject: true });
+      if (meta.width && meta.height && t.info.width >= meta.width * 0.5 && t.info.height >= meta.height * 0.5) pic = t.data;
+    } catch { /* ไม่มีขอบให้ตัด */ }
+    buf = await sharp(pic).resize(256, 256, { fit: 'cover', position: 'attention' }).webp({ quality: 82 }).toBuffer();
   } catch { return fail('ไฟล์นี้ไม่ใช่รูปภาพ หรือเปิดไม่ได้'); }
   const path = `${DIR(a.shop.id)}${a.me.id}-${crypto.randomUUID().slice(0, 8)}.webp`;
   const st = d.storage.from('shop-media');
