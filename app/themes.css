@@ -1052,3 +1052,4 @@
   .store.store[data-pc="tile"] .pcard-price { font-size: 14.5px; padding: 5px 12px; }
   .store.store[data-pc="tile"] .pcard-meta > span:last-child { display: none; }
 }
+.hb-social a .hb-social-ic { box-shadow: 0 0 0 2px rgba(255, 255, 255, .35); }

@@ -3,7 +3,8 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { api } from '@/components/Cart';
 import { notify } from '@/components/dialog';
-import { CONTACTS_MAX, CONTACT_KINDS, contactError, type ContactKind, type ContactLink } from '@/lib/contacts';
+import { CONTACTS_MAX, CONTACT_KINDS, contactError, type ContactLink } from '@/lib/contacts';
+import { KindPicker } from './KindPicker';
 
 /** ช่องทางติดต่อร้าน: เพิ่มได้หลายลิงก์ หลายแอป · ชื่อปุ่ม + คำอธิบาย · ใช้กับปุ่มลอย "ติดต่อเรา" และท้ายเว็บ */
 export function ContactLinks({ init, ready, onSaved }: { init: ContactLink[]; ready: boolean; onSaved: (line: string, facebook: string) => void }) {
@@ -13,7 +14,6 @@ export function ContactLinks({ init, ready, onSaved }: { init: ContactLink[]; re
   const [dirty, setDirty] = useState(false);
   const set = (i: number, p: Partial<ContactLink>) => { setList(list.map((c, k) => (k === i ? { ...c, ...p } : c))); setDirty(true); };
   const move = (i: number) => { const a = [...list]; [a[i - 1], a[i]] = [a[i], a[i - 1]]; setList(a); setDirty(true); };
-  const kinds = Object.keys(CONTACT_KINDS) as ContactKind[];
 
   async function save() {
     const links = list.filter((c) => c.url.trim());
@@ -40,8 +40,7 @@ export function ContactLinks({ init, ready, onSaved }: { init: ContactLink[]; re
           return (
             <div key={i} className="ct-item">
               <div className="ct-head">
-                <span className="ct-ic" style={{ background: k.color }}>{k.short}</span>
-                <select className="input" value={c.kind} aria-label="แอป" onChange={(e) => set(i, { kind: e.target.value as ContactKind })}>{kinds.map((x) => <option key={x} value={x}>{CONTACT_KINDS[x].label}</option>)}</select>
+                <KindPicker value={c.kind} onChange={(kind) => set(i, { kind })} />
                 {i > 0 && <button type="button" className="btn ghost sm" aria-label="เลื่อนขึ้น" onClick={() => move(i)}>↑</button>}
                 <button type="button" className="btn ghost sm" aria-label="ลบ" onClick={() => { setList(list.filter((_, x) => x !== i)); setDirty(true); }}>✕</button>
               </div>

@@ -16,6 +16,7 @@ import { latestReviews } from '@/lib/reviews';
 import { CONTACT_KINDS, contactHref } from '@/lib/contacts';
 import { can } from '@/lib/plan';
 import { RequestForm } from '@/components/RequestForm';
+import { BrandIcon } from '@/components/BrandIcon';
 
 const mask = (u: string) => (u.length <= 2 ? u[0] + '*' : `${u[0]}***${u[u.length - 1]}`);
 const ago = (iso: string) => {
@@ -362,7 +363,7 @@ export async function Blocks({ blocks: input, c = '', q = '', topbar = true }: {
       const list = (b.items ?? []).filter((x) => x.link && x.kind);
       return list.length ? <section className="hb hb-social">{b.title && <h2>{b.title}</h2>}<div>{list.map((x, i) => {
         const s = SOCIAL[x.kind!];
-        return <a key={i} href={x.link} target="_blank" rel="noopener noreferrer" style={{ background: s.color }}><span>{s.short}</span>{s.label}</a>;
+        return <a key={i} href={x.link} target="_blank" rel="noopener noreferrer" style={{ background: s.color }}><BrandIcon kind={x.kind!} size={30} className="hb-social-ic" />{s.label}</a>;
       })}</div></section> : null;
     }
     if (b.type === 'spotlight') {

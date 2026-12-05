@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { BrandIcon } from '@/components/BrandIcon';
 import { Icon } from '@/components/Icon';
 import { CONTACT_KINDS, contactHref, type ContactLink } from '@/lib/contacts';
 
@@ -32,7 +33,7 @@ export function ContactFab({ links }: { links: ContactLink[] }) {
             const k = CONTACT_KINDS[c.kind];
             return (
               <a key={i} role="menuitem" href={contactHref(c)} {...ext(c)} className="contact-row">
-                <span className="contact-row-ic" style={{ background: k.color }}>{k.short}</span>
+                <BrandIcon kind={c.kind} size={34} />
                 <span className="contact-row-t"><b>{c.label || k.label}</b>{c.note && <small>{c.note}</small>}</span>
               </a>
             );
