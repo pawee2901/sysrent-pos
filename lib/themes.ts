@@ -42,3 +42,21 @@ export const activeTheme = (key: string, owned: string[]) => (canUseTheme(key, o
 /** ธีมที่ร้านมีสิทธิ์: Max ได้ธีมพิเศษทุกแบบ · แพ็กเกจอื่นตามที่ซื้อ */
 export const ownedThemes = (plan: string | null | undefined, owned: string[] | null | undefined) =>
   can(plan, 'premium_themes') ? THEMES.filter((t) => t.premium).map((t) => t.key) : owned ?? [];
+
+/* ---------- รูปแบบการ์ดสินค้า (โครงต่างกันจริง ไม่ใช่แค่สี) → .store[data-pc] ใน app/themes.css ---------- */
+export type CardLayout = 'classic' | 'shop' | 'row' | 'poster' | 'tile';
+export const CARD_LAYOUTS: { key: CardLayout; name: string; desc: string }[] = [
+  { key: 'classic', name: 'มาตรฐาน', desc: 'รูปบน ชื่อ-ราคาล่าง' },
+  { key: 'shop', name: 'มีปุ่มซื้อ', desc: 'แบบร้านออนไลน์ มีปุ่ม "ซื้อเลย" ใต้การ์ด' },
+  { key: 'row', name: 'รายการแนวนอน', desc: 'รูปเล็กซ้าย ราคาขวา อ่านง่าย ดูได้ทีละหลายชิ้น' },
+  { key: 'poster', name: 'โปสเตอร์', desc: 'รูปเต็มการ์ด ชื่อ-ราคาทับบนรูป แบบแอปดูหนัง' },
+  { key: 'tile', name: 'ไอคอนกลาง', desc: 'รูปกลมกลางการ์ด ราคาเป็นปุ่มแคปซูล น่ารัก' },
+];
+/** การ์ดตั้งต้นของแต่ละธีม (ร้านเลือกทับเองได้ที่ "สี · หัว/ท้ายเว็บ") */
+export const THEME_CARD: Record<string, CardLayout> = {
+  modern: 'shop', minimal: 'row', cute: 'tile', glass: 'poster', pop: 'shop', neon: 'poster', luxe: 'row',
+  candy: 'tile', kitty: 'tile', cloud: 'tile', carbon: 'shop', tactical: 'row', steel: 'row', cyber: 'shop',
+  noir: 'poster', clay: 'tile', arcade: 'classic', stream: 'poster', sticker: 'tile',
+};
+export const cardLayoutOf = (theme: string, pick?: string | null): CardLayout =>
+  CARD_LAYOUTS.some((c) => c.key === pick) ? (pick as CardLayout) : THEME_CARD[theme] ?? 'classic';

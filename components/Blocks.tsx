@@ -32,6 +32,8 @@ function Card({ p }: { p: Product }) {
         <span className="pcard-name">{p.name}</span>
         <span className="pcard-price">{p.from !== null && <>{p.options.length > 1 && <small>เริ่ม </small>}{baht(p.from)}</>}{compare > (p.from ?? 0) && <s className="faint" style={{ fontSize: 13, marginLeft: 6, fontWeight: 400 }}>{baht(compare)}</s>}</span>
         <span className="pcard-meta"><span>{p.rating ? <span className="pcard-rate">★ {p.rating.avg.toFixed(1)} <small>({p.rating.count})</small></span> : p.left === null ? 'พร้อมส่ง' : p.left ? `เหลือ ${p.left}` : p.preorder ? 'เปิดจอง' : 'หมด'}</span><span>ขายแล้ว {p.sold.toLocaleString('th-TH')}</span></span>
+        {/* ปุ่มซื้อ: โชว์เฉพาะการ์ดบางแบบ (.store[data-pc]) */}
+        <span className="pcard-cta" aria-hidden>{p.inStock ? 'ซื้อเลย' : p.preorder ? 'จองเลย' : 'หมด'}</span>
       </div>
     </Link>
   );

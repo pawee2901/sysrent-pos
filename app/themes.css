@@ -976,3 +976,79 @@
 @media (max-width: 860px) {
   .store .pd-media { margin-inline: auto; width: 100%; }
 }
+
+/* =============================================================
+   รูปแบบการ์ดสินค้า .store[data-pc] — โครงต่างกันจริง (ตั้งต้นตามธีม · ร้านเลือกทับได้)
+   classic = แบบเดิม · shop = มีปุ่มซื้อ · row = แนวนอน · poster = รูปเต็มการ์ด · tile = ไอคอนกลาง
+   ============================================================= */
+.pcard-cta { display: none; }
+
+/* --- shop: การ์ดร้านออนไลน์ + ปุ่มซื้อเต็มความกว้าง --- */
+.store.store[data-pc="shop"] .pcard-cta { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 10px; padding: 9px 12px; border-radius: var(--btn-r, var(--radius-sm, 12px)); background: var(--accent); color: var(--accent-ink, #fff); font-weight: 700; font-size: 14px; transition: filter .15s, transform .15s; }
+.store.store[data-pc="shop"] .pcard-cta::before { content: '🛒'; font-size: 13px; }
+.store.store[data-pc="shop"] .pcard:hover .pcard-cta { filter: brightness(1.08); transform: translateY(-1px); }
+.store.store[data-pc="shop"] .pcard.out .pcard-cta { background: var(--surface-2, #eee); color: var(--muted); }
+.store.store[data-pc="shop"] .pcard.out .pcard-cta::before { content: none; }
+.store.store[data-pc="shop"] .pcard-body { flex: 1; }
+
+/* --- row: แนวนอน รูปเล็กซ้าย ข้อมูลกลาง ปุ่มขวา --- */
+.store.store[data-pc="row"] .grid { grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; }
+.store.store[data-pc="row"] .hb-scroll { grid-auto-columns: minmax(290px, 330px); }
+.store.store[data-pc="row"] .pcard { flex-direction: row; align-items: center; gap: 14px; padding: 10px 12px 10px 10px; margin-top: 0; transform: none; }
+.store.store[data-pc="row"] .pcard:hover { transform: translateX(3px); }
+.store.store[data-pc="row"] .pcard::before, .store.store[data-pc="row"] .pcard::after { content: none; }
+.store.store[data-pc="row"] .pcard-img { flex: 0 0 84px; width: 84px; border-radius: 16px; overflow: hidden; }
+.store.store[data-pc="row"] .pcard-img::before { content: none !important; }
+.store.store[data-pc="row"] .pcard-img .applogo.xl { font-size: 28px; }
+.store.store[data-pc="row"] .pcard-img .tag { top: 4px; left: 4px; padding: 1px 6px; font-size: 10px; }
+.store.store[data-pc="row"] .pcard.out .pcard-img::after { content: 'หมด'; font-size: 13px; }
+.store.store[data-pc="row"] .pcard-body { padding: 0; min-width: 0; display: grid; grid-template-columns: 1fr auto; grid-template-areas: "name cta" "price cta" "meta cta"; column-gap: 10px; row-gap: 2px; align-items: center; }
+.store.store[data-pc="row"] .pcard-name { grid-area: name; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.store.store[data-pc="row"] .pcard-price { grid-area: price; font-size: 17px; }
+.store.store[data-pc="row"] .pcard-meta { grid-area: meta; justify-content: flex-start; gap: 10px; padding-top: 0; margin: 0; }
+.store.store[data-pc="row"] .pcard-cta { grid-area: cta; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--accent-soft, color-mix(in srgb, var(--accent) 14%, transparent)); color: var(--accent); font-size: 0; transition: background .15s, color .15s; }
+.store.store[data-pc="row"] .pcard-cta::after { content: '›'; font-size: 24px; line-height: 1; font-weight: 700; margin-top: -2px; }
+.store.store[data-pc="row"] .pcard:hover .pcard-cta { background: var(--accent); color: var(--accent-ink, #fff); }
+.store.store[data-pc="row"] .pcard.out .pcard-cta { opacity: .4; }
+
+/* --- poster: รูปเต็มการ์ด 3:4 ชื่อ-ราคาทับบนรูป --- */
+.store.store[data-pc="poster"] .pcard { position: relative; padding: 0; aspect-ratio: 3 / 4; overflow: hidden; color: #fff; text-align: left; }
+.store.store[data-pc="poster"] .pcard-img { position: absolute; inset: 0; border-radius: 0; border: 0; clip-path: none; }
+.store.store[data-pc="poster"] .pcard-img .applogo.xl { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; box-shadow: none; transform: none; font-size: 64px; }
+.store.store[data-pc="poster"] .pcard-img .tag { top: 10px; left: 10px; }
+.store.store[data-pc="poster"] .pcard-img::before { z-index: 3; }
+.store.store[data-pc="poster"] .pcard-body { position: relative; z-index: 2; margin-top: auto; flex: none; padding: 56px 12px 12px; background: linear-gradient(180deg, transparent, rgba(0, 0, 0, .55) 38%, rgba(0, 0, 0, .88)); gap: 2px; }
+.store.store[data-pc="poster"] .pcard-name { color: #fff; font-size: 15.5px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-shadow: 0 1px 6px rgba(0, 0, 0, .5); }
+.store.store[data-pc="poster"] .pcard-price { color: #fff; -webkit-text-fill-color: #fff; background: none; font-size: 19px; text-shadow: 0 1px 6px rgba(0, 0, 0, .5); }
+.store.store[data-pc="poster"] .pcard-price small, .store.store[data-pc="poster"] .pcard-price s { color: rgba(255, 255, 255, .7) !important; }
+.store.store[data-pc="poster"] .pcard-meta { color: rgba(255, 255, 255, .72); padding-top: 4px; }
+.store.store[data-pc="poster"] .pcard-rate { color: #fbbf24; }
+.store.store[data-pc="poster"] .pcard-rate small { color: rgba(255, 255, 255, .7); }
+.store.store[data-pc="poster"] .pcard.out .pcard-img::after { z-index: 1; }
+.store.store[data-pc="poster"] .pcard:hover .pcard-img :is(img, .applogo) { transform: scale(1.06); }
+
+/* --- tile: รูปกลมกลางการ์ด ข้อความกลาง ราคาเป็นปุ่มแคปซูล --- */
+.store.store[data-pc="tile"] .pcard { align-items: center; text-align: center; padding: 18px 12px 14px; }
+.store.store[data-pc="tile"] .pcard-img { width: 64%; max-width: 150px; border-radius: 50%; overflow: visible; background: none; border: 0; }
+.store.store[data-pc="tile"] .pcard-img .applogo.xl { border-radius: 50%; box-shadow: 0 10px 22px -10px color-mix(in srgb, var(--accent) 70%, transparent), 0 0 0 5px color-mix(in srgb, var(--accent) 14%, var(--surface)); font-size: 40px; }
+.store.store[data-pc="tile"] .pcard-img .tag { top: -6px; left: 50%; transform: translateX(-50%); white-space: nowrap; }
+.store.store[data-pc="tile"] .pcard.out .pcard-img::after { border-radius: 50%; font-size: 13px; }
+.store.store[data-pc="tile"] .pcard-body { align-items: center; padding: 12px 4px 0; width: 100%; }
+.store.store[data-pc="tile"] .pcard-name { font-size: 15px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.store.store[data-pc="tile"] .pcard-meta { order: 1; justify-content: center; gap: 8px; padding-top: 2px; margin: 0; }
+.store.store[data-pc="tile"] .pcard-price { order: 2; margin-top: 10px; padding: 6px 16px; border-radius: 999px; background: var(--accent); color: var(--accent-ink, #fff); -webkit-text-fill-color: currentColor; font-size: 16px; box-shadow: 0 6px 14px -6px color-mix(in srgb, var(--accent) 80%, transparent); }
+.store.store[data-pc="tile"] .pcard-price small, .store.store[data-pc="tile"] .pcard-price s { color: inherit !important; opacity: .8; }
+.store.store[data-pc="tile"] .pcard.out .pcard-price { background: var(--surface-2, #eee); color: var(--muted); box-shadow: none; }
+
+@media (max-width: 760px) {
+  .store.store[data-pc="row"] .grid { grid-template-columns: 1fr; gap: 8px; }
+  .store.store[data-pc="row"] .pcard-img { flex-basis: 68px; width: 68px; border-radius: 14px; }
+  .store.store[data-pc="row"] .pcard-cta { width: 32px; height: 32px; }
+  .store.store[data-pc="shop"] .pcard-cta { padding: 7px 8px; font-size: 13px; }
+  .store.store[data-pc="poster"] .pcard-body { padding: 44px 10px 10px; }
+  .store.store[data-pc="poster"] .pcard-name { font-size: 14px; }
+  .store.store[data-pc="poster"] .pcard-meta > span:last-child { display: none; }
+  .store.store[data-pc="tile"] .pcard { padding: 14px 8px 12px; }
+  .store.store[data-pc="tile"] .pcard-price { font-size: 14.5px; padding: 5px 12px; }
+  .store.store[data-pc="tile"] .pcard-meta > span:last-child { display: none; }
+}

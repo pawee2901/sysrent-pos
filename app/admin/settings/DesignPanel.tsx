@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { api } from '@/components/Cart';
 import { notify } from '@/components/dialog';
 import { PALETTES, okHex, type Frame, type Palette } from '@/lib/palette';
+import { CARD_LAYOUTS, type CardLayout } from '@/lib/themes';
 
 export type DesignInit = { ready: boolean; palette: Palette; frame: Frame };
 const FIELDS: [keyof Palette, string, string][] = [
@@ -68,6 +69,16 @@ export function DesignPanel({ init, onLive, onClose }: { init: DesignInit; onLiv
         <label className="lb-check" style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13.5 }}><input type="checkbox" checked={f.search !== false} onChange={(e) => setF({ ...f, search: e.target.checked })} />โชว์ช่องค้นหาที่หัวเว็บ</label>
         <label className="lb-check" style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13.5 }}><input type="checkbox" checked={!!f.catnav} onChange={(e) => setF({ ...f, catnav: e.target.checked })} />เมนูหมวดสินค้าใต้หัวเว็บ (ทุกหน้า)</label>
         <label className="lb-check" style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13.5 }}><input type="checkbox" checked={!!f.modeToggle} onChange={(e) => setF({ ...f, modeToggle: e.target.checked })} />ปุ่มให้ลูกค้าสลับโหมดมืด / สว่าง 🌙</label></div>
+      <div className="field"><span>รูปแบบการ์ดสินค้า</span>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(96px, 1fr))', gap: 8 }}>
+          <button type="button" onClick={() => setF({ ...f, card: undefined })} style={tile(!f.card)}>
+            <span style={{ display: 'grid', placeItems: 'center', height: 46, borderRadius: 8, border: '1px dashed var(--line)', fontSize: 11 }}>ตามธีม</span><small>แต่ละธีมไม่เหมือนกัน</small></button>
+          {CARD_LAYOUTS.map((c) => (
+            <button key={c.key} type="button" onClick={() => setF({ ...f, card: c.key })} style={tile(f.card === c.key)} title={c.desc}>
+              <CardSketch k={c.key} /><small><b>{c.name}</b></small></button>))}
+        </div>
+        <small className="faint" style={{ fontSize: 11.5 }}>{f.card ? CARD_LAYOUTS.find((c) => c.key === f.card)?.desc : 'ใช้แบบที่ธีมตั้งไว้ เปลี่ยนธีมแล้วการ์ดเปลี่ยนตาม'}</small></div>
+
       <p className="muted" style={{ margin: 0, fontSize: 12.5, lineHeight: 1.6 }}>อยากให้กล่องไหนขึ้น<b>ทุกหน้า</b> (เช่น แถบโปรโมชั่น · แถบความมั่นใจ) แตะกล่องนั้น แล้วเลือก &quot;แสดงที่หน้า: ทุกหน้า&quot;</p>
 
       <div className="field"><span>ท้ายเว็บ</span>
@@ -80,6 +91,17 @@ export function DesignPanel({ init, onLive, onClose }: { init: DesignInit; onLiv
       <div className="lb-props-foot"><button type="button" className="btn primary" style={{ width: '100%' }} disabled={busy || !init.ready} onClick={save}>{busy ? 'กำลังบันทึก…' : 'บันทึกการออกแบบร้าน'}</button></div>
     </div>
   );
+}
+
+/** ภาพร่างเล็กของการ์ดแต่ละแบบ */
+function CardSketch({ k }: { k: CardLayout }) {
+  const a = 'var(--accent)', s = 'color-mix(in srgb, var(--accent) 25%, var(--surface))', l = 'var(--line)';
+  const box: React.CSSProperties = { height: 46, borderRadius: 8, border: `1px solid ${l}`, padding: 4, display: 'flex', gap: 3, background: 'var(--surface)' };
+  const bar = (w: string, c = l, h = 4) => <i style={{ display: 'block', width: w, height: h, borderRadius: 2, background: c }} />;
+  if (k === 'row') return <span style={{ ...box, flexDirection: 'column', justifyContent: 'center' }}>{[0, 1].map((i) => <span key={i} style={{ display: 'flex', alignItems: 'center', gap: 3 }}><i style={{ width: 13, height: 13, borderRadius: 3, background: s }} /><span style={{ flex: 1, display: 'grid', gap: 2 }}>{bar('80%')}{bar('45%', a)}</span><i style={{ width: 7, height: 7, borderRadius: '50%', background: a }} /></span>)}</span>;
+  if (k === 'poster') return <span style={{ ...box, padding: 0, overflow: 'hidden', background: `linear-gradient(180deg, ${s} 40%, #222)`, flexDirection: 'column', justifyContent: 'flex-end', gap: 2 }}><span style={{ padding: '0 5px 5px', display: 'grid', gap: 2 }}>{bar('70%', '#fff')}{bar('40%', '#fff')}</span></span>;
+  if (k === 'tile') return <span style={{ ...box, flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}><i style={{ width: 16, height: 16, borderRadius: '50%', background: s }} />{bar('55%')}<i style={{ width: '45%', height: 7, borderRadius: 9, background: a }} /></span>;
+  return <span style={{ ...box, flexDirection: 'column' }}><i style={{ flex: 1, borderRadius: 4, background: s }} />{bar('70%')}{k === 'shop' ? <i style={{ height: 7, borderRadius: 3, background: a }} /> : bar('40%', a)}</span>;
 }
 
 const tile = (on: boolean): React.CSSProperties => ({ display: 'grid', gap: 4, padding: 6, borderRadius: 12, border: `1.5px solid ${on ? 'var(--accent)' : 'var(--line)'}`, background: on ? 'var(--accent-soft)' : 'var(--surface)', cursor: 'pointer', font: 'inherit', color: 'inherit', textAlign: 'center', fontSize: 11.5 });

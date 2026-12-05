@@ -732,10 +732,10 @@ a.hb-link:hover { transform: translateY(-2px); border-color: var(--accent); }
 .hb-plist { padding: 4px 16px; }
 .hb-plist a { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .hb-plist a:last-child { border-bottom: 0; }
-.hb-plist a > span { flex: 1; display: grid; font-weight: 600; min-width: 0; }
+.hb-plist a > span:not(.applogo) { flex: 1; display: grid; font-weight: 600; min-width: 0; }
 .hb-plist small { font-weight: 400; color: var(--muted); font-size: 12px; }
 .hb-plist b { color: var(--accent); }
-.hb-plist .applogo { width: 40px; height: 40px; border-radius: 12px; font-size: 15px; }
+.hb-plist .applogo { flex: none; width: 40px; height: 40px; border-radius: 12px; font-size: 15px; }
 .hb-pair .hb-feats, .hb-pair .hb-links { grid-template-columns: repeat(2, 1fr); }
 .hb-pair .hb-spot { grid-template-columns: 1fr; }
 @media (max-width: 760px) {
