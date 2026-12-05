@@ -556,6 +556,10 @@ a.promo:hover img { transform: scale(1.03); }
 .hb-image { overflow: hidden; border-radius: 22px; border: 1px solid var(--line); box-shadow: var(--shadow); background: var(--surface); }
 .hb-image img { display: block; width: 100%; height: auto; transition: transform .4s cubic-bezier(.2, .8, .2, 1); }
 a.hb-image:hover img { transform: scale(1.02); }
+/* จอคอม: รูปหลายรูปเรียงกัน (แกลเลอรี 2 ช่อง · เมนูรูป · รูปคู่ข้างกัน) ไม่ให้ใหญ่ล้นจอ — จัดกลางและจำกัดความกว้าง */
+@media (min-width: 900px) {
+  .hb-gallery.c2, .hb-rich, .hb-pair:not(.solo):not(:has(.hb-cell > :not(.hb-image))) { max-width: 1000px; margin-left: auto; margin-right: auto; }
+}
 .hb-notice { padding: 14px 18px; border-radius: 16px; font-weight: 600; text-align: center; white-space: pre-line; color: #fff; background: var(--grad, var(--accent)); box-shadow: var(--shadow); }
 .hb-notice.ok { background: var(--ok); }
 .hb-notice.warn { background: var(--warn); }
