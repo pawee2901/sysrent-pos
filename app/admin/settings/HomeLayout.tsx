@@ -174,6 +174,12 @@ function Preview({ b, d }: { b: Block; d: LayoutInit }) {
 }
 
 /** จัดหน้าแรกแบบลากวาง: แถบกล่อง (ซ้าย) · หน้าร้านจำลอง (กลาง) · ตั้งค่ากล่องที่เลือก (ขวา) */
+/** ขนาดรูปแนะนำต่อช่องของแบบช่อง g (กว้างป้าย 1600 px) — ช่องใหญ่บอกแยก */
+function cellSize(g: keyof typeof RICH_GRIDS, ratio?: number) {
+  const gi = RICH_GRIDS[g], H = Math.round((1600 * richRatio(g, ratio)) / 100), cw = Math.round(1600 / gi.cols), ch = Math.round(H / gi.rows);
+  return gi.big ? `ใหญ่ ${cw * (gi.big.col ?? 1)}×${ch * (gi.big.row ?? 1)} · เล็ก ${cw}×${ch}` : `ช่องละ ${cw}×${ch} px`;
+}
+
 export function HomeLayout({ init }: { init: LayoutInit }) {
   const router = useRouter();
   const [blocks, setBlocks] = useState<Block[]>(init.blocks);
@@ -686,7 +692,8 @@ export function HomeLayout({ init }: { init: LayoutInit }) {
                           style={{ display: 'grid', gap: 6, padding: 8, minWidth: 0, borderRadius: 12, border: `1.5px solid ${on ? 'var(--accent)' : 'var(--line)'}`, background: on ? 'var(--accent-soft)' : 'var(--surface)', cursor: 'pointer', font: 'inherit', color: 'inherit', overflow: 'hidden' }}>
                           {/* ภาพย่อ: กรอบสัดส่วนเดียวกันทุกแบบ ตารางวางกลางกรอบ (กันช่องล้นออกนอกปุ่ม) */}
                           <div style={{ ...r.grid, gap: 2, width: '100%', minWidth: 0, aspectRatio: '5 / 3' }}>{Array.from({ length: r.cells }, (_, i) => <i key={i} style={{ ...(i === 0 ? r.first : {}), borderRadius: 3, background: on ? 'var(--accent)' : 'var(--faint)', opacity: on ? 0.8 : 0.45 }} />)}</div>
-                          <small style={{ fontSize: 11.5, fontWeight: 600 }}>{RICH_GRIDS[g].label}</small></button>); })}</div></div>
+                          <small style={{ fontSize: 11.5, fontWeight: 600 }}>{RICH_GRIDS[g].label}</small>
+                          <small className="faint" style={{ fontSize: 10.5, lineHeight: 1.3 }}>{cellSize(g, b.ratio)}</small></button>); })}</div></div>
                     <div className="field"><span>ความสูงของป้าย <small className="faint">({h}% ของความกว้าง{b.ratio === undefined ? ' · ค่าเริ่มต้น' : ''})</small></span>
                       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>{([[25, 'เตี้ย'], [richDefaultRatio(b.grid), 'แบบ LINE'], [50, 'กลาง'], [75, 'สูง'], [100, 'จัตุรัส']] as [number, string][]).sort((x, y) => x[0] - y[0]).map(([v, l]) => (
                         <button key={l} type="button" className={`btn sm${h === v ? ' primary' : ''}`} onClick={() => patch(b.id, { ratio: v === richDefaultRatio(b.grid) ? undefined : v })}>{l}</button>))}</div>
@@ -696,7 +703,7 @@ export function HomeLayout({ init }: { init: LayoutInit }) {
                     <small className="faint" style={{ fontSize: 12 }}>อัปรูปทีละช่องได้เลย ไม่ต้องทำรูปเดียวแล้วตัดแบ่ง · ช่องที่ไม่มีรูป = แสดงข้อความแทน</small>
                     {cells.map((x, i) => (
                       <div key={i} className="lb-item" style={{ display: 'grid', gap: 6 }}>
-                        <div className="lb-item-head"><b>ช่อง {i + 1}{i === 0 && RICH_GRIDS[b.grid ?? '2x2'].big ? ' (ช่องใหญ่)' : ''}</b></div>
+                        <div className="lb-item-head"><b>ช่อง {i + 1}{i === 0 && gi.big ? ' (ช่องใหญ่)' : ''}</b><small className="faint" style={{ marginLeft: 'auto', fontSize: 11.5 }}>รูป {i === 0 && gi.big ? `${cw * (gi.big.col ?? 1)} × ${ch * (gi.big.row ?? 1)}` : `${cw} × ${ch}`} px</small></div>
                         <div className="lb-row">{x.image && <img src={x.image} alt="" className="lb-thumb" />}
                           <button type="button" className="btn sm" disabled={busy || !init.ready} onClick={() => pickFiles(false, ([u]) => setCell(i, { image: u }))}>{x.image ? 'เปลี่ยนรูป' : 'อัปโหลดรูป'}</button>
                           {x.image && <button type="button" className="btn ghost sm" onClick={() => setCell(i, { image: '' })}>เอาออก</button>}</div>
