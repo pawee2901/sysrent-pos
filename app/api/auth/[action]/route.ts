@@ -19,10 +19,17 @@ const schema = z.object({
 });
 // เข้าสู่ระบบ: ชื่อผู้ใช้หลวม ๆ (ชื่อบัญชีหลังบ้านของร้านอาจมีตัวอักษรนอก a-z0-9_)
 const loginSchema = z.object({
-  username: z.string().trim().toLowerCase().min(1, 'กรอกชื่อผู้ใช้').max(40),
+  username: z.string().trim().toLowerCase().min(1, 'กรอกชื่อผู้ใช้หรืออีเมล').max(120),
   password: z.string().min(1, 'กรอกรหัสผ่าน').max(72),
   turnstile: z.string().max(2048).optional(),
 });
+/** อีเมลนี้มีลูกค้าคนอื่นในร้านใช้อยู่แล้วไหม (ใช้อีเมลล็อกอินได้ จึงห้ามซ้ำ) */
+async function emailTaken(shopId: string, email: string, exceptId?: string) {
+  let q = db().from('shop_customers').select('id').eq('shop_id', shopId).eq('email', email).limit(1);
+  if (exceptId) q = q.neq('id', exceptId);
+  const { data, error } = await q;
+  return !error && (data?.length ?? 0) > 0;
+}
 const emailSchema = z.object({ email: z.string().trim().toLowerCase().email('อีเมลไม่ถูกต้อง').max(120) });
 
 const pwSchema = z.object({
@@ -45,6 +52,7 @@ export async function POST(req: Request, { params }: Ctx) {
     if (!me) return fail('กรุณาเข้าสู่ระบบ', 401);
     const p = await body(req, emailSchema);
     if ('res' in p) return p.res;
+    if (await emailTaken(shop.id, p.data.email, me.id)) return fail('อีเมลนี้มีบัญชีอื่นใช้แล้ว', 409);
     const { error } = await db().from('shop_customers').update({ email: p.data.email }).eq('id', me.id).eq('shop_id', shop.id);
     return error ? fail(/email/.test(error.message) ? 'ร้านยังไม่เปิดระบบอีเมล (ยังไม่ได้รัน SQL 0020)' : 'บันทึกไม่สำเร็จ', 500) : NextResponse.json({ ok: true });
   }
@@ -103,6 +111,7 @@ export async function POST(req: Request, { params }: Ctx) {
     const fl = await shopFlow(shop.id);
     if (fl.contact === 'required' && !contact.trim()) return fail('กรุณากรอก LINE ID หรือเบอร์โทร', 400);
     if (fl.email === 'required' && !email) return fail('กรุณากรอกอีเมล', 400);
+    if (email && await emailTaken(shop.id, email)) return fail('อีเมลนี้มีบัญชีอื่นใช้แล้ว ลองเข้าสู่ระบบด้วยอีเมลนี้', 409);
     const { count } = await d.from('shop_customers').select('id', { count: 'exact', head: true }).eq('shop_id', shop.id).gte('created_at', new Date(Date.now() - 3_600_000).toISOString());
     if ((count ?? 0) > 200) return fail('มีการสมัครจำนวนมาก กรุณาลองใหม่ภายหลัง', 429);
     const { data, error } = await d.from('shop_customers').insert({ shop_id: shop.id, username, pass_hash: await hashPassword(password), contact }).select('id').single();
@@ -116,8 +125,17 @@ export async function POST(req: Request, { params }: Ctx) {
     return NextResponse.json({ ok: true });
   }
 
-  const { data: c } = await d.from('shop_customers').select('id, pass_hash, blocked').eq('shop_id', shop.id).eq('username', username).maybeSingle();
-  if (!c || !(await verifyPassword(password, c.pass_hash))) {
+  // ล็อกอินด้วยอีเมลได้ (มี @) — บัญชีเก่าอาจใช้อีเมลซ้ำกัน: ลองทีละบัญชีจนกว่ารหัสจะตรง
+  type Row = { id: string; pass_hash: string; blocked: boolean };
+  let c: Row | null = null;
+  if (username.includes('@')) {
+    const { data: rows } = await d.from('shop_customers').select('id, pass_hash, blocked').eq('shop_id', shop.id).eq('email', username).limit(5);
+    for (const r of (rows ?? []) as Row[]) if (await verifyPassword(password, r.pass_hash)) { c = r; break; }
+  } else {
+    const { data } = await d.from('shop_customers').select('id, pass_hash, blocked').eq('shop_id', shop.id).eq('username', username).maybeSingle();
+    if (data && (await verifyPassword(password, data.pass_hash))) c = data as Row;
+  }
+  if (!c) {
     // ไม่ใช่ลูกค้า → ลองบัญชีหลังบ้านของร้าน (ชื่อ + รหัสเดียวกับหน้าเข้าหลังบ้าน) = เข้าหลังบ้านเลย
     const { data: s } = await d.from('shops').select('admin_username, admin_pass_hash').eq('id', shop.id).single();
     if (s?.admin_pass_hash && s.admin_username.toLowerCase() === username && await verifyPassword(password, s.admin_pass_hash)) {
@@ -126,7 +144,7 @@ export async function POST(req: Request, { params }: Ctx) {
       return NextResponse.json({ ok: true, admin: true });
     }
     await loginFailed(keys);
-    return fail('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง', 401);
+    return fail('ชื่อผู้ใช้/อีเมล หรือรหัสผ่านไม่ถูกต้อง', 401);
   }
   if (c.blocked) return fail('บัญชีนี้ถูกระงับ กรุณาติดต่อร้าน', 403);
   await loginOk(keys);

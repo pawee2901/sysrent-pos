@@ -7,7 +7,7 @@ import { HumanCheck, humanCheckOn } from '@/components/HumanCheck';
 import type { Flow } from '@/lib/flow';
 import Link from 'next/link';
 
-/** เข้าสู่ระบบ / สมัครสมาชิกของร้าน (ชื่อผู้ใช้ + รหัสผ่าน · ไม่ต้องยืนยันอีเมล) */
+/** เข้าสู่ระบบ / สมัครสมาชิกของร้าน (ชื่อผู้ใช้หรืออีเมล + รหัสผ่าน · ไม่ต้องยืนยันอีเมล) */
 export function LoginForm({ flow }: { flow: Flow }) {
   const router = useRouter();
   const params = useSearchParams();
@@ -40,12 +40,12 @@ export function LoginForm({ flow }: { flow: Flow }) {
           ))}
         </div>
         <form onSubmit={submit} style={{ display: 'grid', gap: 12 }}>
-          <label className="field"><span>ชื่อผู้ใช้</span><input className="input" autoComplete="username" value={f.username} maxLength={mode === 'register' ? 20 : 40} placeholder={mode === 'register' ? 'a-z, 0-9, _ (3–20 ตัว)' : 'ชื่อผู้ใช้ หรือชื่อบัญชีหลังบ้านของร้าน'} onChange={(e) => setF({ ...f, username: mode === 'register' ? e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '') : e.target.value })} required /></label>
+          <label className="field"><span>{mode === 'register' ? 'ชื่อผู้ใช้' : 'ชื่อผู้ใช้ หรืออีเมล'}</span><input className="input" autoComplete="username" value={f.username} maxLength={mode === 'register' ? 20 : 120} placeholder={mode === 'register' ? 'a-z, 0-9, _ (3–20 ตัว)' : 'ชื่อผู้ใช้ หรืออีเมลที่ใช้สมัคร'} onChange={(e) => setF({ ...f, username: mode === 'register' ? e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '') : e.target.value })} required /></label>
           <label className="field"><span>รหัสผ่าน</span><input className="input" type="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} value={f.password} maxLength={72} onChange={(e) => setF({ ...f, password: e.target.value })} required /></label>
           {mode === 'register' && <>
             <label className="field"><span>ยืนยันรหัสผ่าน</span><input className="input" type="password" autoComplete="new-password" value={f.password2} maxLength={72} onChange={(e) => setF({ ...f, password2: e.target.value })} required /></label>
             {flow.contact !== 'off' && <label className="field"><span>LINE ID หรือเบอร์โทร (ไว้ให้ร้านติดต่อ){flow.contact === 'required' && <b style={{ color: 'var(--bad)' }}> *</b>}</span><input className="input" value={f.contact} maxLength={60} placeholder={flow.contact === 'required' ? 'จำเป็นต้องกรอก' : 'ไม่บังคับ'} required={flow.contact === 'required'} onChange={(e) => setF({ ...f, contact: e.target.value })} /></label>}
-            {flow.email !== 'off' && <label className="field"><span>อีเมล (รับแจ้งเตือนเมื่อร้านส่งสินค้า){flow.email === 'required' && <b style={{ color: 'var(--bad)' }}> *</b>}</span><input className="input" type="email" autoComplete="email" value={f.email} maxLength={120} placeholder={flow.email === 'required' ? 'จำเป็นต้องกรอก' : 'ไม่บังคับ'} required={flow.email === 'required'} onChange={(e) => setF({ ...f, email: e.target.value })} /></label>}
+            {flow.email !== 'off' && <label className="field"><span>อีเมล (ใช้เข้าสู่ระบบได้ · รับแจ้งเตือนเมื่อร้านส่งสินค้า){flow.email === 'required' && <b style={{ color: 'var(--bad)' }}> *</b>}</span><input className="input" type="email" autoComplete="email" value={f.email} maxLength={120} placeholder={flow.email === 'required' ? 'จำเป็นต้องกรอก' : 'ไม่บังคับ'} required={flow.email === 'required'} onChange={(e) => setF({ ...f, email: e.target.value })} /></label>}
           </>}
           <HumanCheck onToken={setHuman} nonce={retry} />
           {err && <p style={{ color: 'var(--bad)', margin: 0 }} role="alert">{err}</p>}
