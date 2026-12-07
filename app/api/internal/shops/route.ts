@@ -13,7 +13,7 @@ import { THEMES } from '@/lib/themes';
  *  POST → create / extend / suspend / resume / check / plan (เปลี่ยนแพ็ก) / themes (ปลดล็อกธีมพิเศษที่ซื้อจาก sysrent.shop)
  */
 
-const RESERVED = new Set(['www', 'api', 'admin', 'app', 'mail', 'shop', 'shops', 'otp', 'sysrent', 'static', 'cdn', 'help', 'support', 'status', 'dev', 'test', 'demo', 'demo-agent']);
+const RESERVED = new Set(['www', 'api', 'auth', 'admin', 'app', 'mail', 'shop', 'shops', 'otp', 'sysrent', 'static', 'cdn', 'help', 'support', 'status', 'dev', 'test', 'demo', 'demo-agent']);
 const slug = z.string().trim().toLowerCase().regex(/^[a-z0-9](?:[a-z0-9-]{1,28}[a-z0-9])$/, 'ชื่อร้าน (subdomain) ใช้ a-z 0-9 - ยาว 3-30 ตัว');
 const until = z.string().datetime({ offset: true });
 // แพ็ก: p99 / p175 / p299 / p399 / p599 · ค่าเดิม starter / pro / max = ร้าน ฿310 ทุกฟังก์ชัน (บันทึกเป็น max)

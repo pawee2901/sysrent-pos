@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import { getShop } from '@/lib/shop';
 import { shopFlow } from '@/lib/flow-server';
+import { googleOn } from '@/lib/google-auth';
 import { LoginForm } from './LoginForm';
 
 export const dynamic = 'force-dynamic';
@@ -9,5 +10,5 @@ export const dynamic = 'force-dynamic';
 export default async function Login() {
   const shop = (await getShop())!;
   const flow = await shopFlow(shop.id);
-  return <Suspense><LoginForm flow={flow} /></Suspense>;
+  return <Suspense><LoginForm flow={flow} google={googleOn()} /></Suspense>;
 }
