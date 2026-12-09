@@ -1041,11 +1041,14 @@ a.hb-rich-cell:hover { filter: brightness(1.05); transform: scale(.985); }
 .hb-top10-row::-webkit-scrollbar { display: none; }
 .hb-top10-item { flex: none; display: flex; align-items: flex-end; text-decoration: none; color: var(--text); transition: transform .25s; }
 .hb-top10-item:hover { transform: translateY(-5px); }
-.hb-top10-n { position: relative; z-index: 0; font: 800 clamp(96px, 12vw, 150px)/.78 var(--font-head); color: transparent; -webkit-text-stroke: 3px color-mix(in srgb, var(--text) 40%, transparent); margin-right: -24px; letter-spacing: -.06em; }
+.hb-top10-n { position: relative; z-index: 0; font: 800 clamp(96px, 12vw, 150px)/.78 var(--font-head); color: transparent; -webkit-text-stroke: 3px color-mix(in srgb, var(--text) 40%, transparent); margin-right: -12px; letter-spacing: -.06em; }
 .hb-top10-item:nth-child(-n+3) .hb-top10-n { -webkit-text-stroke-color: var(--accent); }
 .hb-top10-card { position: relative; z-index: 1; width: clamp(120px, 14vw, 150px); aspect-ratio: 3 / 4; display: grid; align-content: center; justify-items: center; gap: 6px; padding: 12px; text-align: center; }
 .hb-top10-card b { font-size: 14px; line-height: 1.25; max-width: 100%; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .hb-top10-card small { font-weight: 700; color: var(--accent); }
+/* โลโก้ xl ปกติกว้างเต็มกล่อง → ย่อในการ์ด Top 10 ให้เหลือที่ให้ชื่อ + ราคา ไม่ทับกัน */
+.hb-top10-card { min-width: 0; overflow: hidden; }
+.hb-top10-card .applogo.xl, .hb-top10-card > img { width: 72%; border-radius: 18px; }
 @media (max-width: 760px) { .hb-flash { padding: 14px; } .hb-flash-row { grid-auto-columns: 46%; } .hb-flash-time span { min-width: 38px; } .hb-flash-time b { font-size: 17px; } }
 
 /* จุดเด่น · ตัวเลขเด่น · แถบความมั่นใจ: ไอคอนเส้น · คอลัมน์เท่ากัน · จัดกลางแน่นอน (ทุกธีม) */
