@@ -36,10 +36,11 @@ export function PromptPayPanel({ qr, onPaid, onRenew }: { qr: Qr; onPaid: (p: Pa
     return () => clearInterval(t);
   }, [qr.auto, qr.topupId, qr.deadline]);
 
-  async function send() {
-    if (!file) { ref.current?.click(); return; }
-    setBusy(true); setErr('');
-    const fd = new FormData(); fd.append('slip', file);
+  // แนบสลิปปุ๊บตรวจทันที ไม่ต้องกดยืนยันอีกรอบ · ผ่านแล้วเงินเข้ากระเป๋าเลย
+  async function send(f?: File) {
+    if (!f || busy || done.current) return;
+    setFile(f); setBusy(true); setErr(''); setNote('');
+    const fd = new FormData(); fd.append('slip', f);
     const r = await api<Paid & { waiting?: boolean; message?: string }>(`/api/topup/${qr.topupId}/slip`, fd);
     setBusy(false);
     if (!r.ok) { setErr(r.error); return; }
@@ -63,11 +64,11 @@ export function PromptPayPanel({ qr, onPaid, onRenew }: { qr: Qr; onPaid: (p: Pa
       {!qr.auto && !slip && <p className="muted" style={{ textAlign: 'center' }}>โอนแล้วส่งสลิปให้ร้านทาง LINE ร้านจะเติมเงินให้</p>}
       {slip && <>
       {qr.auto && <p className="muted" style={{ textAlign: 'center', fontSize: 13, margin: '14px 0 6px' }}>ผ่านไป 2–3 นาทีแล้วยังไม่เข้า? อัปสลิปได้</p>}
-      <input ref={ref} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => { setFile(e.target.files?.[0] ?? null); setErr(''); }} />
-      <button type="button" className="drop" onClick={() => ref.current?.click()} style={{ width: '100%', font: 'inherit' }}>
-        {file ? <><b>{file.name}</b><br /><span className="muted" style={{ fontSize: 13 }}>แตะเพื่อเปลี่ยนรูป</span></> : <><b>แตะเพื่อเลือกรูปสลิป</b><br /><span className="muted" style={{ fontSize: 13 }}>ระบบตรวจสลิปอัตโนมัติ ใช้รูปสลิปเต็มใบที่เห็น QR</span></>}
+      <input ref={ref} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; send(f); }} />
+      <button type="button" className="drop" onClick={() => ref.current?.click()} disabled={busy || sLeft <= 0} style={{ width: '100%', font: 'inherit' }}>
+        {busy ? <><b>กำลังตรวจสลิป…</b><br /><span className="muted" style={{ fontSize: 13 }}>ผ่านแล้วเงินเข้ากระเป๋าทันที</span></>
+          : <><b>{file && err ? 'แตะเพื่อแนบสลิปใหม่' : 'แตะเพื่อแนบสลิป'}</b><br /><span className="muted" style={{ fontSize: 13 }}>แนบแล้วระบบตรวจให้ทันที ไม่ต้องกดยืนยัน · ใช้รูปสลิปเต็มใบที่เห็น QR</span></>}
       </button>
-      <button type="button" className="btn primary lg block" style={{ marginTop: 14 }} disabled={busy || sLeft <= 0} onClick={send}>{busy ? 'กำลังตรวจสลิป…' : file ? 'ยืนยันสลิป' : 'เลือกรูปสลิป'}</button>
       </>}
       {note && <p className="auto-wait" style={{ marginTop: 10 }} role="status">{note}</p>}
       {err && <p style={{ color: 'var(--bad)', marginTop: 10 }} role="alert">{err}</p>}

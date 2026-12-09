@@ -320,6 +320,11 @@ a.banner:hover img { transform: scale(1.02); }
 .popup-x { position: absolute; top: 16px; right: 16px; z-index: 1; background: color-mix(in srgb, var(--surface) 85%, transparent); backdrop-filter: blur(8px); }
 @keyframes fade { from { opacity: 0; } }
 @keyframes pop { from { opacity: 0; transform: translateY(12px) scale(.97); } }
+.topup-done { display: grid; justify-items: center; gap: 6px; text-align: center; padding: 26px 22px 18px; }
+.topup-done-ic { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: var(--ok); box-shadow: 0 0 0 8px color-mix(in srgb, var(--ok) 18%, transparent); margin-bottom: 8px; animation: topup-ok .45s cubic-bezier(.2, 1.4, .4, 1); }
+.topup-done-t { font-size: 19px; }
+.topup-done-amt { font-family: var(--font-head); font-size: 32px; font-weight: 800; color: var(--ok); line-height: 1.2; }
+@keyframes topup-ok { from { transform: scale(.4); opacity: 0; } }
 .line-item { flex-wrap: wrap; }
 .line-info { flex: 1 1 100%; padding-left: 58px; }
 @media (max-width: 760px) {
