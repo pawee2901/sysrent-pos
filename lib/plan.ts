@@ -3,7 +3,7 @@
    ร้านเก่า (plan = starter / pro / max · ฿310 ทุกฟังก์ชัน) ได้ครบเท่าแพ็ก ฿599 ต่อไป
    ระบบหลัก (หน้าร้าน · ส่งอัตโนมัติ · ตรวจสลิป · กระเป๋าเงิน) ทุกแพ็กได้เหมือนกัน
    ตรวจสลิปไม่มีโควตาฟรี จ่ายตามจริงครั้งละ ฿0.30 ตัดจากกระเป๋า SysRent (shops.slip_overage)
-   SQL ตัวแทนราคาส่งใน shop_create_order เช็ก plan in ('pro','max','p599') — ดู 0067_plan_tiers.sql
+   SQL ตัวแทนราคาส่งใน shop_create_order เช็ก plan in ('pro','max','p399','p599') — ดู 0071_agents_p399.sql
    ใช้ได้ทั้งฝั่งเซิร์ฟเวอร์และหน้าเว็บ (ไม่มีข้อมูลลับ)
    ============================================================= */
 
@@ -29,8 +29,8 @@ export const SLIP_PRICE = 0.3;
 export type Feature = 'report' | 'agents' | 'appearance' | 'mail' | 'renewals' | 'line_shop' | 'otp' | 'accounting' | 'staff' | 'export' | 'premium_themes' | 'loyalty' | 'supplier' | 'offline' | 'requests' | 'leaderboard';
 const F175: Feature[] = ['report', 'appearance', 'export', 'loyalty', 'otp', 'mail', 'renewals', 'premium_themes', 'offline', 'requests', 'leaderboard'];
 const F299: Feature[] = [...F175, 'staff'];
-const F399: Feature[] = [...F299, 'line_shop', 'accounting'];
-const ALL: Feature[] = [...F399, 'agents', 'supplier'];
+const F399: Feature[] = [...F299, 'line_shop', 'accounting', 'agents'];
+const ALL: Feature[] = [...F399, 'supplier'];
 const FEATURES: Record<Plan, Feature[]> = { p99: [], p175: F175, p299: F299, p399: F399, p599: ALL, starter: ALL, pro: ALL, max: ALL };
 export const FEATURE_LABEL: Record<Feature, string> = {
   report: 'ปุ่มแจ้งปัญหา', agents: 'ระบบตัวแทนราคาส่ง', appearance: 'ฟอนต์ · เอฟเฟกต์ · เพลง', mail: 'อีเมลแจ้งลูกค้า', renewals: 'ต่อเมลอัตโนมัติผ่าน LINE', line_shop: 'ขายสินค้าใน LINE',

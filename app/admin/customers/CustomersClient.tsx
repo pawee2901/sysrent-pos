@@ -1,5 +1,6 @@
 'use client';
 import { to } from '@/lib/routes';
+import { PLAN_PRICE, minPlan } from '@/lib/plan';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ask, input, notify } from '@/components/dialog';
@@ -75,7 +76,7 @@ export function CustomersClient({ rows, total, q, owner, agentsOn, rolesReady, s
                 <td className="c-role">
                   <select className={`input role-select role-${c.role}`} value={c.role} disabled={!rolesReady} aria-label={`ยศของ @${c.username}`} onChange={(e) => setRole(c, e.target.value as Role)}>
                     <option value="customer">{ROLE_LABEL.customer}</option>
-                    <option value="agent" disabled={!agentsOn && c.role !== 'agent'}>{ROLE_LABEL.agent}{agentsOn ? '' : ' (Pro)'}</option>
+                    <option value="agent" disabled={!agentsOn && c.role !== 'agent'}>{ROLE_LABEL.agent}{agentsOn ? '' : ` (แพ็ก ฿${PLAN_PRICE[minPlan('agents')]}+)`}</option>
                     <option value="admin" disabled={(!owner || !staffOn) && c.role !== 'admin'}>{ROLE_LABEL.admin}{!staffOn ? ' (อัปเกรด)' : owner ? '' : ' (เจ้าของร้านเท่านั้น)'}</option>
                   </select>
                   {c.role === 'admin' && owner && <button type="button" className="perm-btn" onClick={() => setPermFor({ c, isNew: false })}>สิทธิ์ {c.perms.length ? `(${c.perms.length} เมนู)` : ''}</button>}</td>
