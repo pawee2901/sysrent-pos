@@ -555,18 +555,24 @@ body::before { height: 360px; }
 .report-edit textarea { font-family: ui-monospace, Menlo, monospace; font-size: 14px; }
 
 /* ยศลูกค้า */
-.role-select { height: 36px; padding: 0 10px; border-radius: 10px; font-size: 13.5px; font-weight: 600; min-width: 150px; cursor: pointer; }
-.role-select.role-agent { background: var(--ok-soft, #e7f7ed); border-color: color-mix(in srgb, var(--ok) 40%, var(--line)); color: var(--ok); }
-.role-select.role-admin { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); color: var(--accent); }
 @media (max-width: 860px) {
   .tbl.ctbl td.c-role { grid-column: 1 / -1; grid-row: 3; padding-top: 6px; }
-  .tbl.ctbl td.c-role .role-select { width: 100%; }
+  .tbl.ctbl td.c-role .role-seg { width: 100%; }
   .tbl.ctbl td.c-act { grid-row: 4; }
 }
 
 .staff-badge { margin: 0 12px 8px; padding: 8px 10px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 600; line-height: 1.4; }
 
 /* สิทธิ์แอดมิน */
+/* เลือกยศลูกค้า: ปุ่มแบ่งช่อง 3 ยศ (แทน select) */
+.role-seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--surface-2, #f3f4f8); border: 1px solid var(--line); min-width: 0; }
+.role-opt { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 34px; padding: 0 12px; border: 0; border-radius: 10px; background: none; color: var(--muted); font: inherit; font-size: 13.5px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background .15s, color .15s, box-shadow .15s; }
+.role-opt:hover:not(:disabled):not(.on) { background: color-mix(in srgb, var(--surface, #fff) 70%, transparent); color: var(--text); }
+.role-opt:disabled { cursor: not-allowed; opacity: .5; }
+.role-opt.on { background: var(--surface, #fff); color: var(--text); box-shadow: 0 2px 8px -2px rgba(15, 18, 40, .18); }
+.role-seg.role-agent .role-opt.on { background: var(--ok-soft, #e7f7ed); color: var(--ok); }
+.role-seg.role-admin .role-opt.on { background: var(--accent-soft); color: var(--accent); }
+.role-opt:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .perm-btn { display: block; margin-top: 6px; border: 0; background: none; color: var(--accent); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; padding: 0; }
 .perm-btn:hover { text-decoration: underline; }
 .pd-bg { position: fixed; inset: 0; z-index: 1500; display: grid; place-items: center; padding: 16px; background: rgba(15, 18, 40, .45); backdrop-filter: blur(5px); }

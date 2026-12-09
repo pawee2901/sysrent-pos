@@ -74,11 +74,18 @@ export function CustomersClient({ rows, total, q, owner, agentsOn, rolesReady, s
                 <td className="r num c-bal"><b>{baht(c.balance)}</b></td>
                 <td className="r num c-ord">ซื้อ {c.orders} ครั้ง<small>{baht(c.spent)}</small></td>
                 <td className="c-role">
-                  <select className={`input role-select role-${c.role}`} value={c.role} disabled={!rolesReady} aria-label={`ยศของ @${c.username}`} onChange={(e) => setRole(c, e.target.value as Role)}>
-                    <option value="customer">{ROLE_LABEL.customer}</option>
-                    <option value="agent" disabled={!agentsOn && c.role !== 'agent'}>{ROLE_LABEL.agent}{agentsOn ? '' : ` (แพ็ก ฿${PLAN_PRICE[minPlan('agents')]}+)`}</option>
-                    <option value="admin" disabled={(!owner || !staffOn) && c.role !== 'admin'}>{ROLE_LABEL.admin}{!staffOn ? ' (อัปเกรด)' : owner ? '' : ' (เจ้าของร้านเท่านั้น)'}</option>
-                  </select>
+                  <div className={`role-seg role-${c.role}`} role="radiogroup" aria-label={`ยศของ @${c.username}`}>
+                    {([
+                      ['customer', '👤', ROLE_LABEL.customer, false, ''],
+                      ['agent', '🤝', ROLE_LABEL.agent, !agentsOn && c.role !== 'agent', agentsOn ? '' : `แพ็ก ฿${PLAN_PRICE[minPlan('agents')]}+`],
+                      ['admin', '🛡️', ROLE_LABEL.admin, (!owner || !staffOn) && c.role !== 'admin', !staffOn ? 'อัปเกรดแพ็กเกจ' : owner ? '' : 'เจ้าของร้านเท่านั้น'],
+                    ] as const).map(([r, ic, label, off, why]) => (
+                      <button key={r} type="button" role="radio" aria-checked={c.role === r} className={`role-opt${c.role === r ? ' on' : ''}`}
+                        disabled={!rolesReady || off} title={why || undefined} onClick={() => setRole(c, r)}>
+                        <span aria-hidden>{off ? '🔒' : ic}</span>{label}
+                      </button>
+                    ))}
+                  </div>
                   {c.role === 'admin' && owner && <button type="button" className="perm-btn" onClick={() => setPermFor({ c, isNew: false })}>สิทธิ์ {c.perms.length ? `(${c.perms.length} เมนู)` : ''}</button>}</td>
                 <td className="c-act"><div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                   <button type="button" className="btn sm" onClick={() => adjust(c)}>ปรับยอด</button>
