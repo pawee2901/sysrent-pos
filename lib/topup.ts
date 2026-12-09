@@ -48,7 +48,7 @@ export async function createTopup(shop: Shop, customerId: string, amount: number
   return {
     topupId: data.id, amount: pay, expiresAt: data.expires_at,
     deadline: new Date(new Date(data.expires_at).getTime() + SLIP_GRACE_MS).toISOString(), qrSvg,
-    // อัปสลิปได้เมื่อ: มีบริการตรวจสลิป (Thunder / SlipOK) · หรือเปิดรับเงินอัตโนมัติ (สลิปช่วยจับคู่) · หรือมี AI อ่านสลิป
+    // อัปสลิปได้เมื่อ: มีบริการตรวจสลิป (Slip2Go / Thunder / SlipOK) · หรือเปิดรับเงินอัตโนมัติ (สลิปช่วยจับคู่) · หรือมี AI อ่านสลิป
     auto, slip: slipServiceConfigured() || auto || slipAiConfigured(),
     ...(bankAcc ? { bank: { ...bankAcc, holder: shop.receiver_name.split(',')[0]?.trim() ?? '' } } : {}),
   };

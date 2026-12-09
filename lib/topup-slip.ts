@@ -19,7 +19,7 @@ export type TopupSlipResult =
 
 /**
  * ตรวจสลิปของรายการเติมเงิน / จ่ายออเดอร์ — ใช้ร่วมกันทั้งหน้าเว็บร้าน (/api/topup/[id]/slip) และแชท LINE ของร้าน
- * โควตาตรวจสลิปของร้าน → Thunder / SlipOK → ยอดตรง + ผู้รับเป็นร้านนี้ + เวลาโอนอยู่ในช่วง QR → เงินเข้ากระเป๋า (+ จ่ายออเดอร์ต่อ)
+ * โควตาตรวจสลิปของร้าน → Slip2Go / Thunder / SlipOK → ยอดตรง + ผู้รับเป็นร้านนี้ + เวลาโอนอยู่ในช่วง QR → เงินเข้ากระเป๋า (+ จ่ายออเดอร์ต่อ)
  * ไม่มีบริการตรวจสลิป → ตรวจเอง (QR บนสลิป + AI + แจ้งเตือนเงินเข้า)
  */
 export async function verifyTopupSlip(shop: Shop, me: { id: string; username: string }, topupId: string, file: Blob | null): Promise<TopupSlipResult> {
