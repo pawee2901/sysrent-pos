@@ -1,5 +1,6 @@
 'use client';
 import { to } from '@/lib/routes';
+import { Icon } from '@/components/Icon';
 import { PLAN_PRICE, minPlan } from '@/lib/plan';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -76,13 +77,13 @@ export function CustomersClient({ rows, total, q, owner, agentsOn, rolesReady, s
                 <td className="c-role">
                   <div className={`role-seg role-${c.role}`} role="radiogroup" aria-label={`ยศของ @${c.username}`}>
                     {([
-                      ['customer', '👤', ROLE_LABEL.customer, false, ''],
-                      ['agent', '🤝', ROLE_LABEL.agent, !agentsOn && c.role !== 'agent', agentsOn ? '' : `แพ็ก ฿${PLAN_PRICE[minPlan('agents')]}+`],
-                      ['admin', '🛡️', ROLE_LABEL.admin, (!owner || !staffOn) && c.role !== 'admin', !staffOn ? 'อัปเกรดแพ็กเกจ' : owner ? '' : 'เจ้าของร้านเท่านั้น'],
+                      ['customer', 'user', ROLE_LABEL.customer, false, ''],
+                      ['agent', 'agents', ROLE_LABEL.agent, !agentsOn && c.role !== 'agent', agentsOn ? '' : `แพ็ก ฿${PLAN_PRICE[minPlan('agents')]}+`],
+                      ['admin', 'shield', ROLE_LABEL.admin, (!owner || !staffOn) && c.role !== 'admin', !staffOn ? 'อัปเกรดแพ็กเกจ' : owner ? '' : 'เจ้าของร้านเท่านั้น'],
                     ] as const).map(([r, ic, label, off, why]) => (
                       <button key={r} type="button" role="radio" aria-checked={c.role === r} className={`role-opt${c.role === r ? ' on' : ''}`}
                         disabled={!rolesReady || off} title={why || undefined} onClick={() => setRole(c, r)}>
-                        <span aria-hidden>{off ? '🔒' : ic}</span>{label}
+                        <Icon name={off ? 'lock' : ic} size={15} />{label}
                       </button>
                     ))}
                   </div>
