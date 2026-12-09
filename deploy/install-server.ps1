@@ -2,7 +2,7 @@
 #   powershell -ExecutionPolicy Bypass -File "D:\<project>\deploy\install-server.ps1"
 # Needs .env.production.local in the project root. Asks for the root password.
 $ErrorActionPreference = 'Stop'
-$Server = 'root@187.77.141.138'
+$Server = 'root@72.60.195.43'
 $EnvFile = Join-Path (Split-Path $PSScriptRoot -Parent) '.env.production.local'
 if (-not (Test-Path -LiteralPath $EnvFile)) { Write-Host "Missing $EnvFile"; exit 1 }
 
