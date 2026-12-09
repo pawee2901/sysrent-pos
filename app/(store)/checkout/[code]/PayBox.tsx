@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { api, baht } from '@/components/Cart';
 import { PromptPayPanel, type Qr } from '@/components/PromptPay';
+import { ask, done } from '@/components/dialog';
 
 /** เลือกจ่ายด้วยกระเป๋า (ยอดพอ) หรือพร้อมเพย์ (QR ยอดเท่าออเดอร์) */
 export function PayBox({ code, total, balance, expiresAt }: { code: string; total: number; balance: number; expiresAt: string }) {
@@ -15,18 +16,25 @@ export function PayBox({ code, total, balance, expiresAt }: { code: string; tota
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
 
+  // สั่งซื้อสำเร็จ → ป๊อปอัพแจ้ง แล้วพาไปหน้าประวัติการซื้อ
+  async function success(order: string) {
+    await done('สั่งซื้อสำเร็จ', { text: 'ระบบจะพาไปยังหน้าประวัติการซื้อ', ok: 'ไปที่ประวัติการซื้อ' });
+    router.replace(to(`/orders?paid=${order}`)); router.refresh();
+  }
+
   async function pay(m = method) {
+    if (m === 'wallet' && !(await ask('ต้องการสั่งซื้อ?', { text: `ชำระ ${baht(total)} ด้วยกระเป๋าเงิน`, ok: 'สั่งซื้อ' }))) return;
     setBusy(true); setErr('');
     const r = await api<Qr>(`/api/orders/${code}/pay`, { method: m });
     setBusy(false);
     if (!r.ok) { setErr(r.error); return; }
-    if (m === 'wallet') { router.replace(to(`/orders?paid=${code}`)); router.refresh(); return; }
+    if (m === 'wallet') { await success(code); return; }
     setQr(r.data);
   }
 
   if (qr) {
     return <PromptPayPanel qr={qr} onRenew={() => { setQr(null); pay('promptpay'); }}
-      onPaid={(p) => { if (p.order) { router.replace(to(`/orders?paid=${p.order}`)); router.refresh(); } else { setQr(null); setErr(p.orderError ?? 'เงินเข้ากระเป๋าแล้ว'); router.refresh(); } }} />;
+      onPaid={(p) => { if (p.order) { success(p.order); } else { setQr(null); setErr(p.orderError ?? 'เงินเข้ากระเป๋าแล้ว'); router.refresh(); } }} />;
   }
   return (
     <>

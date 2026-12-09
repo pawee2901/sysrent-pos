@@ -22,6 +22,11 @@ export function notify(text: string, icon: 'success' | 'error' | 'info' | 'warni
   return base.fire({ icon, title: text, confirmButtonText: 'ตกลง' });
 }
 
+/** ป๊อปอัพสำเร็จกลางจอ ปิดเองภายใน ms (กดปุ่มเพื่อไปต่อทันทีได้) — รอจนปิดแล้วค่อยทำต่อ */
+export async function done(title: string, opts: { text?: string; ok?: string; ms?: number } = {}): Promise<void> {
+  await base.fire({ icon: 'success', title, text: opts.text, confirmButtonText: opts.ok ?? 'ตกลง', timer: opts.ms ?? 2500, timerProgressBar: true });
+}
+
 /** ยืนยันก่อนทำ (คืน true = ตกลง) · danger = ปุ่มสีแดง สำหรับลบ / คืนเงิน */
 export async function ask(title: string, opts: { text?: string; ok?: string; danger?: boolean } = {}): Promise<boolean> {
   const r = await base.fire({
