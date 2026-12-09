@@ -28,11 +28,13 @@ export function OrdersTable({ rows, mailOn }: { rows: AdminOrder[]; mailOn: bool
   }
   async function act(itemId: string, action: 'deliver' | 'refund', content: string, mail = true) {
     setBusy(true); setErr('');
-    const r = await api<{ mail: { sent: boolean; message: string } | null }>(`/api/admin/items/${itemId}`, { action, content, mail });
+    const r = await api<{ mail: { sent: boolean; result?: string; message: string } | null }>(`/api/admin/items/${itemId}`, { action, content, mail });
     setBusy(false);
     if (!r.ok) { setErr(r.error); return; }
     const done = action === 'deliver' ? 'ส่งให้ลูกค้าแล้ว ลูกค้ารับได้ที่หน้าประวัติการซื้อ' : 'คืนเงินเข้ากระเป๋าลูกค้าแล้ว';
-    if (r.data.mail && !r.data.mail.sent) notify(`${done} แต่อีเมลไม่ออก: ${r.data.mail.message}`, 'error');
+    // ลูกค้าไม่มีอีเมล = ปกติ (อีเมลไม่บังคับ) ไม่ใช่ข้อผิดพลาด
+    if (r.data.mail?.result === 'no_email') notify(`${done} (ไม่ได้ส่งอีเมล เพราะลูกค้าไม่ได้ใส่อีเมลไว้)`, 'info');
+    else if (r.data.mail && !r.data.mail.sent) notify(`${done} แต่อีเมลไม่ออก: ${r.data.mail.message}`, 'error');
     else notify(r.data.mail ? `${done} · ส่งอีเมลแล้ว` : done);
     setOpen(null); router.refresh();
   }

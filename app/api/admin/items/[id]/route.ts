@@ -56,7 +56,7 @@ async function handlePOST(req: Request, { params }: Ctx) {
   after(() => pushItem(a.shop, id, action).catch((e) => console.error('[push] item', e)));
   // รอผลอีเมลเพื่อบอกแอดมินทันที · ส่งไม่ได้ก็ยังถือว่าส่งของ / คืนเงินสำเร็จ
   const mail = b.data.mail && can(a.shop.plan, 'mail') ? await sendItemMail(a.shop, id, b.data.action, b.data.content) : null;
-  return NextResponse.json({ ok: true, mail: mail && { sent: mail === 'sent', message: MAIL_RESULT[mail] } });
+  return NextResponse.json({ ok: true, mail: mail && { sent: mail === 'sent', result: mail, message: MAIL_RESULT[mail] } });
 }
 
 export const POST = audited('ออเดอร์', handlePOST);
