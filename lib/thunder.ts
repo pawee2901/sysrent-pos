@@ -26,7 +26,7 @@ const MSG: Record<string, [string, boolean]> = {
   API_SERVER_ERROR: ['ระบบธนาคารขัดข้องชั่วคราว กรุณาลองใหม่อีกครั้ง', true],
 };
 /** ปัญหาฝั่งระบบ (คีย์ผิด / โควตาหมด / IP ไม่อยู่ในรายการ) — ลูกค้าแก้เองไม่ได้ */
-const OWNER_SIDE = new Set(['MISSING_API_KEY', 'INVALID_API_KEY', 'BRANCH_INACTIVE', 'SERVICE_BANNED', 'SERVICE_DELETED', 'IP_NOT_ALLOWED', 'QUOTA_EXCEEDED', 'USER_BANNED', 'INTERNAL_SERVER_ERROR']);
+const OWNER_SIDE = new Set(['MISSING_API_KEY', 'INVALID_API_KEY', 'BRANCH_INACTIVE', 'SERVICE_BANNED', 'SERVICE_DELETED', 'SERVICE_EXPIRED', 'IP_NOT_ALLOWED', 'QUOTA_EXCEEDED', 'USER_BANNED', 'INTERNAL_SERVER_ERROR']);
 
 const party = (p?: Party) => p && {
   displayName: p.account?.name?.th || p.account?.name?.en || '',
