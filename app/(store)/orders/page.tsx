@@ -21,7 +21,8 @@ type Row = { id: string; code: string; status: string; total: number; created_at
 const thDate = (d: Date) => d.toLocaleDateString('th-TH', { timeZone: 'Asia/Bangkok', day: 'numeric', month: 'short', year: 'numeric' });
 
 /** ประวัติการซื้อ: การ์ดต่อออเดอร์ (คัดลอกข้อมูล · วันหมดประกัน · แสดงไอดี · แจ้งปัญหา) */
-export default async function Orders() {
+export default async function Orders({ searchParams }: { searchParams: Promise<{ paid?: string }> }) {
+  const { paid } = await searchParams;
   const me = await getCustomer();
   if (!me) redirect(loginUrl('/orders'));
   const shop = (await getShop())!;
@@ -87,6 +88,10 @@ export default async function Orders() {
   return (
     <div className="hist-wrap">
       <div className="sec-head hist-head"><h1 style={{ fontSize: 26 }}>ประวัติการซื้อ</h1><span className="muted" style={{ fontSize: 14 }}>{orders.length} ออเดอร์ · กด &quot;แสดงไอดี&quot; เพื่อดูรหัส</span></div>
+      {paid && (() => {
+        const o = orders.find((x) => x.code === paid);
+        return <div className="card success" style={{ padding: 22, marginBottom: 16 }}><div className="success-ic">✓</div><h2 style={{ fontSize: 20 }}>ชำระเงินสำเร็จ!</h2><p className="muted" style={{ margin: 0 }}>ออเดอร์ #{paid} · {o && o.items.every((i) => i.delivered !== null) ? 'สินค้าของคุณอยู่ในรายการด้านล่าง' : 'ร้านกำลังดำเนินการ จะแจ้งผลในหน้านี้'}</p></div>;
+      })()}
       <div id="app"><AppInstall shopName={shop.name} compact /></div>
       {can(shop.plan, 'mail') && orders.some((o) => o.items.some((i) => i.queued)) && !(await customerEmail(me.id)) && <EmailPrompt />}
       {!orders.length ? <div className="card success"><p className="muted">ยังไม่มีออเดอร์</p><Link href="/" className="btn primary">ไปเลือกสินค้า</Link></div>
