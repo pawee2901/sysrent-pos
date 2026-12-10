@@ -33,7 +33,7 @@
   .stat b { display: block; font-family: var(--font-head); font-size: 24px; }
   .stat span { font-size: 13px; color: var(--muted); }
   .sec { margin-top: 36px; }
-  .sec-head { display: flex; justify-content: space-between; align-items: end; gap: 12px; margin-bottom: 14px; }
+  .sec-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 14px; }
   .sec-head h2 { font-size: 21px; }
   .chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
   .chip { flex: none; display: inline-flex; align-items: center; justify-content: center; line-height: 1; height: 38px; padding: 0 16px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; font-size: 14px; }
