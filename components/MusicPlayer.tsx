@@ -73,10 +73,9 @@ export function MusicPlayer({ url, title }: { url: string; title?: string }) {
           src={`https://www.youtube-nocookie.com/embed/${m.id}?autoplay=1&loop=1&playlist=${m.id}&controls=0&enablejsapi=1&playsinline=1`}
           style={{ position: 'fixed', width: 1, height: 1, left: -10, bottom: -10, opacity: 0, pointerEvents: 'none', border: 0 }} />
       )}
-      <button ref={fab} type="button" className={`music-fab${on ? ' on' : ''}`} onClick={toggle} aria-pressed={on} aria-label={on ? 'หยุดเพลง' : 'เปิดเพลง'}>
+      <button ref={fab} type="button" className={`music-fab${on ? ' on' : ''}`} onClick={toggle} aria-pressed={on}
+        aria-label={on ? `หยุดเพลง${title ? ` (${title})` : ''}` : 'เปิดเพลง'} title={on ? (title || 'กำลังเล่นเพลง') : 'เปิดเพลง'}>
         <span className="music-disc" aria-hidden="true">{on ? '♫' : '♪'}</span>
-        <span className="music-txt">{on ? (title || 'กำลังเล่นเพลง') : 'เปิดเพลง'}</span>
-        {on && <span className="music-bars" aria-hidden="true"><i /><i /><i /></span>}
       </button>
     </>
   );
