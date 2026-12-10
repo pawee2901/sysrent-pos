@@ -86,7 +86,6 @@ export default async function StoreLayout({ children }: { children: React.ReactN
       <RefCatch />
       <PageLoader kind={look?.loader ?? 'none'} logo={shop.logo_url} />
       {!fest && <FloatingFx effect={look?.effect ?? 'none'} />}
-      {look?.music_url && <MusicPlayer url={look.music_url} />}
       {(theme !== 'modern' || bg !== 'default') && (
         <div className="shop-bg" data-bg={bg} style={bg === 'image' ? { ['--bg-image' as string]: `url("${shop.bg_image}")` } : bg === 'color' ? { ['--bg-color' as string]: shop.bg_color } : undefined} aria-hidden="true" />
       )}
@@ -106,6 +105,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
             <input className="input" name="q" placeholder="ค้นหาแอป เช่น Netflix, YouTube" aria-label="ค้นหา" />
           </form>}
           <div className="top-acts">
+            {look?.music_url && <MusicPlayer url={look.music_url} />}
             {frame.modeToggle && <ModeToggle slug={shop.slug} />}
             {me && <Link href={to('/wallet')} className="wallet-chip" title="เติมเงิน"><Icon name="wallet" size={18} />{baht(me.balance)}</Link>}
             <Link href={to('/cart')} className="icon-btn" aria-label="ตะกร้า"><Icon name="bag" size={22} /><CartCount /></Link>
