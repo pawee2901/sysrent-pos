@@ -18,7 +18,8 @@ export function slipProvider(): 'slip2go' | 'thunder' | 'slipok' | null {
 }
 export const slipServiceConfigured = () => slipProvider() !== null;
 
-export async function verifySlip(file: Blob, amount: number): Promise<SlipResult> {
+/** amount = null: ยังไม่รู้ยอด (ผู้เรียกใช้ยอดในสลิปเอง) */
+export async function verifySlip(file: Blob, amount: number | null): Promise<SlipResult> {
   const provider = slipProvider();
   if (provider === 'slip2go') {
     const qr = await readSlipQr(Buffer.from(await file.arrayBuffer())).catch(() => null);

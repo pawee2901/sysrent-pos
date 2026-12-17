@@ -4,6 +4,7 @@ import { notFound, redirect } from 'next/navigation';
 import { getShop, baht } from '@/lib/shop';
 import { getCustomer } from '@/lib/auth';
 import { db } from '@/lib/db';
+import { isBankTarget } from '@/lib/thaiqr';
 import { PayBox } from './PayBox';
 
 export const dynamic = 'force-dynamic';
@@ -33,7 +34,7 @@ export default async function Checkout({ params }: { params: Promise<{ code: str
               <div className="sum-row" style={{ color: 'var(--ok)' }}><span>ส่วนลด{coupon ? ` (${coupon})` : ''}</span><span className="num">−{baht(discount)}</span></div></>}
             <div className="sum-row total"><span>ยอดชำระ</span><b className="num">{baht(Number(o.total))}</b></div></div>
         </div>
-        <div className="card card-pad co-box"><PayBox code={o.code} total={Number(o.total)} balance={me.balance} expiresAt={o.expires_at} /></div>
+        <div className="card card-pad co-box"><PayBox code={o.code} total={Number(o.total)} balance={me.balance} expiresAt={o.expires_at} bank={isBankTarget(shop.promptpay_id)} /></div>
       </div>
     </>
   );

@@ -15,7 +15,6 @@ export function PromptPayPanel({ qr, onPaid, onRenew }: { qr: Qr; onPaid: (p: Pa
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [note, setNote] = useState('');
-  const ref = useRef<HTMLInputElement>(null);
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
   void now;
   const qLeft = left(qr.expiresAt), sLeft = left(qr.deadline);
@@ -64,14 +63,24 @@ export function PromptPayPanel({ qr, onPaid, onRenew }: { qr: Qr; onPaid: (p: Pa
       {!qr.auto && !slip && <p className="muted" style={{ textAlign: 'center' }}>โอนแล้วส่งสลิปให้ร้านทาง LINE ร้านจะเติมเงินให้</p>}
       {slip && <>
       {qr.auto && <p className="muted" style={{ textAlign: 'center', fontSize: 13, margin: '14px 0 6px' }}>ผ่านไป 2–3 นาทีแล้วยังไม่เข้า? อัปสลิปได้</p>}
-      <input ref={ref} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; send(f); }} />
-      <button type="button" className="drop" onClick={() => ref.current?.click()} disabled={busy || sLeft <= 0} style={{ width: '100%', font: 'inherit' }}>
-        {busy ? <><b>กำลังตรวจสลิป…</b><br /><span className="muted" style={{ fontSize: 13 }}>ผ่านแล้วเงินเข้ากระเป๋าทันที</span></>
-          : <><b>{file && err ? 'แตะเพื่อแนบสลิปใหม่' : 'แตะเพื่อแนบสลิป'}</b><br /><span className="muted" style={{ fontSize: 13 }}>ใช้รูปเต็มใบที่เห็น QR ระบบตรวจให้ทันที</span></>}
-      </button>
+      <SlipDrop busy={busy} again={!!file && !!err} disabled={sLeft <= 0} onFile={send} />
       </>}
       {note && <p className="auto-wait" style={{ marginTop: 10 }} role="status">{note}</p>}
       {err && <p style={{ color: 'var(--bad)', marginTop: 10 }} role="alert">{err}</p>}
+    </>
+  );
+}
+
+/** ช่องแนบสลิป: เลือกรูปแล้วส่งตรวจทันที */
+export function SlipDrop({ busy, again, disabled, onFile }: { busy: boolean; again: boolean; disabled?: boolean; onFile: (f?: File) => void }) {
+  const ref = useRef<HTMLInputElement>(null);
+  return (
+    <>
+      <input ref={ref} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; onFile(f); }} />
+      <button type="button" className="drop" onClick={() => ref.current?.click()} disabled={busy || disabled} style={{ width: '100%', font: 'inherit' }}>
+        {busy ? <><b>กำลังตรวจสลิป…</b><br /><span className="muted" style={{ fontSize: 13 }}>ผ่านแล้วเงินเข้ากระเป๋าทันที</span></>
+          : <><b>{again ? 'แตะเพื่อแนบสลิปใหม่' : 'แตะเพื่อแนบสลิป'}</b><br /><span className="muted" style={{ fontSize: 13 }}>ใช้รูปเต็มใบที่เห็น QR ระบบตรวจให้ทันที</span></>}
+      </button>
     </>
   );
 }
@@ -115,8 +124,8 @@ function SaveQr({ svg, amount }: { svg: string; amount: number }) {
 /** เลขบัญชีแบบอ่านง่าย: 10 หลัก = 123-4-56789-0 · ยาวกว่านั้น (ออมสิน / ธ.ก.ส.) = เว้นทุก 4 หลัก · ตอนคัดลอกได้เลขล้วน */
 const showAccount = (a: string) => a.length === 10 ? `${a.slice(0, 3)}-${a.slice(3, 4)}-${a.slice(4, 9)}-${a.slice(9)}` : a.replace(/(\d{4})(?=\d)/g, '$1 ');
 
-/** บัญชีธนาคารของร้าน (ร้านเลือกรับเงินแบบเลขบัญชี): ชื่อธนาคาร · เลขบัญชี · ยอด กดคัดลอกได้ */
-export function BankCard({ bank, amount, dim }: { bank: BankInfo; amount: number; dim?: boolean }) {
+/** บัญชีธนาคารของร้าน (ร้านเลือกรับเงินแบบเลขบัญชี): ชื่อธนาคาร · เลขบัญชี · ยอด กดคัดลอกได้ · ไม่ส่ง amount = โอนเท่าไหร่ก็ได้ */
+export function BankCard({ bank, amount, dim }: { bank: BankInfo; amount?: number; dim?: boolean }) {
   const [copied, setCopied] = useState('');
   const copy = (k: string, v: string) => { navigator.clipboard?.writeText(v).then(() => { setCopied(k); setTimeout(() => setCopied(''), 1600); }).catch(() => {}); };
   const chip = (k: string) => <span className={`bank-copy${copied === k ? ' ok' : ''}`}>{copied === k ? 'คัดลอกแล้ว' : 'คัดลอก'}</span>;
@@ -128,8 +137,8 @@ export function BankCard({ bank, amount, dim }: { bank: BankInfo; amount: number
       </div>
       <button type="button" className="bank-row" onClick={() => copy('acc', bank.account)}>
         <span><small>เลขบัญชี</small><b className="num">{showAccount(bank.account)}</b></span>{chip('acc')}</button>
-      <button type="button" className="bank-row" onClick={() => copy('amt', amount.toFixed(2))}>
-        <span><small>ยอดโอน</small><b className="num bank-amt">{baht(amount)}</b></span>{chip('amt')}</button>
+      {amount !== undefined && <button type="button" className="bank-row" onClick={() => copy('amt', amount.toFixed(2))}>
+        <span><small>ยอดโอน</small><b className="num bank-amt">{baht(amount)}</b></span>{chip('amt')}</button>}
     </div>
   );
 }

@@ -57,14 +57,14 @@ export function slipOkConfigured() {
   return Boolean(process.env.SLIPOK_BRANCH_ID && process.env.SLIPOK_API_KEY);
 }
 
-export async function checkSlip(file: Blob, filename: string, amount: number): Promise<SlipResult> {
+export async function checkSlip(file: Blob, filename: string, amount: number | null): Promise<SlipResult> {
   const branch = process.env.SLIPOK_BRANCH_ID;
   const key = process.env.SLIPOK_API_KEY;
   if (!branch || !key) return { ok: false, code: null, message: 'ยังไม่ได้ตั้งค่าระบบตรวจสลิป', retryable: false };
 
   const form = new FormData();
   form.append('files', file, filename);
-  form.append('amount', String(amount));
+  if (amount !== null) form.append('amount', String(amount));
   // log=false: สาขา SlipOK ผูกกับบัญชีของ SysRent — ร้านแต่ละร้านใช้บัญชีตัวเอง ระบบจึงตรวจผู้รับเอง (lib/slip-receiver) และกันสลิปซ้ำด้วย trans_ref ต่อร้าน
   form.append('log', 'false');
 

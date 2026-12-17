@@ -3,9 +3,40 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { api, baht } from '@/components/Cart';
-import { PromptPayPanel, type Qr, type Paid } from '@/components/PromptPay';
+import { BankCard, PromptPayPanel, SlipDrop, type BankInfo, type Qr, type Paid } from '@/components/PromptPay';
 
-export function TopupBox() {
+/** bank = ร้านรับแบบเลขบัญชี โชว์เลขเลยไม่ต้องกรอกยอด · isBank = รับแบบเลขบัญชีแต่ยังต้องกรอกยอดก่อน */
+export function TopupBox({ bank, isBank }: { bank: BankInfo | null; isBank: boolean }) {
+  return bank ? <BankTopup bank={bank} /> : <AmountTopup isBank={isBank} />;
+}
+
+/** โอนเข้าบัญชีร้านเท่าไหร่ก็ได้ → แนบสลิป → เติมตามยอดในสลิป */
+function BankTopup({ bank }: { bank: BankInfo }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const [done, setDone] = useState<Paid | null>(null);
+  async function send(f?: File) {
+    if (!f || busy) return;
+    setBusy(true); setErr('');
+    const fd = new FormData(); fd.append('slip', f);
+    const r = await api<Paid>('/api/topup/slip', fd);
+    setBusy(false);
+    if (!r.ok) { setErr(r.error); return; }
+    setDone(r.data); router.refresh();
+  }
+  return (
+    <>
+      {done && typeof document !== 'undefined' && createPortal(<TopupDone paid={done} onClose={() => setDone(null)} />, document.body)}
+      <BankCard bank={bank} />
+      <p className="muted" style={{ textAlign: 'center', fontSize: 14, margin: 0 }}>โอนเท่าไหร่ก็ได้ แล้วแนบสลิปภายใน 30 นาที<br />เงินเข้ากระเป๋าตามยอดในสลิป</p>
+      <SlipDrop busy={busy} again={!!err} onFile={send} />
+      {err && <p style={{ color: 'var(--bad)', marginTop: 10 }} role="alert">{err}</p>}
+    </>
+  );
+}
+
+function AmountTopup({ isBank }: { isBank: boolean }) {
   const router = useRouter();
   const [amount, setAmount] = useState('100');
   const [qr, setQr] = useState<Qr | null>(null);
@@ -29,7 +60,7 @@ export function TopupBox() {
         {[50, 100, 300, 500, 1000].map((v) => <button key={v} type="button" className={`chip${Number(amount) === v ? ' on' : ''}`} onClick={() => setAmount(String(v))}>{baht(v)}</button>)}
       </div>
       <label className="field" style={{ marginTop: 12 }}><span>จำนวนเงิน (บาท)</span><input className="input" inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value.replace(/\D/g, '').slice(0, 5))} /></label>
-      <button type="button" className="btn primary lg block" style={{ marginTop: 14 }} disabled={busy || Number(amount) < 10} onClick={create}>{busy ? 'กำลังสร้าง QR…' : 'สร้าง QR พร้อมเพย์'}</button>
+      <button type="button" className="btn primary lg block" style={{ marginTop: 14 }} disabled={busy || Number(amount) < 10} onClick={create}>{busy ? 'กำลังเตรียม…' : isBank ? 'ดูเลขบัญชี' : 'สร้าง QR พร้อมเพย์'}</button>
       {msg && <p className="muted" role="status" style={{ marginTop: 10 }}>{msg}</p>}
     </>
   );

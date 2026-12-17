@@ -14,6 +14,17 @@ export const MAX_ATTEMPTS = 5;            // 1 QR อัปสลิปได้
 export type TopupQr = { topupId: string; amount: number; expiresAt: string; deadline: string; qrSvg: string; auto: boolean; slip: boolean; bank?: BankAcc & { holder: string } };
 export type TopupErr = { error: string; status: number };
 
+/**
+ * ร้านรับแบบเลขบัญชี → โชว์เลขบัญชีให้ลูกค้าเติมได้เลย ไม่ต้องกรอกยอด (เติมตามยอดในสลิป)
+ * null = ใช้ไม่ได้ (รับแบบ QR · ไม่มีบริการตรวจสลิป · เปิดรับเงินอัตโนมัติที่ต้องจับคู่เศษสตางค์ · ยังไม่รัน 0072) → กรอกยอดก่อนแบบเดิม
+ */
+export async function openBank(shop: Shop): Promise<(BankAcc & { holder: string }) | null> {
+  const acc = isBankTarget(shop.promptpay_id) ? parseBank(shop.promptpay_id) : null;
+  if (!acc || !slipServiceConfigured() || await bankAutoOn(shop.id)) return null;
+  const { error } = await db().from('shop_slip_tries').select('id').limit(1);
+  return error ? null : { ...acc, holder: shop.receiver_name.split(',')[0]?.trim() ?? '' };
+}
+
 /** สร้าง QR พร้อมเพย์ของร้าน (เติมกระเป๋า หรือจ่ายออเดอร์ตรงเมื่อมี payOrder) */
 export async function createTopup(shop: Shop, customerId: string, amount: number, payOrder: string | null): Promise<TopupQr | TopupErr> {
   if (!shop.promptpay_id) return { error: 'ร้านยังไม่ได้ตั้งค่าพร้อมเพย์ กรุณาติดต่อร้านทาง LINE', status: 503 };

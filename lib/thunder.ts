@@ -35,16 +35,16 @@ const party = (p?: Party) => p && {
   proxy: { type: p.account?.proxy?.type, value: p.account?.proxy?.account },
 };
 
-export async function checkSlipThunder(file: Blob, amount: number, payload: string | null): Promise<SlipResult> {
+export async function checkSlipThunder(file: Blob, amount: number | null, payload: string | null): Promise<SlipResult> {
   const headers: Record<string, string> = { Authorization: `Bearer ${process.env.THUNDER_API_KEY}` };
   let body: BodyInit;
   if (payload) {
     headers['Content-Type'] = 'application/json';
-    body = JSON.stringify({ payload, matchAmount: amount });
+    body = JSON.stringify({ payload, ...(amount !== null ? { matchAmount: amount } : {}) });
   } else {
     const fd = new FormData();
     fd.append('image', file, 'slip.' + (file.type.split('/')[1] || 'jpg'));
-    fd.append('matchAmount', String(amount));
+    if (amount !== null) fd.append('matchAmount', String(amount));
     body = fd;
   }
 
@@ -69,7 +69,7 @@ export async function checkSlipThunder(file: Blob, amount: number, payload: stri
   }
 
   const s = j.data.rawSlip;
-  if (j.data.isAmountMatched === false) return { ok: false, code: 200, message: `ยอดในสลิป ฿${Number(j.data.amountInSlip ?? s.amount?.amount).toFixed(2)} ไม่ตรงกับยอดที่ต้องโอน ฿${amount.toFixed(2)}`, retryable: false };
+  if (amount !== null && j.data.isAmountMatched === false) return { ok: false, code: 200, message: `ยอดในสลิป ฿${Number(j.data.amountInSlip ?? s.amount?.amount).toFixed(2)} ไม่ตรงกับยอดที่ต้องโอน ฿${amount.toFixed(2)}`, retryable: false };
   return {
     ok: true,
     data: {
