@@ -67,7 +67,7 @@ export function PromptPayPanel({ qr, onPaid, onRenew }: { qr: Qr; onPaid: (p: Pa
       <input ref={ref} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; send(f); }} />
       <button type="button" className="drop" onClick={() => ref.current?.click()} disabled={busy || sLeft <= 0} style={{ width: '100%', font: 'inherit' }}>
         {busy ? <><b>กำลังตรวจสลิป…</b><br /><span className="muted" style={{ fontSize: 13 }}>ผ่านแล้วเงินเข้ากระเป๋าทันที</span></>
-          : <><b>{file && err ? 'แตะเพื่อแนบสลิปใหม่' : 'แตะเพื่อแนบสลิป'}</b><br /><span className="muted" style={{ fontSize: 13 }}>แนบแล้วระบบตรวจให้ทันที ไม่ต้องกดยืนยัน · ใช้รูปสลิปเต็มใบที่เห็น QR</span></>}
+          : <><b>{file && err ? 'แตะเพื่อแนบสลิปใหม่' : 'แตะเพื่อแนบสลิป'}</b><br /><span className="muted" style={{ fontSize: 13 }}>ใช้รูปเต็มใบที่เห็น QR ระบบตรวจให้ทันที</span></>}
       </button>
       </>}
       {note && <p className="auto-wait" style={{ marginTop: 10 }} role="status">{note}</p>}
@@ -112,27 +112,24 @@ function SaveQr({ svg, amount }: { svg: string; amount: number }) {
   );
 }
 
+/** เลขบัญชีแบบอ่านง่าย: 10 หลัก = 123-4-56789-0 · ยาวกว่านั้น (ออมสิน / ธ.ก.ส.) = เว้นทุก 4 หลัก · ตอนคัดลอกได้เลขล้วน */
+const showAccount = (a: string) => a.length === 10 ? `${a.slice(0, 3)}-${a.slice(3, 4)}-${a.slice(4, 9)}-${a.slice(9)}` : a.replace(/(\d{4})(?=\d)/g, '$1 ');
+
 /** บัญชีธนาคารของร้าน (ร้านเลือกรับเงินแบบเลขบัญชี): ชื่อธนาคาร · เลขบัญชี · ยอด กดคัดลอกได้ */
 export function BankCard({ bank, amount, dim }: { bank: BankInfo; amount: number; dim?: boolean }) {
   const [copied, setCopied] = useState('');
-  const acc = bank.account.length === 10 ? `${bank.account.slice(0, 3)}-${bank.account.slice(3, 4)}-${bank.account.slice(4, 9)}-${bank.account.slice(9)}` : bank.account;
   const copy = (k: string, v: string) => { navigator.clipboard?.writeText(v).then(() => { setCopied(k); setTimeout(() => setCopied(''), 1600); }).catch(() => {}); };
+  const chip = (k: string) => <span className={`bank-copy${copied === k ? ' ok' : ''}`}>{copied === k ? 'คัดลอกแล้ว' : 'คัดลอก'}</span>;
   return (
-    <div className="qr bank-card" style={{ opacity: dim ? .35 : 1 }}>
-      <div className="qr-head" style={{ display: 'flex', alignItems: 'center', gap: 10, justifyContent: 'center' }}>
-        <img src={`/banks/${bank.code}.png`} alt="" width={36} height={36} style={{ borderRadius: '50%' }} />
-        <span>ธนาคาร{bank.name}</span>
+    <div className="bank-card" style={{ ['--bank' as string]: bank.color, opacity: dim ? .35 : 1 }}>
+      <div className="bank-head">
+        <img src={`/banks/${bank.code}.png`} alt="" width={44} height={44} />
+        <div><b>ธนาคาร{bank.name}</b>{bank.holder && <small>{bank.holder}</small>}</div>
       </div>
-      <div style={{ display: 'grid', gap: 10, padding: '14px 4px 4px' }}>
-        <button type="button" className="bank-row" onClick={() => copy('acc', bank.account)} style={row}>
-          <small className="muted">เลขบัญชี</small><b className="num" style={{ fontSize: 22, letterSpacing: '.04em' }}>{acc}</b><span style={chip}>{copied === 'acc' ? 'คัดลอกแล้ว ✓' : 'คัดลอก'}</span></button>
-        {bank.holder && <div style={{ ...row, cursor: 'default' }}><small className="muted">ชื่อบัญชี</small><b>{bank.holder}</b></div>}
-        <button type="button" className="bank-row" onClick={() => copy('amt', amount.toFixed(2))} style={row}>
-          <small className="muted">ยอดโอน</small><b className="qr-amt" style={{ margin: 0 }}>{baht(amount)}</b><span style={chip}>{copied === 'amt' ? 'คัดลอกแล้ว ✓' : 'คัดลอก'}</span></button>
-      </div>
-      <p className="muted" style={{ textAlign: 'center', fontSize: 13, margin: '8px 0 0' }}>เปิดแอปธนาคาร → โอนเงิน → วางเลขบัญชี → โอนแล้วอัปสลิปด้านล่าง</p>
+      <button type="button" className="bank-row" onClick={() => copy('acc', bank.account)}>
+        <span><small>เลขบัญชี</small><b className="num">{showAccount(bank.account)}</b></span>{chip('acc')}</button>
+      <button type="button" className="bank-row" onClick={() => copy('amt', amount.toFixed(2))}>
+        <span><small>ยอดโอน</small><b className="num bank-amt">{baht(amount)}</b></span>{chip('amt')}</button>
     </div>
   );
 }
-const row: React.CSSProperties = { display: 'grid', justifyItems: 'center', gap: 2, padding: '10px 12px', borderRadius: 12, border: '1px solid var(--line)', background: 'var(--surface)', font: 'inherit', color: 'inherit', cursor: 'pointer', width: '100%' };
-const chip: React.CSSProperties = { fontSize: 11.5, color: 'var(--accent)', fontWeight: 600 };

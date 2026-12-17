@@ -19,7 +19,7 @@ export default async function Wallet() {
         <span style={{ opacity: .85, fontSize: 14 }}>ยอดเงินคงเหลือ</span>
         <div className="num" style={{ fontFamily: 'var(--font-head)', fontSize: 36, fontWeight: 700 }}>{baht(me.balance)}</div>
       </div>
-      <div className="card card-pad"><h3 style={{ fontSize: 16, marginBottom: 12 }}>เติมเงินด้วยพร้อมเพย์</h3><TopupBox /></div>
+      <div className="card card-pad"><h3 style={{ fontSize: 16, marginBottom: 12 }}>เติมเงิน</h3><TopupBox /></div>
       <div className="card">
         <div className="card-head"><h3>ประวัติ</h3></div>
         {!tx?.length && <p className="muted card-pad" style={{ margin: 0 }}>ยังไม่มีรายการ</p>}

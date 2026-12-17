@@ -380,6 +380,8 @@ a.banner:hover img { transform: scale(1.02); }
 .store[data-style="cute"] .crumb { border-width: 2px; }
 
 /* เงินเข้าอัตโนมัติ: ยอดต้องตรงทุกสตางค์ + สถานะรอเงินเข้า */
+/* มือถือ: หน้าที่มีช่องแนบสลิป ย่อปุ่มติดต่อ ไม่ให้บังข้อความ */
+@media (max-width: 860px) { .store:has(.drop) .contact-fab b { display: none; } .store:has(.drop) .contact-ic { width: 44px; height: 44px; } }
 .qr-exact { text-align: center; margin: 4px 0 12px; font-size: 15px; line-height: 1.5; }
 .qr-exact b { font-size: 22px; color: var(--accent); }
 .qr-exact .muted { font-size: 12.5px; }
