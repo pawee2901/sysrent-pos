@@ -49,5 +49,5 @@ export async function api<T = Record<string, unknown>>(url: string, body?: unkno
   const isForm = body instanceof FormData;
   const r = await fetch(url, { method, headers: isForm || body === undefined ? undefined : { 'Content-Type': 'application/json' }, body: isForm ? body : body === undefined ? undefined : JSON.stringify(body) }).catch(() => null);
   const j = (await r?.json().catch(() => ({}))) ?? {};
-  return { ok: !!r?.ok, data: j as T, error: (j as { error?: string }).error ?? (r ? 'ทำรายการไม่สำเร็จ' : 'เชื่อมต่อไม่ได้ กรุณาลองใหม่'), status: r?.status ?? 0 };
+  return { ok: !!r?.ok, data: j as T, error: (j as { error?: string }).error ?? (r ? `ทำรายการไม่สำเร็จ (HTTP ${r.status}) กรุณาลองใหม่` : 'เชื่อมต่อไม่ได้ กรุณาลองใหม่'), status: r?.status ?? 0 };
 }

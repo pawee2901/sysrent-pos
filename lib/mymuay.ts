@@ -30,9 +30,11 @@ async function call<T>(key: string, path: string, init: { method?: 'GET' | 'POST
   } catch (e) {
     return { ok: false, code: 'NETWORK', message: (e as Error).name === 'TimeoutError' ? 'mymuay ตอบช้าเกิน 25 วินาที' : 'ต่อ mymuay ไม่ได้', http: null, raw: '', ms: Date.now() - t0 };
   }
-  const raw = (await r.text().catch(() => '')).slice(0, 20_000);
+  // รายการสินค้าทั้งหมดยาวหลายแสนตัวอักษร: parse ทั้งก้อน · เก็บ raw (ไว้ใน log) แค่ช่วงต้น
+  const text = await r.text().catch(() => '');
+  const raw = text.slice(0, 20_000);
   let j: unknown = null;
-  try { j = JSON.parse(raw); } catch { /* ไม่ใช่ JSON */ }
+  try { j = JSON.parse(text); } catch { /* ไม่ใช่ JSON */ }
   const ms = Date.now() - t0;
   if (r.ok && j) return { ok: true, data: j as T, http: r.status, raw, ms };
   const err = (j as { error?: { code?: string; message?: string } } | null)?.error;
