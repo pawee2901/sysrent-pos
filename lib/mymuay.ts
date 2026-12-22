@@ -15,7 +15,7 @@ export const isMymuay = (s: Pick<Supplier, 'buy_url'>) => { try { return new URL
 export const MYMUAY_PRESET = { buy_url: `${MYMUAY_BASE}/orders`, method: 'POST', body_type: 'json', headers: 'Authorization: Bearer {{key}}', balance_url: `${MYMUAY_BASE}/balance`, balance_path: 'balance' } as const;
 
 export type MmOrder = { order_code: string; ref: string | null; status: 'pending' | 'success' | 'failed'; product: string; price: number; result: { text: string } | null; error: string | null };
-export type MmProduct = { id: string; name: string; type: string; image: string | null; target: { label: string; pattern: string | null } | null; options: { option_id: string; name: string; price: number; list_price: number }[] };
+export type MmProduct = { id: string; name: string; type: string; image: string | null; target: { label: string; pattern: string | null } | null; options: { option_id: string; name: string; price: number; list_price: number; stock?: number | null }[] };
 type Res<T> = { ok: true; data: T; http: number; raw: string; ms: number } | { ok: false; code: string; message: string; http: number | null; raw: string; ms: number };
 
 async function call<T>(key: string, path: string, init: { method?: 'GET' | 'POST'; body?: unknown } = {}): Promise<Res<T>> {

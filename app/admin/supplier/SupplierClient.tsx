@@ -11,8 +11,8 @@ export type SupplierRow = {
   ok_path: string; ok_value: string; account_path: string; error_path: string; balance_url: string; balance_path: string; active: boolean; mymuay: boolean;
 };
 export type MmPreset = { buy_url: string; method: 'POST' | 'GET'; body_type: 'json' | 'form'; headers: string; balance_url: string; balance_path: string };
-type MmProduct = { id: string; name: string; type: string; image: string | null; target: { label: string } | null; options: { option_id: string; name: string; price: number; list_price: number }[] };
-const MM_TYPE: Record<string, string> = { game: 'เติมเกม', cashcard: 'บัตรเงินสด', mobile: 'เติมเงินมือถือ', net: 'เติมเน็ต' };
+type MmProduct = { id: string; name: string; type: string; image: string | null; target: { label: string } | null; options: { option_id: string; name: string; price: number; list_price: number; stock?: number | null }[] };
+const MM_TYPE: Record<string, string> = { premium: 'แอปพรีเมียม', game: 'เติมเกม', cashcard: 'บัตรเงินสด', mobile: 'เติมเงินมือถือ', net: 'เติมเน็ต' };
 export type MapRow = { id: string; name: string; image: string; template: string; active: boolean; options: { id: string; name: string; price: number; cost: number | null; active: boolean; supplier: string | null; code: string }[] };
 export type LogRow = { id: string; supplier: string; kind: string; ok: boolean; http: number | null; note: string; response: string; ms: number; when: string };
 type Failed = { id: string; name: string; note: string; code: string; when: string };
@@ -315,7 +315,7 @@ function ImportBox({ s, onClose, onDone }: { s: SupplierRow; onClose: () => void
               <div className={css.rows}>{ps.map((p) => (
                 <label key={p.id} className={css.row} style={{ cursor: 'pointer' }}>
                   <input type="checkbox" checked={pick.has(p.id)} onChange={(e) => toggle([p.id], e.target.checked)} />
-                  <div className={css.main}><b>{p.name}</b><small>{p.options.length} แพ็กเกจ · ทุน {baht(Math.min(...p.options.map((o) => o.price)))}+{p.target ? ` · ลูกค้ากรอก ${p.target.label}` : ''}</small></div>
+                  <div className={css.main}><b>{p.name}</b><small>{p.options.length} แพ็กเกจ · ทุน {baht(Math.min(...p.options.map((o) => o.price)))}+{p.target ? ` · ลูกค้ากรอก ${p.target.label}` : ''}{p.options.every((o) => o.stock === 0) ? ' · ตอนนี้ของหมด' : ''}</small></div>
                 </label>))}</div>
             </section>);
         })}

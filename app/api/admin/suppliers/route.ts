@@ -32,7 +32,7 @@ const schema = z.discriminatedUnion('action', [
 ]);
 
 /** หมวดในร้านตามประเภทของ mymuay */
-const CAT: Record<string, string> = { game: 'เติมเกม', cashcard: 'บัตรเงินสด', mobile: 'เติมเงินมือถือ', net: 'เติมเน็ต' };
+const CAT: Record<string, string> = { premium: 'แอปพรีเมียม', game: 'เติมเกม', cashcard: 'บัตรเงินสด', mobile: 'เติมเงินมือถือ', net: 'เติมเน็ต' };
 
 /**
  * นำเข้าสินค้า mymuay → สินค้าแบบสั่งทำ + แพ็กเกจที่ผูก API ไว้แล้ว
@@ -54,7 +54,7 @@ async function importMymuay(shopId: string, supplierId: string, prods: MmProduct
     const prow = { name: p.name.slice(0, 80), category: cat, image: p.image ?? '', ask_info: p.target?.label ?? '', fulfillment: 'manual' };
     if (productId) await d.from('shop_products').update(prow).eq('id', productId).eq('shop_id', shopId);
     else {
-      const { data: np, error } = await d.from('shop_products').insert({ ...prow, shop_id: shopId, description: `${cat} ${p.name} · ระบบเติมให้อัตโนมัติหลังชำระเงิน` }).select('id').single();
+      const { data: np, error } = await d.from('shop_products').insert({ ...prow, shop_id: shopId, description: `${cat} ${p.name} · ${p.type === 'premium' ? 'ระบบส่งรหัส / ข้อมูลการใช้งานให้' : 'ระบบเติมให้'}อัตโนมัติหลังชำระเงิน` }).select('id').single();
       if (error || !np) { console.error('[mymuay] import product', error?.message); continue; }
       productId = np.id as string;
     }
