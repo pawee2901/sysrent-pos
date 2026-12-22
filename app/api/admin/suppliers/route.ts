@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { db } from '@/lib/db';
@@ -27,7 +28,7 @@ const schema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('mm_products'), id: z.string().uuid() }),
   z.object({
     action: z.literal('mm_import'), id: z.string().uuid(), markup: z.number().min(0).max(300).default(0), use_list: z.boolean().default(true),
-    pick: z.array(z.string().max(80)).min(1, 'เลือกสินค้าอย่างน้อย 1 รายการ').max(300),
+    pick: z.array(z.string().max(80)).min(1, 'เลือกสินค้าอย่างน้อย 1 รายการ').max(5000),
   }),
 ]);
 
@@ -40,31 +41,49 @@ const CAT: Record<string, string> = { premium: 'แอปพรีเมีย�
  * ราคาขาย: ราคาหน้าเว็บ mymuay (use_list) หรือ ราคาทุน + markup %
  */
 async function importMymuay(shopId: string, supplierId: string, prods: MmProduct[], markup: number, useList: boolean) {
+  // เขียนเป็นชุด (สินค้าหลักพันรายการ ทีละแถว = เกินเวลา 504)
   const d = db();
   const out = { products: 0, added: 0, updated: 0 };
-  const { data: mine } = await d.from('shop_options').select('id, api_code, product_id, shop_products!inner(shop_id)').eq('shop_products.shop_id', shopId).eq('supplier_id', supplierId);
-  const byCode = new Map(((mine ?? []) as unknown as { id: string; api_code: string; product_id: string }[]).map((o) => [o.api_code, o]));
+  // แพ็กเกจที่นำเข้าไว้แล้ว (Supabase ให้ทีละ 1000 แถว → ดึงเป็นหน้า)
+  const byCode = new Map<string, { id: string; api_code: string; product_id: string }>();
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await d.from('shop_options').select('id, api_code, product_id, shop_products!inner(shop_id)').eq('shop_products.shop_id', shopId).eq('supplier_id', supplierId).order('id').range(from, from + 999);
+    if (error) throw new Error('โหลดแพ็กเกจเดิมไม่สำเร็จ');
+    for (const o of (data ?? []) as unknown as { id: string; api_code: string; product_id: string }[]) byCode.set(o.api_code, o);
+    if ((data ?? []).length < 1000) break;
+  }
   const price = (o: MmProduct['options'][number]) => Math.max(1, Math.ceil(useList ? Math.max(o.list_price, o.price) : o.price * (1 + markup / 100)));
   const cats = new Set<string>();
+  const pRows: Record<string, unknown>[] = [];
+  const oRows: Record<string, unknown>[] = [];
   for (const p of prods) {
+    if (!p.options.length) continue;
     const cat = CAT[p.type] ?? 'เติมเกม';
     cats.add(cat);
     const known = p.options.map((o) => byCode.get(o.option_id)).find(Boolean);
-    let productId = known?.product_id;
-    const prow = { name: p.name.slice(0, 80), category: cat, image: p.image ?? '', ask_info: p.target?.label ?? '', fulfillment: 'manual' };
-    if (productId) await d.from('shop_products').update(prow).eq('id', productId).eq('shop_id', shopId);
-    else {
-      const { data: np, error } = await d.from('shop_products').insert({ ...prow, shop_id: shopId, description: `${cat} ${p.name} · ${p.type === 'premium' ? 'ระบบส่งรหัส / ข้อมูลการใช้งานให้' : 'ระบบเติมให้'}อัตโนมัติหลังชำระเงิน` }).select('id').single();
-      if (error || !np) { console.error('[mymuay] import product', error?.message); continue; }
-      productId = np.id as string;
-    }
-    out.products++;
+    const productId = known?.product_id ?? randomUUID();
+    pRows.push({
+      id: productId, shop_id: shopId, name: p.name.slice(0, 80), category: cat, image: p.image ?? '', ask_info: p.target?.label ?? '', fulfillment: 'manual',
+      ...(known ? {} : { description: `${cat} ${p.name} · ${p.type === 'premium' ? 'ระบบส่งรหัส / ข้อมูลการใช้งานให้' : 'ระบบเติมให้'}อัตโนมัติหลังชำระเงิน` }),
+    });
     for (const [i, o] of p.options.entries()) {
-      const row = { name: o.name.slice(0, 80), price: price(o), cost: o.price, sort: i, supplier_id: supplierId, api_code: o.option_id };
       const had = byCode.get(o.option_id);
-      if (had) { await d.from('shop_options').update(row).eq('id', had.id); out.updated++; }
-      else { const { error } = await d.from('shop_options').insert({ ...row, product_id: productId }); if (!error) out.added++; else console.error('[mymuay] import option', error.message); }
+      oRows.push({ id: had?.id ?? randomUUID(), product_id: had?.product_id ?? productId, name: o.name.slice(0, 80), price: price(o), cost: o.price, sort: i, supplier_id: supplierId, api_code: o.option_id });
+      if (had) out.updated++; else out.added++;
     }
+  }
+  // สินค้าเดิม: อัปเดตเฉพาะชื่อ / หมวด / รูป (ไม่ทับคำอธิบายที่ร้านแก้เอง) · สินค้าใหม่: ใส่คำอธิบายเริ่มต้น
+  const groups = [pRows.filter((r) => !('description' in r)), pRows.filter((r) => 'description' in r)];
+  for (const rows of groups) {
+    for (let i = 0; i < rows.length; i += 300) {
+      const { error } = await d.from('shop_products').upsert(rows.slice(i, i + 300), { onConflict: 'id' });
+      if (error) { console.error('[mymuay] import products', error.message); throw new Error('บันทึกสินค้าไม่สำเร็จ'); }
+    }
+  }
+  out.products = pRows.length;
+  for (let i = 0; i < oRows.length; i += 500) {
+    const { error } = await d.from('shop_options').upsert(oRows.slice(i, i + 500), { onConflict: 'id' });
+    if (error) { console.error('[mymuay] import options', error.message); throw new Error('บันทึกแพ็กเกจไม่สำเร็จ'); }
   }
   // ใส่หมวดใหม่ต่อท้ายลำดับหมวดของร้าน
   const { data: sh } = await d.from('shops').select('categories').eq('id', shopId).maybeSingle();
@@ -138,7 +157,9 @@ async function handlePOST(req: Request) {
     if (!pr.ok) return fail(`mymuay: ${pr.message}`, 424);
     const all = pr.data.products ?? [];
     if (x.action === 'mm_products') return NextResponse.json({ ok: true, products: all });
-    return NextResponse.json({ ok: true, ...(await importMymuay(shopId, s.id, all.filter((p) => x.pick.includes(p.id)), x.markup, x.use_list)) });
+    const pick = new Set(x.pick);
+    try { return NextResponse.json({ ok: true, ...(await importMymuay(shopId, s.id, all.filter((p) => pick.has(p.id)), x.markup, x.use_list)) }); }
+    catch (e) { return fail((e as Error).message || 'นำเข้าไม่สำเร็จ', 500); }
   }
   if (x.action === 'map') {
     const { data: opt } = await d.from('shop_options').select('id, shop_products!inner(shop_id)').eq('id', x.option_id).eq('shop_products.shop_id', shopId).maybeSingle();
