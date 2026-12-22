@@ -24,7 +24,7 @@ export async function POST(req: Request) {
   }
   if (b.data.action === 'test') {
     const n = await pushCustomer(a.shop.id, a.me.id, { title: `🔔 ${a.shop.name}`, body: 'เปิดรับแจ้งเตือนเรียบร้อย ร้านจะแจ้งเมื่อได้ของ / มีโปรใหม่', url: '/' });
-    return n ? NextResponse.json({ ok: true }) : fail('ส่งไม่สำเร็จ ลองปิดแล้วเปิดรับแจ้งเตือนใหม่', 502);
+    return n ? NextResponse.json({ ok: true }) : fail('ส่งไม่สำเร็จ ลองปิดแล้วเปิดรับแจ้งเตือนใหม่', 424);
   }
   // เครื่องเดิมเปลี่ยนบัญชี = ย้ายไปเป็นของบัญชีที่ล็อกอินอยู่
   const { error } = await d.from('shop_push_subs').upsert({ shop_id: a.shop.id, customer_id: a.me.id, endpoint: b.data.endpoint, p256dh: b.data.keys.p256dh, auth: b.data.keys.auth }, { onConflict: 'endpoint' });

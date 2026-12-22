@@ -1,13 +1,16 @@
 import 'server-only';
+import { setDefaultResultOrder } from 'node:dns';
 import { db } from '@/lib/db';
 import type { CallResult, Supplier } from '@/lib/supplier';
 
 /**
- * ร้านส่ง mymuay (API v1: https://mymuay.com/api-docs) — เติมเกม · บัตรเงินสด · เติมเงินมือถือ · เติมเน็ต
+ * ร้านส่ง mymuay (API v1: https://mymuay.com/api-docs) — แอปพรีเมียม · เติมเกม · บัตรเงินสด · เติมเงินมือถือ · เติมเน็ต
  * ร้านส่งที่ URL สั่งซื้อเป็นของ mymuay = ใช้ทางนี้แทนแบบกรอกเอง
  * สั่ง → ได้ pending (ตัดเงินที่ mymuay แล้ว) → ผลมาภายหลัง: webhook / cron ทุก 1 นาที / เปิดหน้าออเดอร์ → ถามผลด้วย ref → ส่งของ
  * ไม่สำเร็จ = mymuay คืนเงินเข้ากระเป๋าร้านแล้ว → รายการขึ้น "ส่งไม่สำเร็จ" ให้แอดมินกดลองใหม่ / คืนเงินลูกค้า
  */
+// ออกด้วย IPv4: mymuay ล็อก key ตาม IP เครื่อง (72.60.195.43) — ถ้าออกด้วย IPv6 จะโดน IP_NOT_ALLOWED
+setDefaultResultOrder('ipv4first');
 export const MYMUAY_BASE = (process.env.MYMUAY_API_URL || 'https://mymuay.com/api/v1').replace(/\/+$/, '');
 const HOST = new URL(MYMUAY_BASE).host;
 export const isMymuay = (s: Pick<Supplier, 'buy_url'>) => { try { return new URL(s.buy_url).host === HOST; } catch { return false; } };

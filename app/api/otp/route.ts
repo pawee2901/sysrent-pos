@@ -50,7 +50,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true, hits });
   } catch (e) {
     await log(false);
-    if (e instanceof OtpMailboxError) return fail('ตอนนี้ร้านอ่านกล่องอีเมลไม่ได้ กรุณาแจ้งร้าน', 502);
+    if (e instanceof OtpMailboxError) return fail('ตอนนี้ร้านอ่านกล่องอีเมลไม่ได้ กรุณาแจ้งร้าน', 424);
     console.error('[otp]', (e as Error).message);
     return fail('ค้นหาไม่สำเร็จ กรุณาลองใหม่', 500);
   }

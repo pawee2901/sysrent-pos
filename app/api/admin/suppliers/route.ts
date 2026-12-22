@@ -135,7 +135,7 @@ async function handlePOST(req: Request) {
     const s = await own(x.id);
     if (!s || !isMymuay(s)) return fail('ไม่พบร้านส่ง mymuay', 404);
     const pr = await mmProducts(plainKey(s.api_key));
-    if (!pr.ok) return fail(`mymuay: ${pr.message}`, 502);
+    if (!pr.ok) return fail(`mymuay: ${pr.message}`, 424);
     const all = pr.data.products ?? [];
     if (x.action === 'mm_products') return NextResponse.json({ ok: true, products: all });
     return NextResponse.json({ ok: true, ...(await importMymuay(shopId, s.id, all.filter((p) => x.pick.includes(p.id)), x.markup, x.use_list)) });
@@ -155,7 +155,7 @@ async function handlePOST(req: Request) {
   if (it.api_status === 'waiting') return fail('ส่งไปที่ร้านส่งแล้ว กำลังรอผล (ปกติ 1-5 นาที)', 409);
   const r = await fulfillViaApi(shopId, it.order_id as string, { itemId: x.item_id, retry: it.api_status === 'fail' });
   if (r.waiting) return NextResponse.json({ ok: true, waiting: true });
-  return r.sent ? NextResponse.json({ ok: true }) : fail(r.failed[0] ?? 'แพ็กเกจนี้ยังไม่ได้ผูก API ร้านส่ง', 502);
+  return r.sent ? NextResponse.json({ ok: true }) : fail(r.failed[0] ?? 'แพ็กเกจนี้ยังไม่ได้ผูก API ร้านส่ง', 424);
 }
 
 export const POST = audited('API ร้านส่ง', handlePOST);

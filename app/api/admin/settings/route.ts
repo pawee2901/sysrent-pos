@@ -178,7 +178,7 @@ async function handlePOST(req: Request) {
     if (!smtp) return fail('ยังไม่ได้เชื่อม Gmail');
     // ส่งเข้า Gmail ของร้านเองเท่านั้น (กันถูกใช้ยิงอีเมลหาคนอื่น)
     const ok = await sendMail({ to: smtp.user, fromName: a.shop.name, smtp, subject: `${a.shop.name}: ทดสอบอีเมลแจ้งเตือน`, text: 'ระบบแจ้งลูกค้าทางอีเมลของร้านพร้อมใช้งานแล้ว', html: '<p>ระบบแจ้งลูกค้าทางอีเมลของร้านพร้อมใช้งานแล้ว</p>' });
-    return ok ? NextResponse.json({ ok: true }) : fail('ส่งไม่สำเร็จ ตรวจ App Password อีกครั้ง', 502);
+    return ok ? NextResponse.json({ ok: true }) : fail('ส่งไม่สำเร็จ ตรวจ App Password อีกครั้ง', 424);
   }
   if (b.data.action === 'discord') {
     const upd: Record<string, unknown> = { discord_events: b.data.events };
@@ -191,7 +191,7 @@ async function handlePOST(req: Request) {
     const { data } = await d.from('shops').select('discord_webhook').eq('id', a.shop.id).maybeSingle();
     if (!data?.discord_webhook) return fail('ยังไม่ได้ใส่ลิงก์ Webhook');
     const r = await postDiscord(data.discord_webhook, a.shop.name, [{ title: '✅ ทดสอบการแจ้งเตือน', description: 'ร้านเชื่อมกับ Discord สำเร็จ ออเดอร์ใหม่จะเด้งเข้าห้องนี้', color: 0x22c55e }]);
-    return r.ok ? NextResponse.json({ ok: true }) : fail(r.error ?? 'ส่งไม่สำเร็จ', 502);
+    return r.ok ? NextResponse.json({ ok: true }) : fail(r.error ?? 'ส่งไม่สำเร็จ', 424);
   }
   if (b.data.action === 'theme') {
     if (!canUseTheme(b.data.theme, ownedThemes(a.shop.plan, a.shop.themes_owned))) return fail('ธีมนี้ต้องปลดล็อกที่ sysrent.shop ก่อน', 403);
