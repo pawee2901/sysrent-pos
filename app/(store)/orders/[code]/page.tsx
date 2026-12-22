@@ -15,6 +15,7 @@ import { SubCard } from '../../my/SubCard';
 import { productMedia } from '@/lib/media';
 import { otpApps, otpEmails } from '@/lib/otp-button';
 import { OtpButton } from '@/components/OtpButton';
+import { mmSyncQuick } from '@/lib/mymuay';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,6 +25,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   if (!me) redirect(loginUrl(`/orders/${code}`));
   if (!/^[A-F0-9]{8}$/.test(code)) notFound();
   const shop = (await getShop())!;
+  await mmSyncQuick({ shopId: shop.id });
   const { data: o } = await db().from('shop_orders').select('code, status, total, paid_by, created_at, paid_at, shop_order_items(id, product_id, option_id, name, qty, total, status, delivered, customer_info, fulfillment, updated_at)')
     .eq('shop_id', shop.id).eq('code', code).eq('customer_id', me.id).maybeSingle();
   if (!o) notFound();

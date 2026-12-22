@@ -3,6 +3,7 @@ import { lookup } from 'node:dns/promises';
 import { isIP } from 'node:net';
 import { db } from '@/lib/db';
 import { decrypt, encConfigured, encrypt } from '@/lib/secret';
+import { isMymuay, mmBalance, mmBuy } from '@/lib/mymuay';
 
 /**
  * เชื่อม API ร้านส่ง (กรอกเองได้ทุกเจ้า)
@@ -121,6 +122,10 @@ export async function callSupplier(s: Supplier, v: Vars, opts: { url?: string; m
 
 /** ยอดเงินคงเหลือที่ร้านส่ง (ถ้าตั้ง URL ไว้) */
 export async function supplierBalance(s: Supplier): Promise<{ ok: boolean; value: string; message: string }> {
+  if (isMymuay(s)) {
+    const r = await mmBalance(plainKey(s.api_key));
+    return r.ok ? { ok: true, value: `฿${Number(r.data.balance).toLocaleString('th-TH', { maximumFractionDigits: 2 })}`, message: '' } : { ok: false, value: '', message: r.message };
+  }
   if (!s.balance_url) return { ok: false, value: '', message: 'ยังไม่ได้ตั้ง URL เช็กยอดเงิน' };
   const v: Vars = { key: plainKey(s.api_key), code: '', qty: 0, order: '', info: '', user: '' };
   const r = await callSupplier({ ...s, ok_path: '', account_path: s.balance_path }, v, { url: s.balance_url, method: s.method, noBody: false });
@@ -140,9 +145,9 @@ type QItem = { id: string; qty: number; status: string; option_id: string; custo
  * ออเดอร์จ่ายแล้ว → รายการที่ผูก API ร้านส่ง: จอง (api_status = calling) → เรียก API → ส่งของ / บันทึกว่าไม่สำเร็จ
  * retry = แอดมินกดส่งใหม่ (รายการที่ fail เท่านั้น) · คืนจำนวนรายการที่ส่งสำเร็จ
  */
-export async function fulfillViaApi(shopId: string, orderId: string, only?: { itemId: string; retry: boolean }): Promise<{ sent: number; failed: string[] }> {
+export async function fulfillViaApi(shopId: string, orderId: string, only?: { itemId: string; retry: boolean }): Promise<{ sent: number; failed: string[]; waiting: number }> {
   const d = db();
-  const out = { sent: 0, failed: [] as string[] };
+  const out = { sent: 0, failed: [] as string[], waiting: 0 };
   const { data: o } = await d.from('shop_orders').select('id, code, shop_id, paid_at, shop_customers(username)').eq('id', orderId).eq('shop_id', shopId).maybeSingle();
   if (!o?.paid_at) return out;
   let q = d.from('shop_order_items').select('id, qty, status, option_id, customer_info, api_status').eq('order_id', orderId).eq('status', 'queued');
@@ -165,6 +170,13 @@ export async function fulfillViaApi(shopId: string, orderId: string, only?: { it
     claim = only?.retry ? claim.eq('api_status', 'fail') : claim.is('api_status', null);
     const { data: got } = await claim.select('id');
     if (!got?.length) continue;
+    if (isMymuay(s)) {
+      // mymuay: ผลมาทีหลัง (waiting) → ส่งของตอนถามผลเจอ (lib/mymuay.ts mmSync)
+      const m2 = await mmBuy(shopId, s, plainKey(s.api_key), it, m.api_code, it.customer_info ?? '');
+      await log(shopId, s.id, 'buy', m2.r, it.id);
+      if (m2.state === 'sent') out.sent++; else if (m2.state === 'fail') out.failed.push(m2.r.message || 'ไม่สำเร็จ'); else out.waiting++;
+      continue;
+    }
     const r = await callSupplier(s, { key: plainKey(s.api_key), code: m.api_code, qty: it.qty, order: o.code, info: it.customer_info ?? '', user });
     await log(shopId, s.id, 'buy', r, it.id);
     if (!r.ok) {
@@ -181,5 +193,5 @@ export async function fulfillViaApi(shopId: string, orderId: string, only?: { it
 
 /** เรียกหลังจ่ายเงิน: ไม่ให้ error ของ API ทำให้การจ่ายเงินล้ม */
 export async function fulfillSafe(shopId: string, orderId: string) {
-  try { return await fulfillViaApi(shopId, orderId); } catch (e) { console.error('[supplier] fulfill', e); return { sent: 0, failed: ['ระบบขัดข้อง'] }; }
+  try { return await fulfillViaApi(shopId, orderId); } catch (e) { console.error('[supplier] fulfill', e); return { sent: 0, failed: ['ระบบขัดข้อง'], waiting: 0 }; }
 }

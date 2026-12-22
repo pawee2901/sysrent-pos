@@ -1,4 +1,5 @@
 import { to } from '@/lib/routes';
+import { mmSyncQuick } from '@/lib/mymuay';
 import Link from 'next/link';
 import { db } from '@/lib/db';
 import { can } from '@/lib/plan';
@@ -9,6 +10,7 @@ const TABS: [string, string][] = [['', 'ทั้งหมด'], ['queued', 'ร
 
 export default async function AdminOrders({ searchParams }: { searchParams: Promise<{ s?: string; q?: string }> }) {
   const shop = await adminShop('orders');
+  if (shop) await mmSyncQuick({ shopId: shop.id });
   if (!shop) return null;
   const { s = '', q = '' } = await searchParams;
   const d = db();

@@ -13,6 +13,7 @@ import { productMedia } from '@/lib/media';
 import { HistoryCard, type HOrder } from './HistoryCard';
 import { otpApps, otpEmails } from '@/lib/otp-button';
 import { AppInstall } from '@/components/AppInstall';
+import { mmSyncQuick } from '@/lib/mymuay';
 
 export const dynamic = 'force-dynamic';
 
@@ -27,6 +28,7 @@ export default async function Orders({ searchParams }: { searchParams: Promise<{
   if (!me) redirect(loginUrl('/orders'));
   const shop = (await getShop())!;
   const d = db();
+  await mmSyncQuick({ shopId: shop.id }); // ของจากร้านส่ง mymuay ที่รอผลอยู่ (ผลมาทีหลัง)
   const { data } = await d.from('shop_orders').select('id, code, status, total, created_at, paid_at, expires_at, shop_order_items(id, name, total, status, delivered, product_id, option_id, fulfillment, updated_at)')
     .eq('shop_id', shop.id).eq('customer_id', me.id).order('created_at', { ascending: false }).limit(50);
   const rows = ((data ?? []) as unknown as Row[]).map((o) => ({ ...o, status: o.status === 'pending' && new Date(o.expires_at).getTime() < Date.now() ? 'cancelled' : o.status }));

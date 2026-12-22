@@ -8,12 +8,15 @@ import css from '../fin.module.css';
 
 export type SupplierRow = {
   id: string; name: string; buy_url: string; method: 'POST' | 'GET'; body_type: 'json' | 'form'; headers: string; body_tpl: string; hasKey: boolean;
-  ok_path: string; ok_value: string; account_path: string; error_path: string; balance_url: string; balance_path: string; active: boolean;
+  ok_path: string; ok_value: string; account_path: string; error_path: string; balance_url: string; balance_path: string; active: boolean; mymuay: boolean;
 };
+export type MmPreset = { buy_url: string; method: 'POST' | 'GET'; body_type: 'json' | 'form'; headers: string; balance_url: string; balance_path: string };
+type MmProduct = { id: string; name: string; type: string; image: string | null; target: { label: string } | null; options: { option_id: string; name: string; price: number; list_price: number }[] };
+const MM_TYPE: Record<string, string> = { game: 'เติมเกม', cashcard: 'บัตรเงินสด', mobile: 'เติมเงินมือถือ', net: 'เติมเน็ต' };
 export type MapRow = { id: string; name: string; image: string; template: string; active: boolean; options: { id: string; name: string; price: number; cost: number | null; active: boolean; supplier: string | null; code: string }[] };
 export type LogRow = { id: string; supplier: string; kind: string; ok: boolean; http: number | null; note: string; response: string; ms: number; when: string };
 type Failed = { id: string; name: string; note: string; code: string; when: string };
-type Form = Omit<SupplierRow, 'id' | 'hasKey'> & { id?: string; api_key: string; hasKey: boolean; clear_key: boolean };
+type Form = Omit<SupplierRow, 'id' | 'hasKey' | 'mymuay'> & { id?: string; api_key: string; hasKey: boolean; clear_key: boolean };
 
 const PRESETS: { k: string; l: string; d: string; f: Partial<Form> }[] = [
   { k: 'json', l: 'JSON ทั่วไป', d: 'ส่งข้อมูลแบบ JSON · คีย์อยู่ในหัวข้อ Authorization', f: {
@@ -27,11 +30,12 @@ const blank = (): Form => ({ name: '', buy_url: '', method: 'POST', body_type: '
 const host = (u: string) => { try { return new URL(u).host; } catch { return u; } };
 
 /** API ร้านส่ง: ร้านกรอกเองได้ทุกเจ้า → ผูกกับแพ็กเกจ → ลูกค้าจ่ายแล้วระบบซื้อและส่งของให้อัตโนมัติ */
-export function SupplierClient({ ready, suppliers, maps, logs, failed }: { ready: boolean; suppliers: SupplierRow[]; maps: MapRow[]; logs: LogRow[]; failed: Failed[] }) {
+export function SupplierClient({ mm, ready, suppliers, maps, logs, failed }: { mm: MmPreset; ready: boolean; suppliers: SupplierRow[]; maps: MapRow[]; logs: LogRow[]; failed: Failed[] }) {
   const router = useRouter();
   const [tab, setTab] = useState<'sup' | 'map' | 'fail' | 'log'>(suppliers.length ? 'map' : 'sup');
   const [edit, setEdit] = useState<Form | null>(null);
   const [test, setTest] = useState<SupplierRow | null>(null);
+  const [imp, setImp] = useState<SupplierRow | null>(null);
   const [bal, setBal] = useState<Record<string, string>>({});
   const [openLog, setOpenLog] = useState('');
   const linked = maps.reduce((n, p) => n + p.options.filter((o) => o.supplier).length, 0);
@@ -51,7 +55,7 @@ export function SupplierClient({ ready, suppliers, maps, logs, failed }: { ready
   return (
     <div className={css.wrap}>
       <div className="page-head"><div><h1>API ร้านส่ง</h1><p>เชื่อม API ร้านส่งแอปพรีเมียม ลูกค้าจ่ายแล้วระบบสั่งซื้อและส่งบัญชีให้อัตโนมัติ</p></div>
-        <div className="actions"><button type="button" className="btn primary" disabled={!ready} onClick={() => setEdit(blank())}>+ เพิ่มร้านส่ง</button></div></div>
+        <div className="actions"><button type="button" className="btn soft" disabled={!ready} onClick={() => setEdit({ ...blank(), ...mm, name: 'mymuay' })}>+ เชื่อม mymuay</button><button type="button" className="btn primary" disabled={!ready} onClick={() => setEdit(blank())}>+ เพิ่มร้านส่ง</button></div></div>
 
       {!ready && <p className={`${css.note} ${css.warn}`}>ต้องรัน SQL <code>0057_supplier_api.sql</code> ใน Supabase ก่อน ถึงจะใช้งานได้</p>}
 
@@ -67,9 +71,10 @@ export function SupplierClient({ ready, suppliers, maps, logs, failed }: { ready
               <div key={s.id} className={css.row} style={{ flexWrap: 'wrap' }}>
                 <span className={css.ic}>{s.name.slice(0, 1).toUpperCase()}</span>
                 <div className={css.main}><b>{s.name} {!s.active && <span className={css.tag}>ปิดอยู่</span>}</b>
-                  <small>{s.method} · {host(s.buy_url)} · {s.hasKey ? 'มีคีย์ API' : 'ไม่มีคีย์'}</small>
+                  <small>{s.mymuay ? 'mymuay · เติมเกม / บัตรเงินสด / มือถือ / เน็ต' : `${s.method} · ${host(s.buy_url)}`} · {s.hasKey ? 'มีคีย์ API' : 'ไม่มีคีย์'}</small>
                   {bal[s.id] && <small style={{ color: 'var(--text)' }}>{bal[s.id]}</small>}</div>
                 <div className={css.acts}>
+                  {s.mymuay && <button type="button" className="btn primary sm" onClick={() => setImp(s)}>นำเข้าสินค้า</button>}
                   {s.balance_url && <button type="button" className="btn soft sm" onClick={() => checkBalance(s)}>เช็กยอด</button>}
                   <button type="button" className="btn soft sm" onClick={() => setTest(s)}>ทดลอง</button>
                   <button type="button" className="btn sm" onClick={() => setEdit({ ...s, api_key: '', clear_key: false })}>แก้ไข</button>
@@ -118,7 +123,8 @@ export function SupplierClient({ ready, suppliers, maps, logs, failed }: { ready
         </section>
       )}
 
-      {edit && <SupplierForm init={edit} onClose={() => setEdit(null)} onSaved={() => { setEdit(null); router.refresh(); }} />}
+      {edit && <SupplierForm mm={mm} init={edit} onClose={() => setEdit(null)} onSaved={() => { setEdit(null); router.refresh(); }} />}
+      {imp && <ImportBox s={imp} onClose={() => setImp(null)} onDone={() => { setImp(null); setTab('map'); router.refresh(); }} />}
       {test && <TestBox s={test} onClose={() => { setTest(null); router.refresh(); }} />}
     </div>
   );
@@ -170,10 +176,11 @@ function Modal({ title, onClose, children, foot }: { title: string; onClose: () 
   );
 }
 
-function SupplierForm({ init, onClose, onSaved }: { init: Form; onClose: () => void; onSaved: () => void }) {
+function SupplierForm({ mm, init, onClose, onSaved }: { mm: MmPreset; init: Form; onClose: () => void; onSaved: () => void }) {
   const [f, setF] = useState<Form>(init);
   const [busy, setBusy] = useState(false);
   const set = (p: Partial<Form>) => setF({ ...f, ...p });
+  const isMm = f.buy_url === mm.buy_url;
   async function save() {
     setBusy(true);
     const r = await api('/api/admin/suppliers', { action: 'save', ...f, hasKey: undefined });
@@ -192,19 +199,23 @@ function SupplierForm({ init, onClose, onSaved }: { init: Form; onClose: () => v
       {f.id && <button type="button" className="btn ghost" style={{ flex: 'none', color: 'var(--bad)' }} onClick={del}>ลบ</button>}
       <button type="button" className="btn primary" disabled={busy || !f.name.trim() || !f.buy_url.trim()} onClick={save}>{busy ? 'กำลังบันทึก…' : 'บันทึก'}</button></>}>
       <div className={css.form}>
-        {!f.id && <div className="field"><span>เริ่มจากรูปแบบ</span>
+        {isMm && <p className={css.note}>เชื่อม <b>mymuay</b> สำเร็จรูป: วางแค่ API key ที่ได้จาก mymuay แล้วกดบันทึก จากนั้นกด <b>นำเข้าสินค้า</b> · ลูกค้าจ่ายแล้วระบบสั่งเติมและส่งผลให้เอง (ปกติ 1-5 นาที)<br />ให้ mymuay ตั้ง Webhook ของคีย์เป็น <code>https://ร้านคุณ.sysrent.shop/api/supplier/mymuay</code> ผลจะเข้าเร็วขึ้น (ไม่ตั้งก็ได้ ระบบถามผลเองทุก 1 นาที)</p>}
+        {!f.id && !isMm && <div className="field"><span>เริ่มจากรูปแบบ</span>
           <div className={css.kind} style={{ gridTemplateColumns: '1fr 1fr' }}>{PRESETS.map((p) => (
             <button key={p.k} type="button" className={f.body_type === p.f.body_type ? css.on : ''} title={p.d} onClick={() => set(p.f)}>{p.l}</button>))}</div>
           <small className={css.help}>เลือกแบบที่ใกล้กับเอกสาร API ของร้านส่ง แล้วแก้ช่องด้านล่างให้ตรง</small></div>}
         <label className="field"><span>ชื่อร้านส่ง</span><input className="input" maxLength={40} value={f.name} placeholder="เช่น ร้านส่ง A" onChange={(e) => set({ name: e.target.value })} /></label>
-        <label className="field"><span>URL สั่งซื้อ</span><input className={`input ${css.mono}`} maxLength={500} value={f.buy_url} placeholder="https://example.com/api/buy" onChange={(e) => set({ buy_url: e.target.value })} /></label>
+        {!isMm && <label className="field"><span>URL สั่งซื้อ</span><input className={`input ${css.mono}`} maxLength={500} value={f.buy_url} placeholder="https://example.com/api/buy" onChange={(e) => set({ buy_url: e.target.value })} /></label>}
+        {!isMm && <>
         <div className={css.two}>
           <label className="field"><span>วิธีส่ง</span><select className="input" value={f.method} onChange={(e) => set({ method: e.target.value as Form['method'] })}><option value="POST">POST</option><option value="GET">GET</option></select></label>
           <label className="field"><span>รูปแบบข้อมูล</span><select className="input" value={f.body_type} disabled={f.method === 'GET'} onChange={(e) => set({ body_type: e.target.value as Form['body_type'] })}><option value="json">JSON</option><option value="form">ฟอร์ม (x-www-form-urlencoded)</option></select></label>
         </div>
+        </>}
         <label className="field"><span>คีย์ API</span><input className={`input ${css.mono}`} type="password" autoComplete="off" maxLength={500} value={f.api_key}
           placeholder={f.hasKey ? 'บันทึกไว้แล้ว — เว้นว่าง = ใช้คีย์เดิม' : 'วางคีย์ API ของร้านส่ง'} onChange={(e) => set({ api_key: e.target.value })} />
-          <small className={css.help}>เก็บแบบเข้ารหัส · ใส่ในหัวข้อหรือข้อมูลที่ส่งด้วย <code>{'{{key}}'}</code></small></label>
+          <small className={css.help}>เก็บแบบเข้ารหัส{isMm ? ' · ขึ้นต้นด้วย mm_live_' : <> · ใส่ในหัวข้อหรือข้อมูลที่ส่งด้วย <code>{'{{key}}'}</code></>}</small></label>
+        {!isMm && <>
         <label className="field"><span>หัวข้อ (headers) บรรทัดละ 1 รายการ</span><textarea className={`input ${css.mono}`} rows={2} maxLength={1000} value={f.headers} placeholder="Authorization: Bearer {{key}}" onChange={(e) => set({ headers: e.target.value })} /></label>
         {f.method === 'POST' && <label className="field"><span>ข้อมูลที่ส่ง</span><textarea className={`input ${css.mono}`} rows={5} maxLength={2000} value={f.body_tpl} onChange={(e) => set({ body_tpl: e.target.value })} /></label>}
         <p className={css.help} style={{ margin: 0 }}>ตัวแปร: <code>{'{{key}}'}</code> คีย์ API · <code>{'{{code}}'}</code> รหัสสินค้าร้านส่ง · <code>{'{{qty}}'}</code> จำนวน · <code>{'{{order}}'}</code> เลขออเดอร์ · <code>{'{{info}}'}</code> ข้อมูลที่ลูกค้ากรอก · <code>{'{{user}}'}</code> ชื่อลูกค้า</p>
@@ -227,6 +238,7 @@ function SupplierForm({ init, onClose, onSaved }: { init: Form; onClose: () => v
             <label className="field"><span>ช่องยอดเงิน</span><input className={`input ${css.mono}`} value={f.balance_path} placeholder="balance" onChange={(e) => set({ balance_path: e.target.value })} /></label>
           </div>
         </div>
+        </>}
         <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 14 }}><input type="checkbox" checked={f.active} onChange={(e) => set({ active: e.target.checked })} />เปิดใช้งาน (ปิด = ออเดอร์ใหม่ไม่เรียก API รอร้านส่งเอง)</label>
       </div>
     </Modal>
@@ -255,6 +267,59 @@ function TestBox({ s, onClose }: { s: SupplierRow; onClose: () => void }) {
         <p className={css.note} style={{ color: res.ok ? 'var(--ok)' : 'var(--bad)', fontWeight: 600 }}>{res.ok ? 'สำเร็จ — ข้อมูลที่จะส่งให้ลูกค้า:' : `ไม่สำเร็จ — ${res.message}`}{res.http ? ` (HTTP ${res.http} · ${(res.ms / 1000).toFixed(1)} วิ)` : ''}</p>
         {res.ok && <pre className={css.code}>{res.account}</pre>}
         <div className="field"><span>ผลตอบกลับทั้งหมด</span><pre className={css.code}>{res.raw || '(ว่าง)'}</pre></div>
+      </>}
+    </Modal>
+  );
+}
+
+/** นำเข้าสินค้าจาก mymuay: เลือกสินค้า + ตั้งราคาขาย → สร้างสินค้าแบบสั่งทำที่ผูก API ไว้ให้เลย */
+function ImportBox({ s, onClose, onDone }: { s: SupplierRow; onClose: () => void; onDone: () => void }) {
+  const [list, setList] = useState<MmProduct[] | null>(null);
+  const [err, setErr] = useState('');
+  const [pick, setPick] = useState<Set<string>>(new Set());
+  const [useList, setUseList] = useState(true);
+  const [markup, setMarkup] = useState('10');
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    api<{ products: MmProduct[] }>('/api/admin/suppliers', { action: 'mm_products', id: s.id }).then((r) => {
+      if (!r.ok) { setErr(r.error); return; }
+      setList(r.data.products); setPick(new Set(r.data.products.map((p) => p.id)));
+    });
+  }, [s.id]);
+  const groups = Object.entries(MM_TYPE).map(([t, l]) => [l, (list ?? []).filter((p) => p.type === t)] as const).filter(([, ps]) => ps.length);
+  const toggle = (ids: string[], on: boolean) => { const n = new Set(pick); ids.forEach((i) => (on ? n.add(i) : n.delete(i))); setPick(n); };
+  async function run() {
+    setBusy(true);
+    const r = await api<{ products: number; added: number; updated: number }>('/api/admin/suppliers', { action: 'mm_import', id: s.id, pick: [...pick], use_list: useList, markup: Number(markup) || 0 });
+    setBusy(false);
+    if (!r.ok) { notify(r.error, 'error'); return; }
+    notify(`นำเข้า ${r.data.products} สินค้า · แพ็กเกจใหม่ ${r.data.added} · อัปเดต ${r.data.updated}`); onDone();
+  }
+  return (
+    <Modal title={`นำเข้าสินค้าจาก ${s.name}`} onClose={onClose} foot={<button type="button" className="btn primary" disabled={busy || !pick.size} onClick={run}>{busy ? 'กำลังนำเข้า…' : `นำเข้า ${pick.size} สินค้า`}</button>}>
+      {err ? <p className={`${css.note} ${css.warn}`}>{err}</p> : !list ? <p className={css.note}>กำลังโหลดรายการสินค้าจาก mymuay…</p> : <>
+        <div className={css.form}>
+          <div className="field"><span>ราคาขายในร้าน</span>
+            <div className={css.kind} style={{ gridTemplateColumns: '1fr 1fr' }}>
+              <button type="button" className={useList ? css.on : ''} onClick={() => setUseList(true)}>ราคาเดียวกับหน้าเว็บ mymuay</button>
+              <button type="button" className={!useList ? css.on : ''} onClick={() => setUseList(false)}>ราคาทุน + บวกเพิ่ม %</button>
+            </div></div>
+          {!useList && <label className="field"><span>บวกเพิ่มจากราคาทุน (%)</span><input className="input" inputMode="decimal" value={markup} onChange={(e) => setMarkup(e.target.value.replace(/[^\d.]/g, '').slice(0, 5))} /></label>}
+          <small className={css.help}>นำเข้าซ้ำได้: ราคา / ชื่อแพ็กเกจจะอัปเดตตาม mymuay · แก้ราคาเองทีหลังได้ที่หน้าสินค้า</small>
+        </div>
+        {groups.map(([label, ps]) => {
+          const ids = ps.map((p) => p.id), all = ids.every((i) => pick.has(i));
+          return (
+            <section key={label} className={css.box} style={{ marginTop: 12 }}>
+              <label className={css.row} style={{ cursor: 'pointer' }}><input type="checkbox" checked={all} onChange={(e) => toggle(ids, e.target.checked)} /><div className={css.main}><b>{label}</b><small>{ps.length} สินค้า</small></div></label>
+              <div className={css.rows}>{ps.map((p) => (
+                <label key={p.id} className={css.row} style={{ cursor: 'pointer' }}>
+                  <input type="checkbox" checked={pick.has(p.id)} onChange={(e) => toggle([p.id], e.target.checked)} />
+                  <div className={css.main}><b>{p.name}</b><small>{p.options.length} แพ็กเกจ · ทุน {baht(Math.min(...p.options.map((o) => o.price)))}+{p.target ? ` · ลูกค้ากรอก ${p.target.label}` : ''}</small></div>
+                </label>))}</div>
+            </section>);
+        })}
+        {!groups.length && <p className={css.note}>mymuay ยังไม่มีสินค้าที่สั่งผ่าน API ได้</p>}
       </>}
     </Modal>
   );

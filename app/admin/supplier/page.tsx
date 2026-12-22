@@ -2,6 +2,7 @@ import { adminShop, when } from '@/lib/admin-page';
 import { db } from '@/lib/db';
 import { can } from '@/lib/plan';
 import { PlanLock } from '@/components/PlanLock';
+import { MYMUAY_PRESET, isMymuay } from '@/lib/mymuay';
 import { SupplierClient, type SupplierRow, type MapRow, type LogRow } from './SupplierClient';
 
 export const dynamic = 'force-dynamic';
@@ -15,7 +16,7 @@ export default async function AdminSupplier() {
   const sq = await d.from('shop_suppliers').select('id, name, buy_url, method, body_type, headers, body_tpl, api_key, ok_path, ok_value, account_path, error_path, balance_url, balance_path, active')
     .eq('shop_id', shop.id).order('created_at');
   const ready = !sq.error;
-  const suppliers: SupplierRow[] = ((sq.data ?? []) as (Omit<SupplierRow, 'hasKey'> & { api_key: string })[]).map(({ api_key, ...s }) => ({ ...s, hasKey: !!api_key }));
+  const suppliers: SupplierRow[] = ((sq.data ?? []) as (Omit<SupplierRow, 'hasKey'> & { api_key: string })[]).map(({ api_key, ...s }) => ({ ...s, hasKey: !!api_key, mymuay: isMymuay(s) }));
 
   // แพ็กเกจของสินค้าแบบสั่งทำ (ส่งผ่าน API ได้)
   const pq = await d.from('shop_products').select('id, name, image, template, active, fulfillment').eq('shop_id', shop.id).eq('fulfillment', 'manual').order('sort');
@@ -38,5 +39,5 @@ export default async function AdminSupplier() {
   const failed = ((fq.data ?? []) as unknown as { id: string; name: string; api_note: string | null; updated_at: string; shop_orders: { code: string } }[])
     .map((f) => ({ id: f.id, name: f.name, note: f.api_note ?? '', code: f.shop_orders.code, when: when(f.updated_at) }));
 
-  return <SupplierClient ready={ready} suppliers={suppliers} maps={maps} logs={logs} failed={failed} />;
+  return <SupplierClient mm={MYMUAY_PRESET} ready={ready} suppliers={suppliers} maps={maps} logs={logs} failed={failed} />;
 }
