@@ -71,7 +71,7 @@ export function SupplierClient({ mm, ready, suppliers, maps, logs, failed }: { m
               <div key={s.id} className={css.row} style={{ flexWrap: 'wrap' }}>
                 <span className={css.ic}>{s.name.slice(0, 1).toUpperCase()}</span>
                 <div className={css.main}><b>{s.name} {!s.active && <span className={css.tag}>ปิดอยู่</span>}</b>
-                  <small>{s.mymuay ? 'mymuay · เติมเกม / บัตรเงินสด / มือถือ / เน็ต' : `${s.method} · ${host(s.buy_url)}`} · {s.hasKey ? 'มีคีย์ API' : 'ไม่มีคีย์'}</small>
+                  <small>{s.mymuay ? 'mymuay · แอปพรีเมียม / เติมเกม / บัตรเงินสด / มือถือ / เน็ต' : `${s.method} · ${host(s.buy_url)}`} · {s.hasKey ? 'มีคีย์ API' : 'ไม่มีคีย์'}</small>
                   {bal[s.id] && <small style={{ color: 'var(--text)' }}>{bal[s.id]}</small>}</div>
                 <div className={css.acts}>
                   {s.mymuay && <button type="button" className="btn primary sm" onClick={() => setImp(s)}>นำเข้าสินค้า</button>}
