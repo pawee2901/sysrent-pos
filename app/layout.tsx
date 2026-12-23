@@ -10,7 +10,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: s ? { default: `${s.name} — ${s.tagline}`, template: `%s · ${s.name}` } : 'ไม่พบร้าน',
     description: s?.tagline ?? '',
-    ...(s?.logo_url ? { icons: { icon: s.logo_url, apple: s.logo_url } } : {}),
+    ...(s?.logo_url ? { icons: { icon: s.logo_url, apple: '/api/app-icon?size=192' } } : {}),
     // รูปตอนแชร์ลิงก์ใน LINE / Facebook: แบนเนอร์ (ถ้ามี) ไม่งั้นโลโก้ร้าน
     ...(s ? { openGraph: { type: 'website', siteName: s.name, title: `${s.name} — ${s.tagline}`, description: s.tagline, locale: 'th_TH',
       ...(s.banner_url || s.logo_url ? { images: [s.banner_url || s.logo_url] } : {}) },
