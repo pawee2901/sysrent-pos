@@ -36,15 +36,15 @@ function Card({ p }: { p: Product }) {
   const canAdd = live.filter((o) => o.stock === null || o.stock > 0).map((o) => ({ id: o.id, name: o.name, price: o.price, max: p.fulfillment === 'stock' ? Math.min(20, o.stock ?? 0) : 1 }));
   return (
     <Link href={to(`/p/${p.id}`)} className={`card pcard${p.inStock || p.preorder ? '' : ' out'}`} data-tier={p.tier || undefined}>
-      <div className="pcard-img"><AppLogo image={p.image} template={p.template} name={p.name} size="xl" />{(!p.inStock && p.preorder) || (p.fulfillment === 'manual' && !p.badge) ? <span className="pill warn tag">พรีออเดอร์</span> : p.badge && <span className="pill accent plain tag">{p.badge}</span>}{off > 0 && <span className="pcard-off">PROMO {off}%</span>}{p.category && <span className="pcard-cat">{p.category}</span>}</div>
+      <div className="pcard-img"><AppLogo image={p.image} template={p.template} name={p.name} size="xl" />{!p.inStock && p.preorder ? <span className="pill warn tag">พรีออเดอร์</span> : p.badge && <span className="pill accent plain tag">{p.badge}</span>}{off > 0 && <span className="pcard-off">PROMO {off}%</span>}{p.category && <span className="pcard-cat">{p.category}</span>}</div>
       <div className="pcard-body">
         <span className="pcard-name">{p.name}</span>
         <span className="pcard-price">{p.from !== null && <>{p.options.length > 1 && <small>เริ่ม </small>}{baht(p.from)}</>}{compare > (p.from ?? 0) && <s className="faint" style={{ fontSize: 13, marginLeft: 6, fontWeight: 400 }}>{baht(compare)}</s>}</span>
-        <span className="pcard-meta"><span>{p.rating ? <span className="pcard-rate">★ {p.rating.avg.toFixed(1)} <small>({p.rating.count})</small></span> : p.left === null ? (p.fulfillment === 'manual' ? 'พรีออเดอร์' : 'พร้อมส่ง') : p.left ? `เหลือ ${p.left}` : p.preorder ? 'เปิดจอง' : 'หมด'}</span><span>ขายแล้ว {p.sold.toLocaleString('th-TH')}</span></span>
+        <span className="pcard-meta"><span>{p.rating ? <span className="pcard-rate">★ {p.rating.avg.toFixed(1)} <small>({p.rating.count})</small></span> : p.left === null ? 'พร้อมส่ง' : p.left ? `เหลือ ${p.left}` : p.preorder ? 'เปิดจอง' : 'หมด'}</span><span>ขายแล้ว {p.sold.toLocaleString('th-TH')}</span></span>
         {/* ปุ่มซื้อ: โชว์เฉพาะการ์ดบางแบบ (.store[data-pc]) */}
         <span className="pcard-cta" aria-hidden>{p.inStock ? 'ซื้อเลย' : p.preorder ? 'จองเลย' : 'หมด'}</span>
         {/* การ์ดใหญ่ 2 ปุ่ม (.store[data-pc="big"]) */}
-        <span className="pcard-info"><span className={`pcard-stock${p.inStock ? '' : ' no'}`}>{p.fulfillment === 'manual' ? 'พรีออเดอร์' : p.left === null ? 'พร้อมส่ง' : p.left ? `เหลือ ${p.left} ชิ้น` : p.preorder ? 'เปิดจอง' : 'หมด'}</span><small>· ขายแล้ว {short(p.sold)} ชิ้น</small></span>
+        <span className="pcard-info"><span className={`pcard-stock${p.inStock ? '' : ' no'}`}>{p.left === null ? 'พร้อมส่ง' : p.left ? `เหลือ ${p.left} ชิ้น` : p.preorder ? 'เปิดจอง' : 'หมด'}</span><small>· ขายแล้ว {short(p.sold)} ชิ้น</small></span>
         <span className="pcard-range">{p.from !== null && <b>{baht(p.from)}{hi !== null && hi > p.from ? ` – ${baht(hi)}` : ''}</b>}{cmp.length > 0 && <s>{baht(Math.min(...cmp))}{Math.max(...cmp) > Math.min(...cmp) ? ` – ${baht(Math.max(...cmp))}` : ''}</s>}</span>
         <span className="pcard-btns"><span className="pcard-buy">{p.inStock ? 'ซื้อทันที' : p.preorder ? 'จองเลย' : 'หมด'}</span><CardAdd href={to(`/p/${p.id}`)} product={{ id: p.id, name: p.name, image: p.image, template: p.template, ask: p.askInfo }} options={p.inStock ? canAdd : []} /></span>
       </div>
@@ -236,7 +236,7 @@ export async function Blocks({ blocks: input, c = '', q = '', all: showAll = fal
       const sorted = by === 'best' ? [...shown].sort((a, z) => z.sold - a.sold) : by === 'low' ? [...shown].sort((a, z) => (a.from ?? 1e9) - (z.from ?? 1e9)) : by === 'high' ? [...shown].sort((a, z) => (z.from ?? -1) - (a.from ?? -1)) : shown;
       const list = !term && !c && !showAll && b.limit ? sorted.slice(0, b.limit) : sorted;
       const body = !list.length ? <div className="card success"><p className="muted">{products.length ? 'ไม่พบสินค้าที่ค้นหา' : 'ร้านกำลังเตรียมสินค้า แวะมาใหม่เร็ว ๆ นี้นะ'}</p></div>
-        : b.variant === 'list' ? <div className="card hb-plist">{list.map((p) => <Link key={p.id} href={to(`/p/${p.id}`)}><AppLogo image={p.image} template={p.template} name={p.name} /><span>{p.name}<small>{p.fulfillment === 'manual' ? 'พรีออเดอร์' : p.left === null ? 'พร้อมส่ง' : p.left ? `เหลือ ${p.left}` : p.preorder ? 'เปิดจอง' : 'หมด'}</small></span><b>{p.from !== null ? baht(p.from) : ''}</b></Link>)}</div>
+        : b.variant === 'list' ? <div className="card hb-plist">{list.map((p) => <Link key={p.id} href={to(`/p/${p.id}`)}><AppLogo image={p.image} template={p.template} name={p.name} /><span>{p.name}<small>{p.left === null ? 'พร้อมส่ง' : p.left ? `เหลือ ${p.left}` : p.preorder ? 'เปิดจอง' : 'หมด'}</small></span><b>{p.from !== null ? baht(p.from) : ''}</b></Link>)}</div>
         : <div className={b.variant === 'scroll' ? 'hb-scroll' : 'grid'}>{list.map((p) => <Card key={p.id} p={p} />)}</div>;
       return (<section className="sec" id="cat">
         <div className="sec-head"><h2>{term ? `ผลการค้นหา "${q}"` : b.title || 'สินค้าทั้งหมด'}</h2>{!b.noCount && <span className="muted" style={{ fontSize: 14 }}>{shown.length} รายการ</span>}</div>
